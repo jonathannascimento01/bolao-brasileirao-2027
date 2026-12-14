@@ -36,7 +36,7 @@ import {
   Phone,
   TrendingUp,
   Volume2,
-  VolumeX
+  TrendingUp
 } from 'lucide-react';
 
 // ============================================================================
@@ -938,11 +938,13 @@ const EscudoComNome = ({ club, size = 'md', textClass = 'text-xs font-bold text-
 
 // ============================================================================
 // BRASÃO OFICIAL "BOLÃO DO BRASILEIRÃO • EDIÇÃO ESPECIAL 10 ANOS" (2017–2027)
-// Preserva 100% da imagem original em alta resolução e elimina o fundo preto
+// Exibido exatamente igual ao arquivo original (entrada, cabeçalho e papel de parede)
 // ============================================================================
-const BrasaoOficial10Anos = () => {
+const BrasaoOficial10Anos = ({ className = 'w-64 h-64 sm:w-80 sm:h-80', rounded = 'rounded-2xl' }) => {
   const [indiceFonte, setIndiceFonte] = useState(0);
   const fontesImagem = [
+    '/Bolão dos Amigos 2027_3.jpeg',
+    '/Bolão dos Amigos 2027_2.jpeg',
     '/brasao-bolao-2027.jpeg',
     '/Bolão dos Amigos 2027.jpeg',
     '/bolao-dos-amigos-2027.jpeg'
@@ -951,170 +953,148 @@ const BrasaoOficial10Anos = () => {
   const imagemDisponivel = indiceFonte < fontesImagem.length;
 
   return (
-    <div className="relative w-56 h-56 sm:w-72 sm:h-72 flex items-center justify-center select-none">
-      {/* Brilho dourado e esmeralda pulsante atrás do brasão recortado */}
-      <div className="absolute inset-4 rounded-full bg-gradient-to-tr from-emerald-500/35 via-amber-400/30 to-emerald-400/35 blur-2xl animate-pulse pointer-events-none" />
-
-      {/* Camada principal com física de bandeira tremulando ao vento */}
-      <div
-        style={{ animation: 'bandeiraTremulando 2.6s ease-in-out infinite' }}
-        className="relative w-full h-full flex items-center justify-center drop-shadow-[0_18px_28px_rgba(0,0,0,0.9)]"
-      >
-        {imagemDisponivel ? (
-          <img
-            src={fontesImagem[indiceFonte]}
-            alt="Bolão do Brasileirão - Edição Especial 10 Anos"
-            onError={() => setIndiceFonte((prev) => prev + 1)}
-            style={{
-              WebkitMaskImage:
-                'radial-gradient(circle at 50% 50%, #000 66%, rgba(0,0,0,0.88) 76%, transparent 96%)',
-              maskImage:
-                'radial-gradient(circle at 50% 50%, #000 66%, rgba(0,0,0,0.88) 76%, transparent 96%)'
-            }}
-            className="w-full h-full object-contain mix-blend-screen contrast-125 brightness-105"
-          />
-        ) : (
-          /* Fallback vetorial caso o arquivo ainda não tenha sido colocado na pasta public/ */
-          <svg viewBox="0 0 400 400" className="w-full h-full overflow-visible">
-            <defs>
-              <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#FFF3B0" />
-                <stop offset="30%" stopColor="#F59E0B" />
-                <stop offset="65%" stopColor="#D97706" />
-                <stop offset="100%" stopColor="#FDE68A" />
-              </linearGradient>
-              <linearGradient id="greenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#16A34A" />
-                <stop offset="50%" stopColor="#047857" />
-                <stop offset="100%" stopColor="#022C22" />
-              </linearGradient>
-              <linearGradient id="yellowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#FEF08A" />
-                <stop offset="50%" stopColor="#FACC15" />
-                <stop offset="100%" stopColor="#CA8A04" />
-              </linearGradient>
-              <linearGradient id="silverPlayer" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#FFFFFF" />
-                <stop offset="50%" stopColor="#CBD5E1" />
-                <stop offset="100%" stopColor="#475569" />
-              </linearGradient>
-              <linearGradient id="darkPlate" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#1E293B" />
-                <stop offset="100%" stopColor="#020617" />
-              </linearGradient>
-              <clipPath id="innerCircleBall">
-                <circle cx="200" cy="162" r="112" />
-              </clipPath>
-            </defs>
-
-            <circle cx="200" cy="162" r="144" fill="url(#goldRim)" />
-            <circle cx="200" cy="162" r="138" fill="url(#greenGrad)" stroke="#064E3B" strokeWidth="2" />
-            <circle cx="200" cy="162" r="117" fill="url(#goldRim)" />
-
-            {[
-              { x: 92, y: 120, r: -48 },
-              { x: 109, y: 88, r: -36 },
-              { x: 135, y: 63, r: -24 },
-              { x: 166, y: 47, r: -12 },
-              { x: 200, y: 42, r: 0 },
-              { x: 234, y: 47, r: 12 },
-              { x: 265, y: 63, r: 24 },
-              { x: 291, y: 88, r: 36 },
-              { x: 308, y: 120, r: 48 },
-              { x: 200, y: 26, r: 0 }
-            ].map((st, idx) => (
-              <polygon
-                key={idx}
-                points="0,-9 2.6,-3 9,-3 3.8,1 5.8,7.5 0,3.8 -5.8,7.5 -3.8,1 -9,-3 -2.6,-3"
-                fill="url(#goldRim)"
-                stroke="#78350F"
-                strokeWidth="0.8"
-                transform={`translate(${st.x}, ${st.y}) rotate(${st.r}) scale(${idx === 9 ? 0.85 : 1.05})`}
-              />
-            ))}
-
-            <g clipPath="url(#innerCircleBall)">
-              <rect x="85" y="45" width="115" height="235" fill="url(#greenGrad)" />
-              <rect x="200" y="45" width="115" height="235" fill="url(#yellowGrad)" />
-              <path
-                d="M120 90 L150 115 L140 155 L105 160 M280 90 L250 115 L260 155 L295 160 M135 205 L165 185 M265 205 L235 185"
-                fill="none"
-                stroke="rgba(0,0,0,0.22)"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-            </g>
-
-            <rect
-              x="138"
-              y="84"
-              width="124"
-              height="154"
-              rx="18"
-              fill="url(#goldRim)"
-              stroke="#0F172A"
-              strokeWidth="2"
-            />
-            <rect x="143" y="89" width="114" height="144" rx="14" fill="url(#darkPlate)" />
-
-            <path d="M148 102 Q148 94 156 94 L200 94 L200 172 L148 172 Z" fill="url(#yellowGrad)" />
-            <path d="M200 94 L244 94 Q252 94 252 102 L252 172 L200 172 Z" fill="url(#greenGrad)" />
-
-            <g fill="url(#silverPlayer)" stroke="#0F172A" strokeWidth="1.5">
-              <circle cx="195" cy="107" r="7.5" />
-              <path d="M192 116 C184 118 174 126 166 135 L171 140 C178 133 184 129 189 128 L187 146 L173 169 L180 172 L195 153 L206 164 L214 156 L202 144 L204 127 C214 127 226 124 236 120 L234 114 C223 117 211 118 201 116 Z" />
-            </g>
-
-            <circle cx="163" cy="164" r="8" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.8" />
-            <polygon points="163,159 167,162 165,167 161,167 159,162" fill="#0F172A" />
-
-            <text x="200" y="191" textAnchor="middle" fill="#FFFFFF" fontSize="14.5" fontWeight="900" fontFamily="sans-serif" letterSpacing="0.5">
-              BOLÃO DO
-            </text>
-            <text x="200" y="208" textAnchor="middle" fill="#E2E8F0" fontSize="14.5" fontWeight="900" fontFamily="sans-serif" letterSpacing="0.4">
-              BRASILEIRÃO
-            </text>
-            <text x="200" y="224" textAnchor="middle" fill="#FACC15" fontSize="10" fontWeight="800" fontFamily="sans-serif" letterSpacing="1.2">
-              DESDE 2017
-            </text>
-
-            <path
-              d="M52 226 Q200 202 348 226 L362 296 Q200 342 38 296 Z"
-              fill="url(#goldRim)"
-              stroke="#020617"
-              strokeWidth="2.5"
-            />
-            <path d="M59 232 Q200 210 341 232 L353 291 Q200 333 47 291 Z" fill="url(#greenGrad)" />
-
-            <text x="200" y="246" textAnchor="middle" fill="#FFFFFF" fontSize="24" fontWeight="900" fontFamily="sans-serif" letterSpacing="1" stroke="#022C22" strokeWidth="1">
-              BOLÃO DO
-            </text>
-            <text x="200" y="289" textAnchor="middle" fill="url(#silverPlayer)" fontSize="38" fontWeight="900" fontFamily="sans-serif" letterSpacing="0.8" stroke="#020617" strokeWidth="1.5">
-              BRASILEIRÃO
-            </text>
-
-            <path d="M72 304 Q200 288 328 304 L336 332 Q200 316 64 332 Z" fill="url(#goldRim)" stroke="#78350F" strokeWidth="1.8" />
-            <text x="200" y="319" textAnchor="middle" fill="#0F172A" fontSize="14.5" fontWeight="900" fontFamily="sans-serif" letterSpacing="0.8">
-              — EDIÇÃO ESPECIAL 10 ANOS —
-            </text>
-
-            <circle cx="200" cy="354" r="28" fill="url(#goldRim)" />
-            <circle cx="200" cy="354" r="24" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
-            <polygon points="200,341 211,349 207,362 193,362 189,349" fill="#0F172A" />
-            <polygon points="200,330 207,335 200,339 193,335" fill="#0F172A" />
-            <polygon points="222,347 219,356 213,352 215,344" fill="#0F172A" />
-            <polygon points="178,347 185,344 187,352 181,356" fill="#0F172A" />
-            <polygon points="187,374 185,365 193,364 195,372" fill="#0F172A" />
-            <polygon points="213,374 205,372 207,364 215,365" fill="#0F172A" />
-          </svg>
-        )}
-
-        {/* Onda de Luz / Tecido passando sobre o brasão (efeito vento na bandeira) */}
-        <div
-          style={{ animation: 'brilhoBandeiraVento 2.6s ease-in-out infinite' }}
-          className="absolute inset-0 rounded-full pointer-events-none bg-gradient-to-r from-transparent via-white/20 to-transparent mix-blend-overlay"
+    <div className={`relative flex items-center justify-center select-none ${className}`}>
+      {imagemDisponivel ? (
+        <img
+          src={fontesImagem[indiceFonte]}
+          alt="Bolão do Brasileirão - Edição Especial 10 Anos"
+          onError={() => setIndiceFonte((prev) => prev + 1)}
+          className={`w-full h-full object-contain ${rounded}`}
         />
-      </div>
+      ) : (
+        <svg viewBox="0 0 400 400" className="w-full h-full">
+          <defs>
+            <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#FFF3B0" />
+              <stop offset="30%" stopColor="#F59E0B" />
+              <stop offset="65%" stopColor="#D97706" />
+              <stop offset="100%" stopColor="#FDE68A" />
+            </linearGradient>
+            <linearGradient id="greenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#16A34A" />
+              <stop offset="50%" stopColor="#047857" />
+              <stop offset="100%" stopColor="#022C22" />
+            </linearGradient>
+            <linearGradient id="yellowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#FEF08A" />
+              <stop offset="50%" stopColor="#FACC15" />
+              <stop offset="100%" stopColor="#CA8A04" />
+            </linearGradient>
+            <linearGradient id="silverPlayer" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="50%" stopColor="#CBD5E1" />
+              <stop offset="100%" stopColor="#475569" />
+            </linearGradient>
+            <linearGradient id="darkPlate" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#1E293B" />
+              <stop offset="100%" stopColor="#020617" />
+            </linearGradient>
+            <clipPath id="innerCircleBall">
+              <circle cx="200" cy="162" r="112" />
+            </clipPath>
+          </defs>
+
+          <circle cx="200" cy="162" r="144" fill="url(#goldRim)" />
+          <circle cx="200" cy="162" r="138" fill="url(#greenGrad)" stroke="#064E3B" strokeWidth="2" />
+          <circle cx="200" cy="162" r="117" fill="url(#goldRim)" />
+
+          {[
+            { x: 92, y: 120, r: -48 },
+            { x: 109, y: 88, r: -36 },
+            { x: 135, y: 63, r: -24 },
+            { x: 166, y: 47, r: -12 },
+            { x: 200, y: 42, r: 0 },
+            { x: 234, y: 47, r: 12 },
+            { x: 265, y: 63, r: 24 },
+            { x: 291, y: 88, r: 36 },
+            { x: 308, y: 120, r: 48 },
+            { x: 200, y: 26, r: 0 }
+          ].map((st, idx) => (
+            <polygon
+              key={idx}
+              points="0,-9 2.6,-3 9,-3 3.8,1 5.8,7.5 0,3.8 -5.8,7.5 -3.8,1 -9,-3 -2.6,-3"
+              fill="url(#goldRim)"
+              stroke="#78350F"
+              strokeWidth="0.8"
+              transform={`translate(${st.x}, ${st.y}) rotate(${st.r}) scale(${idx === 9 ? 0.85 : 1.05})`}
+            />
+          ))}
+
+          <g clipPath="url(#innerCircleBall)">
+            <rect x="85" y="45" width="115" height="235" fill="url(#greenGrad)" />
+            <rect x="200" y="45" width="115" height="235" fill="url(#yellowGrad)" />
+            <path
+              d="M120 90 L150 115 L140 155 L105 160 M280 90 L250 115 L260 155 L295 160 M135 205 L165 185 M265 205 L235 185"
+              fill="none"
+              stroke="rgba(0,0,0,0.22)"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+          </g>
+
+          <rect
+            x="138"
+            y="84"
+            width="124"
+            height="154"
+            rx="18"
+            fill="url(#goldRim)"
+            stroke="#0F172A"
+            strokeWidth="2"
+          />
+          <rect x="143" y="89" width="114" height="144" rx="14" fill="url(#darkPlate)" />
+
+          <path d="M148 102 Q148 94 156 94 L200 94 L200 172 L148 172 Z" fill="url(#yellowGrad)" />
+          <path d="M200 94 L244 94 Q252 94 252 102 L252 172 L200 172 Z" fill="url(#greenGrad)" />
+
+          <g fill="url(#silverPlayer)" stroke="#0F172A" strokeWidth="1.5">
+            <circle cx="195" cy="107" r="7.5" />
+            <path d="M192 116 C184 118 174 126 166 135 L171 140 C178 133 184 129 189 128 L187 146 L173 169 L180 172 L195 153 L206 164 L214 156 L202 144 L204 127 C214 127 226 124 236 120 L234 114 C223 117 211 118 201 116 Z" />
+          </g>
+
+          <circle cx="163" cy="164" r="8" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.8" />
+          <polygon points="163,159 167,162 165,167 161,167 159,162" fill="#0F172A" />
+
+          <text x="200" y="191" textAnchor="middle" fill="#FFFFFF" fontSize="14.5" fontWeight="900" fontFamily="sans-serif" letterSpacing="0.5">
+            BOLÃO DO
+          </text>
+          <text x="200" y="208" textAnchor="middle" fill="#E2E8F0" fontSize="14.5" fontWeight="900" fontFamily="sans-serif" letterSpacing="0.4">
+            BRASILEIRÃO
+          </text>
+          <text x="200" y="224" textAnchor="middle" fill="#FACC15" fontSize="10" fontWeight="800" fontFamily="sans-serif" letterSpacing="1.2">
+            DESDE 2017
+          </text>
+
+          <path
+            d="M52 226 Q200 202 348 226 L362 296 Q200 342 38 296 Z"
+            fill="url(#goldRim)"
+            stroke="#020617"
+            strokeWidth="2.5"
+          />
+          <path d="M59 232 Q200 210 341 232 L353 291 Q200 333 47 291 Z" fill="url(#greenGrad)" />
+
+          <text x="200" y="246" textAnchor="middle" fill="#FFFFFF" fontSize="24" fontWeight="900" fontFamily="sans-serif" letterSpacing="1" stroke="#022C22" strokeWidth="1">
+            BOLÃO DO
+          </text>
+          <text x="200" y="289" textAnchor="middle" fill="url(#silverPlayer)" fontSize="38" fontWeight="900" fontFamily="sans-serif" letterSpacing="0.8" stroke="#020617" strokeWidth="1.5">
+            BRASILEIRÃO
+          </text>
+
+          <path d="M72 304 Q200 288 328 304 L336 332 Q200 316 64 332 Z" fill="url(#goldRim)" stroke="#78350F" strokeWidth="1.8" />
+          <text x="200" y="319" textAnchor="middle" fill="#0F172A" fontSize="14.5" fontWeight="900" fontFamily="sans-serif" letterSpacing="0.8">
+            — EDIÇÃO ESPECIAL 10 ANOS —
+          </text>
+
+          <circle cx="200" cy="354" r="28" fill="url(#goldRim)" />
+          <circle cx="200" cy="354" r="24" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          <polygon points="200,341 211,349 207,362 193,362 189,349" fill="#0F172A" />
+          <polygon points="200,330 207,335 200,339 193,335" fill="#0F172A" />
+          <polygon points="222,347 219,356 213,352 215,344" fill="#0F172A" />
+          <polygon points="178,347 185,344 187,352 181,356" fill="#0F172A" />
+          <polygon points="187,374 185,365 193,364 195,372" fill="#0F172A" />
+          <polygon points="213,374 205,372 207,364 215,365" fill="#0F172A" />
+        </svg>
+      )}
     </div>
   );
 };
@@ -1423,14 +1403,8 @@ export default function App() {
   const [filtroDataPartidas, setFiltroDataPartidas] = useState('');
   const [modoClassificacao, setModoClassificacao] = useState('SIMULADA');
 
-  // Estado da animação de abertura (Splash Screen temática Futebol / Torcida / Brasileirão 2027)
+  // Estado da tela de entrada (sem efeitos visuais ou sonoros)
   const [mostrarAbertura, setMostrarAbertura] = useState(true);
-  const [saindoAbertura, setSaindoAbertura] = useState(false);
-  const [somTorcidaAtivo, setSomTorcidaAtivo] = useState(true);
-  const [audioBloqueado, setAudioBloqueado] = useState(false);
-  const audioCtxRef = React.useRef(null);
-  const audioIntervalRef = React.useRef(null);
-  const audioHtmlRef = React.useRef(null);
 
   // Lista rápida de artilheiros sugeridos com vínculo automático ao clube
   const ARTILHEIROS_SUGERIDOS = useMemo(
@@ -1471,298 +1445,9 @@ export default function App() {
     []
   );
 
-  const pararSomTorcida = () => {
-    try {
-      if (audioIntervalRef.current) {
-        clearInterval(audioIntervalRef.current);
-        audioIntervalRef.current = null;
-      }
-      if (audioHtmlRef.current) {
-        audioHtmlRef.current.pause();
-        audioHtmlRef.current.currentTime = 0;
-        audioHtmlRef.current = null;
-      }
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-      if (audioCtxRef.current) {
-        const ctx = audioCtxRef.current;
-        audioCtxRef.current = null;
-        if (ctx.state !== 'closed') {
-          ctx.close().catch(() => {});
-        }
-      }
-    } catch (e) {
-      console.error('Erro ao encerrar áudio:', e);
-    }
-  };
-
-  // Sintetizador musical de Canto de Torcida ("Pula, sai do chão, esse é o grupo do Bolão!") + Explosão de Aplausos (5 min)
-  const iniciarSintetizadorEstadio = () => {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-
-    const ctx = new AudioContextClass();
-    audioCtxRef.current = ctx;
-
-    if (ctx.state === 'suspended') {
-      ctx.resume()
-        .then(() => setAudioBloqueado(false))
-        .catch(() => setAudioBloqueado(true));
-    }
-
-    if (ctx.state === 'suspended') {
-      setAudioBloqueado(true);
-    } else {
-      setAudioBloqueado(false);
-    }
-
-    const now = ctx.currentTime;
-    const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.01, now);
-    masterGain.gain.linearRampToValueAtTime(0.85, now + 0.6);
-    masterGain.connect(ctx.destination);
-
-    // 1. Camada contínua de vozes e palmas de estádio lotado
-    const bufferSec = 6;
-    const bufferSize = ctx.sampleRate * bufferSec;
-    const crowdBuffer = ctx.createBuffer(2, bufferSize, ctx.sampleRate);
-
-    for (let ch = 0; ch < 2; ch++) {
-      const data = crowdBuffer.getChannelData(ch);
-      for (let i = 0; i < bufferSize; i++) {
-        const w1 = Math.random() * 2 - 1;
-        const w2 = Math.random() * 2 - 1;
-        data[i] = (w1 * 0.5 + w2 * 0.5) * 0.28;
-      }
-    }
-
-    const crowdSource = ctx.createBufferSource();
-    crowdSource.buffer = crowdBuffer;
-    crowdSource.loop = true;
-
-    // Filtro de vozes humanas + filtro agudo de aplausos
-    const vocalAmbient = ctx.createBiquadFilter();
-    vocalAmbient.type = 'bandpass';
-    vocalAmbient.frequency.value = 980;
-    vocalAmbient.Q.value = 2.0;
-
-    const applauseFilter = ctx.createBiquadFilter();
-    applauseFilter.type = 'bandpass';
-    applauseFilter.frequency.value = 2500;
-    applauseFilter.Q.value = 1.4;
-
-    const vocalAmbientGain = ctx.createGain();
-    vocalAmbientGain.gain.value = 0.25;
-
-    const applauseGain = ctx.createGain();
-    applauseGain.gain.value = 0.22;
-
-    crowdSource.connect(vocalAmbient);
-    crowdSource.connect(applauseFilter);
-    vocalAmbient.connect(vocalAmbientGain);
-    applauseFilter.connect(applauseGain);
-    vocalAmbientGain.connect(masterGain);
-    applauseGain.connect(masterGain);
-    crowdSource.start(now);
-
-    // Função que toca uma sílaba cantada em coro pela torcida (múltiplas vozes em harmonia + formante vocal)
-    const cantarSilabaCoro = (freqHz, duracao, tempoInicio, vogalFreq = 920) => {
-      if (!audioCtxRef.current || audioCtxRef.current.state !== 'running') return;
-      const vozes = [freqHz * 0.992, freqHz, freqHz * 1.008, freqHz * 0.5]; // coro masculino + feminino + oitava grave
-
-      const formante = audioCtxRef.current.createBiquadFilter();
-      formante.type = 'bandpass';
-      formante.frequency.setValueAtTime(vogalFreq, tempoInicio);
-      formante.Q.value = 2.5;
-
-      const env = audioCtxRef.current.createGain();
-      env.gain.setValueAtTime(0.001, tempoInicio);
-      env.gain.linearRampToValueAtTime(0.28, tempoInicio + 0.04);
-      env.gain.setValueAtTime(0.24, tempoInicio + duracao * 0.72);
-      env.gain.exponentialRampToValueAtTime(0.001, tempoInicio + duracao);
-
-      formante.connect(env);
-      env.connect(masterGain);
-
-      vozes.forEach((f, idx) => {
-        const osc = audioCtxRef.current.createOscillator();
-        osc.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
-        osc.frequency.setValueAtTime(f, tempoInicio);
-        osc.connect(formante);
-        osc.start(tempoInicio);
-        osc.stop(tempoInicio + duracao + 0.02);
-      });
-    };
-
-    // Função que dispara a explosão de torcida vibrando + chuva de aplausos após o canto
-    const dispararExplosaoEAplausos = (tempoInicio) => {
-      if (!audioCtxRef.current || audioCtxRef.current.state !== 'running') return;
-      vocalAmbientGain.gain.cancelScheduledValues(tempoInicio);
-      vocalAmbientGain.gain.setValueAtTime(0.3, tempoInicio);
-      vocalAmbientGain.gain.linearRampToValueAtTime(0.95, tempoInicio + 0.35);
-      vocalAmbientGain.gain.setValueAtTime(0.88, tempoInicio + 2.4);
-      vocalAmbientGain.gain.linearRampToValueAtTime(0.25, tempoInicio + 3.6);
-
-      applauseGain.gain.cancelScheduledValues(tempoInicio);
-      applauseGain.gain.setValueAtTime(0.25, tempoInicio);
-      applauseGain.gain.linearRampToValueAtTime(0.92, tempoInicio + 0.3);
-      applauseGain.gain.setValueAtTime(0.85, tempoInicio + 2.5);
-      applauseGain.gain.linearRampToValueAtTime(0.22, tempoInicio + 3.6);
-    };
-
-    // 2. Melodia & Ritmo da Música de Torcida (Ciclo de 24 tempos = ~5.0 segundos):
-    // Tempos 0..4:   "PU - LA, SAI DO CHÃO!"
-    // Tempos 6..12:  "ES - SE É O GRU - PO DO BO - LÃO!"
-    // Tempos 13..23: TORCIDA FAZENDO BARULHO, GRITANDO E APLAUDINDO FORTE!
-    const notasCanto = {
-      0: { f: 392.0, d: 0.28, v: 850 },   // PU (Sol4)
-      1: { f: 392.0, d: 0.28, v: 980 },   // LA (Sol4)
-      2: { f: 440.0, d: 0.24, v: 920 },   // SAI (Lá4)
-      3: { f: 392.0, d: 0.22, v: 820 },   // DO (Sol4)
-      4: { f: 493.88, d: 0.52, v: 1050 }, // CHÃO! (Si4)
-
-      6: { f: 392.0, d: 0.22, v: 900 },   // ES (Sol4)
-      7: { f: 392.0, d: 0.22, v: 900 },   // SE (Sol4)
-      8: { f: 440.0, d: 0.22, v: 950 },   // É O (Lá4)
-      9: { f: 493.88, d: 0.26, v: 850 },  // GRU (Si4)
-      10: { f: 493.88, d: 0.22, v: 850 }, // PO DO (Si4)
-      11: { f: 523.25, d: 0.26, v: 820 }, // BO (Dó5)
-      12: { f: 587.33, d: 0.65, v: 1120 } // LÃO!! (Ré5)
-    };
-
-    let step = 0;
-    const executarPassoMusical = () => {
-      if (!audioCtxRef.current || audioCtxRef.current.state !== 'running') return;
-      const t = audioCtxRef.current.currentTime;
-      const posCiclo = step % 24;
-
-      // Bumbo da charanga + palmas marcando o ritmo da arquibancada
-      const bumboAtivo =
-        posCiclo <= 12
-          ? [0, 2, 4, 6, 8, 10, 12].includes(posCiclo)
-          : posCiclo % 2 === 0;
-
-      if (bumboAtivo) {
-        const kick = audioCtxRef.current.createOscillator();
-        const kickGain = audioCtxRef.current.createGain();
-        kick.type = 'sine';
-        kick.frequency.setValueAtTime(125, t);
-        kick.frequency.exponentialRampToValueAtTime(44, t + 0.15);
-        kickGain.gain.setValueAtTime(0.32, t);
-        kickGain.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
-        kick.connect(kickGain);
-        kickGain.connect(masterGain);
-        kick.start(t);
-        kick.stop(t + 0.18);
-      }
-
-      // Palmas ritmadas da torcida
-      const clapBuf = audioCtxRef.current.createBuffer(
-        1,
-        audioCtxRef.current.sampleRate * 0.075,
-        audioCtxRef.current.sampleRate
-      );
-      const clapData = clapBuf.getChannelData(0);
-      for (let j = 0; j < clapData.length; j++) {
-        clapData[j] = (Math.random() * 2 - 1) * Math.exp(-j / (clapData.length * 0.35));
-      }
-      const clapSrc = audioCtxRef.current.createBufferSource();
-      clapSrc.buffer = clapBuf;
-      const cFilter = audioCtxRef.current.createBiquadFilter();
-      cFilter.type = 'bandpass';
-      cFilter.frequency.value = 2100;
-      const cGain = audioCtxRef.current.createGain();
-      cGain.gain.setValueAtTime(posCiclo >= 13 ? 0.34 : 0.18, t);
-      cGain.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
-      clapSrc.connect(cFilter);
-      cFilter.connect(cGain);
-      cGain.connect(masterGain);
-      clapSrc.start(t);
-
-      // Canta a nota correspondente da música da torcida
-      if (notasCanto[posCiclo]) {
-        const nota = notasCanto[posCiclo];
-        cantarSilabaCoro(nota.f, nota.d, t, nota.v);
-      }
-
-      // No tempo 13, logo após cantar "...DO BOLÃO!", a torcida explode em gritos e aplausos!
-      if (posCiclo === 13) {
-        dispararExplosaoEAplausos(t);
-      }
-
-      step += 1;
-    };
-
-    executarPassoMusical();
-    audioIntervalRef.current = setInterval(executarPassoMusical, 210);
-  };
-
-  // Inicia áudio da torcida (tenta primeiro arquivo local /torcida.mp3 em loop e usa o sintetizador de estádio como garantia)
-  const iniciarSomTorcida = () => {
-    if (!somTorcidaAtivo) return;
-    try {
-      pararSomTorcida();
-
-      const audioEl = new Audio('/torcida.mp3');
-      audioEl.loop = true;
-      audioEl.volume = 0.85;
-      audioHtmlRef.current = audioEl;
-
-      audioEl
-        .play()
-        .then(() => {
-          setAudioBloqueado(false);
-        })
-        .catch(() => {
-          // Se não houver /torcida.mp3 na pasta public/ ou precisar de clique, ativa o sintetizador de estádio lotado
-          audioHtmlRef.current = null;
-          iniciarSintetizadorEstadio();
-        });
-    } catch (e) {
-      iniciarSintetizadorEstadio();
-    }
-  };
-
   const encerrarAbertura = () => {
-    pararSomTorcida();
-    setSaindoAbertura(true);
-    setTimeout(() => {
-      setMostrarAbertura(false);
-      setSaindoAbertura(false);
-    }, 550);
+    setMostrarAbertura(false);
   };
-
-  useEffect(() => {
-    if (!mostrarAbertura) {
-      pararSomTorcida();
-      return;
-    }
-
-    iniciarSomTorcida();
-
-    const desbloquearComInteracao = () => {
-      if (audioHtmlRef.current && audioHtmlRef.current.paused) {
-        audioHtmlRef.current.play().then(() => setAudioBloqueado(false)).catch(() => {});
-      }
-      if (audioCtxRef.current && audioCtxRef.current.state === 'suspended') {
-        audioCtxRef.current.resume().then(() => setAudioBloqueado(false)).catch(() => {});
-      }
-    };
-
-    window.addEventListener('pointerdown', desbloquearComInteracao, { once: true });
-
-    // Duração de 5 segundos (5.000 ms) de música de torcida e abertura até entrar automaticamente em campo
-    const timer = setTimeout(() => {
-      encerrarAbertura();
-    }, 5000);
-
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('pointerdown', desbloquearComInteracao);
-      pararSomTorcida();
-    };
-  }, [mostrarAbertura]);
 
   // Persistência automática no LocalStorage
   useEffect(() => {
@@ -2368,186 +2053,25 @@ export default function App() {
   // RENDERIZAÇÃO
   // ============================================================================
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans pb-24 selection:bg-emerald-500 selection:text-slate-950">
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans pb-24 selection:bg-emerald-500 selection:text-slate-950 relative">
+      {/* PAPEL DE PAREDE FIXO COM A LOGOMARCA OFICIAL DO BOLÃO */}
+      <div className="fixed inset-0 pointer-events-none z-0 flex items-center justify-center overflow-hidden">
+        <div className="opacity-[0.07] scale-110 sm:scale-125">
+          <BrasaoOficial10Anos className="w-[340px] h-[340px] sm:w-[540px] sm:h-[540px]" rounded="rounded-3xl" />
+        </div>
+      </div>
+
       {/* ================================================================== */}
-      {/* ANIMAÇÃO DE ABERTURA (BRASÃO TREMULANDO, TORCIDA E EFEITO SONORO)  */}
+      {/* TELA DE ENTRADA LIMPA COM O BRASÃO NO FORMATO ORIGINAL             */}
       {/* ================================================================== */}
       {mostrarAbertura && (
-        <div
-          onClick={() => {
-            if (audioBloqueado && somTorcidaAtivo) {
-              iniciarSomTorcida();
-            }
-          }}
-          className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-slate-950 transition-all duration-500 ${
-            saindoAbertura ? 'opacity-0 scale-105 pointer-events-none' : 'opacity-100 scale-100'
-          }`}
-        >
-          <style>{`
-            @keyframes estadioSpotlightLeft {
-              0%, 100% { transform: rotate(-18deg) scaleY(1); opacity: 0.45; }
-              50% { transform: rotate(14deg) scaleY(1.08); opacity: 0.78; }
-            }
-            @keyframes estadioSpotlightRight {
-              0%, 100% { transform: rotate(18deg) scaleY(1); opacity: 0.45; }
-              50% { transform: rotate(-14deg) scaleY(1.08); opacity: 0.78; }
-            }
-            @keyframes bandeiraTremulando {
-              0% {
-                transform: perspective(700px) rotateY(-8deg) rotateX(2deg) skewY(-1.8deg) scale(0.99);
-              }
-              25% {
-                transform: perspective(700px) rotateY(7deg) rotateX(-2deg) skewY(1.6deg) scale(1.02) translateY(-4px);
-              }
-              50% {
-                transform: perspective(700px) rotateY(-6deg) rotateX(1.5deg) skewY(-1.4deg) scale(1.03) translateY(-6px);
-              }
-              75% {
-                transform: perspective(700px) rotateY(8deg) rotateX(-1.5deg) skewY(1.8deg) scale(1.01) translateY(-3px);
-              }
-              100% {
-                transform: perspective(700px) rotateY(-8deg) rotateX(2deg) skewY(-1.8deg) scale(0.99);
-              }
-            }
-            @keyframes brilhoBandeiraVento {
-              0% { transform: translateX(-110%) skewX(-18deg); opacity: 0; }
-              45% { opacity: 0.55; }
-              100% { transform: translateX(110%) skewX(-18deg); opacity: 0; }
-            }
-            @keyframes papelPicadoFall {
-              0% { transform: translateY(-15vh) rotate(0deg) translateX(0px); opacity: 0; }
-              15% { opacity: 1; }
-              50% { transform: translateY(45vh) rotate(180deg) translateX(18px); }
-              85% { opacity: 1; }
-              100% { transform: translateY(105vh) rotate(360deg) translateX(-14px); opacity: 0; }
-            }
-            @keyframes torcidaWave {
-              0%, 100% { transform: translateY(0px) scaleY(1); }
-              50% { transform: translateY(-10px) scaleY(1.06); }
-            }
-            @keyframes bolaEntradaSpin {
-              0% { transform: translateX(-140px) translateY(30px) rotate(-540deg) scale(0.4); opacity: 0; }
-              60% { transform: translateX(12px) translateY(-14px) rotate(40deg) scale(1.08); opacity: 1; }
-              80% { transform: translateX(-4px) translateY(4px) rotate(-10deg) scale(0.97); }
-              100% { transform: translateX(0px) translateY(0px) rotate(0deg) scale(1); opacity: 1; }
-            }
-            @keyframes tituloSlideUp {
-              0% { opacity: 0; transform: translateY(22px) scale(0.95); }
-              100% { opacity: 1; transform: translateY(0px) scale(1); }
-            }
-            @keyframes barraProgresso {
-              0% { width: 0%; }
-              100% { width: 100%; }
-            }
-          `}</style>
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black px-6">
+          <div className="flex flex-col items-center text-center max-w-lg space-y-5">
+            {/* Brasão Oficial 10 Anos no Formato Original */}
+            <BrasaoOficial10Anos className="w-72 h-72 sm:w-80 sm:h-80" />
 
-          {/* Botão Superior de Controle de Som da Torcida */}
-          <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (somTorcidaAtivo && !audioBloqueado) {
-                  setSomTorcidaAtivo(false);
-                  pararSomTorcida();
-                } else {
-                  setSomTorcidaAtivo(true);
-                  iniciarSomTorcida();
-                }
-              }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-emerald-500/40 text-xs font-bold text-emerald-300 shadow-lg backdrop-blur-md transition"
-            >
-              {somTorcidaAtivo && !audioBloqueado ? (
-                <>
-                  <Volume2 className="w-4 h-4 text-emerald-400 animate-pulse" />
-                  <span>Torcida ON</span>
-                </>
-              ) : (
-                <>
-                  <VolumeX className="w-4 h-4 text-amber-400" />
-                  <span>{audioBloqueado ? 'Toque p/ Som da Torcida' : 'Torcida OFF'}</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          {/* Fundo de Gramado Noturno + Holofotes do Estádio */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(16,185,129,0.22)_0%,_rgba(2,6,23,0.96)_70%,_#020617_100%)]" />
-
-          {/* Feixes de Luz dos Refletores */}
-          <div
-            style={{ animation: 'estadioSpotlightLeft 3.4s ease-in-out infinite' }}
-            className="absolute -top-20 left-6 sm:left-1/4 w-44 sm:w-64 h-[130vh] bg-gradient-to-b from-emerald-300/30 via-amber-200/10 to-transparent blur-2xl origin-top pointer-events-none"
-          />
-          <div
-            style={{ animation: 'estadioSpotlightRight 3.4s ease-in-out infinite' }}
-            className="absolute -top-20 right-6 sm:right-1/4 w-44 sm:w-64 h-[130vh] bg-gradient-to-b from-amber-300/30 via-emerald-200/10 to-transparent blur-2xl origin-top pointer-events-none"
-          />
-
-          {/* Papel Picado / Festa da Torcida (Verde, Amarelo, Azul e Branco) */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden">
-            {[
-              { left: '6%', delay: '0s', dur: '2.8s', cor: 'bg-emerald-400', w: 'w-2.5 h-4' },
-              { left: '14%', delay: '0.4s', dur: '3.2s', cor: 'bg-amber-400', w: 'w-3 h-2' },
-              { left: '22%', delay: '0.2s', dur: '2.6s', cor: 'bg-sky-400', w: 'w-2 h-3.5' },
-              { left: '31%', delay: '0.7s', dur: '3.1s', cor: 'bg-white', w: 'w-2.5 h-2.5' },
-              { left: '40%', delay: '0.1s', dur: '2.9s', cor: 'bg-emerald-400', w: 'w-3 h-2' },
-              { left: '49%', delay: '0.5s', dur: '3.3s', cor: 'bg-amber-300', w: 'w-2 h-4' },
-              { left: '58%', delay: '0.3s', dur: '2.7s', cor: 'bg-sky-400', w: 'w-2.5 h-2.5' },
-              { left: '67%', delay: '0.6s', dur: '3.0s', cor: 'bg-emerald-300', w: 'w-2 h-3.5' },
-              { left: '76%', delay: '0.15s', dur: '2.8s', cor: 'bg-amber-400', w: 'w-3 h-2' },
-              { left: '84%', delay: '0.45s', dur: '3.2s', cor: 'bg-white', w: 'w-2 h-3' },
-              { left: '92%', delay: '0.25s', dur: '2.9s', cor: 'bg-emerald-400', w: 'w-2.5 h-3.5' }
-            ].map((conf, idx) => (
-              <span
-                key={idx}
-                style={{
-                  left: conf.left,
-                  animation: `papelPicadoFall ${conf.dur} linear ${conf.delay} infinite`
-                }}
-                className={`absolute top-0 rounded-sm ${conf.w} ${conf.cor} opacity-90 shadow-sm`}
-              />
-            ))}
-          </div>
-
-          {/* Conjunto Central: Brasão Oficial 10 Anos Tremulando + Bola */}
-          <div className="relative z-10 flex flex-col items-center text-center px-6 max-w-lg">
-            <div className="relative flex items-center justify-center mb-3">
-              {/* Brasão Oficial com Efeito de Bandeira ao Vento */}
-              <BrasaoOficial10Anos />
-
-              {/* Bola de Futebol entrando girando no canto inferior */}
-              <div
-                style={{ animation: 'bolaEntradaSpin 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards' }}
-                className="absolute bottom-1 right-1 sm:right-2 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white shadow-2xl border-2 border-slate-900 flex items-center justify-center"
-              >
-                <svg viewBox="0 0 64 64" className="w-full h-full">
-                  <circle cx="32" cy="32" r="30" fill="#FFFFFF" />
-                  <polygon points="32,18 43,26 39,39 25,39 21,26" fill="#0f172a" />
-                  <polygon points="32,2 40,9 32,14 24,9" fill="#0f172a" />
-                  <polygon points="58,22 54,32 46,27 48,18" fill="#0f172a" />
-                  <polygon points="6,22 16,18 18,27 10,32" fill="#0f172a" />
-                  <polygon points="15,54 12,43 22,41 25,51" fill="#0f172a" />
-                  <polygon points="49,54 39,51 42,41 52,43" fill="#0f172a" />
-                  <line x1="32" y1="14" x2="32" y2="18" stroke="#0f172a" strokeWidth="2.5" />
-                  <line x1="43" y1="26" x2="48" y2="25" stroke="#0f172a" strokeWidth="2.5" />
-                  <line x1="21" y1="26" x2="16" y2="25" stroke="#0f172a" strokeWidth="2.5" />
-                  <line x1="25" y1="39" x2="21" y2="43" stroke="#0f172a" strokeWidth="2.5" />
-                  <line x1="39" y1="39" x2="43" y2="43" stroke="#0f172a" strokeWidth="2.5" />
-                </svg>
-              </div>
-            </div>
-
-            {/* Subtítulos e Badges da Temporada */}
-            <div style={{ animation: 'tituloSlideUp 0.85s ease-out forwards' }} className="space-y-1.5">
-              <div className="block">
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-black uppercase tracking-widest">
-                  <Sparkles className="w-3 h-3 text-amber-400" />
-                  <span>Desde 2017 • Edição Especial 10 Anos</span>
-                </span>
-              </div>
-
-              <div className="flex items-center justify-center gap-2 text-sm sm:text-base font-extrabold text-amber-300 pt-0.5">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-center gap-2 text-sm sm:text-base font-extrabold text-amber-300">
                 <span>SÉRIE A</span>
                 <span className="text-slate-500">•</span>
                 <span>SÉRIE B</span>
@@ -2561,54 +2085,15 @@ export default function App() {
               </p>
             </div>
 
-            {/* Barra de Carregamento + Botão Entrar no Estádio */}
-            <div className="w-full max-w-xs mt-4 space-y-2.5">
-              <div className="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden border border-slate-700/80">
-                <div
-                  style={{ animation: 'barraProgresso 5s linear forwards' }}
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-amber-400 to-emerald-400"
-                />
-              </div>
-
+            <div className="w-full max-w-xs pt-1">
               <button
                 type="button"
                 onClick={encerrarAbertura}
-                className="w-full py-2.5 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg shadow-emerald-950/70 transition active:scale-95"
+                className="w-full py-3 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg transition"
               >
-                Entrar em Campo ⚽
+                Entrar em Campo
               </button>
             </div>
-          </div>
-
-          {/* Silhueta Animada da Torcida Vibrando com Bandeirões na Base */}
-          <div className="absolute bottom-0 inset-x-0 pointer-events-none select-none overflow-hidden">
-            <svg
-              viewBox="0 0 1200 140"
-              preserveAspectRatio="none"
-              className="w-full h-24 sm:h-32"
-              style={{ animation: 'torcidaWave 1.4s ease-in-out infinite' }}
-            >
-              {/* Bandeirões da Torcida */}
-              <polygon points="160,95 130,22 225,38" fill="#10b981" opacity="0.7" />
-              <line x1="160" y1="115" x2="130" y2="22" stroke="#e2e8f0" strokeWidth="3" />
-
-              <polygon points="560,90 540,15 645,32" fill="#f59e0b" opacity="0.75" />
-              <line x1="560" y1="115" x2="540" y2="15" stroke="#e2e8f0" strokeWidth="3" />
-
-              <polygon points="980,95 1015,20 915,38" fill="#38bdf8" opacity="0.7" />
-              <line x1="980" y1="115" x2="1015" y2="20" stroke="#e2e8f0" strokeWidth="3" />
-
-              {/* Onda da Arquibancada e Torcedores com Braços Levantados */}
-              <path
-                d="M0,140 L0,98 Q60,72 120,96 Q180,68 240,95 Q300,70 360,96 Q420,66 480,94 Q540,68 600,95 Q660,66 720,94 Q780,70 840,96 Q900,68 960,95 Q1020,70 1080,96 Q1140,72 1200,98 L1200,140 Z"
-                fill="#064e3b"
-                opacity="0.85"
-              />
-              <path
-                d="M0,140 L0,110 Q75,88 150,110 Q225,86 300,110 Q375,88 450,110 Q525,85 600,110 Q675,88 750,110 Q825,86 900,110 Q975,88 1050,110 Q1125,88 1200,110 L1200,140 Z"
-                fill="#022c22"
-              />
-            </svg>
           </div>
         </div>
       )}
@@ -2630,18 +2115,18 @@ export default function App() {
       )}
 
       {/* CABEÇALHO SUPERIOR FIXO (ESTILO BOLÃO ENTRE AMIGOS) */}
-      <header className="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800/90 shadow-lg">
+      <header className="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800/90 shadow-lg">
         <div className="max-w-4xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between gap-2">
-            {/* Marca do App */}
+            {/* Marca do App com a Logomarca Oficial */}
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setMostrarAbertura(true)}
-                title="Rever animação de abertura"
-                className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-950/50 border border-emerald-400/30 transition active:scale-95"
+                title="Ver tela inicial"
+                className="w-11 h-11 rounded-xl bg-black flex items-center justify-center shadow-lg border border-amber-500/40 overflow-hidden transition active:scale-95 shrink-0"
               >
-                <Trophy className="w-5 h-5 text-slate-950 stroke-[2.5]" />
+                <BrasaoOficial10Anos className="w-10 h-10" rounded="rounded-lg" />
               </button>
               <div>
                 <div className="flex items-center gap-1.5">
@@ -2745,7 +2230,7 @@ export default function App() {
       </header>
 
       {/* CONTEÚDO PRINCIPAL */}
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 pt-5">
+      <main className="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 pt-5">
         {/* ================================================================== */}
         {/* ABA 1: PARTIDAS & JOGOS DIFÍCEIS (2027)                            */}
         {/* ================================================================== */}
