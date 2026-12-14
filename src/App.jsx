@@ -34,8 +34,6 @@ import {
   ArrowUpRight,
   Camera,
   Phone,
-  TrendingUp,
-  Volume2,
   TrendingUp
 } from 'lucide-react';
 
@@ -3323,7 +3321,13 @@ export default function App() {
                         <span className="text-[11px] text-slate-400">
                           Artilheiro:{' '}
                           <strong className="text-emerald-400">
-                            {dados?.artilheiroNome || '—'}
+                            {dados?.artilheiroNome
+                              ? `${dados.artilheiroNome}${
+                                  dados.artilheiroClube && mapaClubes[dados.artilheiroClube]
+                                    ? ` (${mapaClubes[dados.artilheiroClube].nome})`
+                                    : ''
+                                }`
+                              : '—'}
                           </strong>
                         </span>
                       </div>
@@ -4366,14 +4370,16 @@ export default function App() {
                     <span className="font-bold text-emerald-400 uppercase">Artilheiro:</span>
                     <div className="flex items-center gap-2">
                       <span className="font-black text-white text-sm">
-                        {dados?.artilheiroNome || '—'}
+                        {dados?.artilheiroNome
+                          ? `${dados.artilheiroNome}${
+                              dados.artilheiroClube && mapaClubes[dados.artilheiroClube]
+                                ? ` (${mapaClubes[dados.artilheiroClube].nome})`
+                                : ''
+                            }`
+                          : '—'}
                       </span>
                       {dados?.artilheiroClube && (
-                        <EscudoComNome
-                          club={mapaClubes[dados.artilheiroClube]}
-                          size="sm"
-                          textClass="text-[9px] font-bold text-slate-300"
-                        />
+                        <ClubCrest club={mapaClubes[dados.artilheiroClube]} size="sm" />
                       )}
                     </div>
                   </div>
