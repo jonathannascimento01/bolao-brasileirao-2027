@@ -3060,31 +3060,6 @@ export default function App() {
                   <span className="w-3 h-3 rounded-sm bg-red-500" /> 17º ao 20º: Rebaixamento (Z4)
                 </span>
               </div>
-
-              <div className="flex bg-slate-950 p-0.5 rounded-lg border border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setModoClassificacao('SIMULADA')}
-                  className={`px-2.5 py-1 rounded-md text-[10px] font-extrabold transition ${
-                    modoClassificacao === 'SIMULADA'
-                      ? 'bg-emerald-500 text-slate-950'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Simulada
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setModoClassificacao('REAL')}
-                  className={`px-2.5 py-1 rounded-md text-[10px] font-extrabold transition ${
-                    modoClassificacao === 'REAL'
-                      ? 'bg-sky-500 text-slate-950'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Oficial
-                </button>
-              </div>
             </div>
 
             {/* Tabela Completa dos 20 Clubes */}
