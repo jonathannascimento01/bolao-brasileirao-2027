@@ -2089,8 +2089,8 @@ export default function App() {
                 </span>
               </div>
 
-              <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto">
-                Prepare seus palpites, crave o Pódio, o Z4, o Artilheiro e vença os Jogos Difíceis!
+              <p className="text-xs sm:text-sm text-slate-200 max-w-md mx-auto leading-relaxed">
+                Há 10 anos transformando cada rodada em resenha, risadas e parceria. Aqui o placar é só um detalhe: o maior troféu é a nossa amizade em campo!
               </p>
             </div>
 
