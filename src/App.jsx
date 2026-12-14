@@ -1419,6 +1419,7 @@ export default function App() {
   const [mesCalendario2027, setMesCalendario2027] = useState(0);
   const [dataSelecionadaCalendario, setDataSelecionadaCalendario] = useState('2027-01-27');
   const [filtroRodadaPartidas, setFiltroRodadaPartidas] = useState(1);
+  const [blocoRodadasInicio, setBlocoRodadasInicio] = useState(1);
   const [filtroDataPartidas, setFiltroDataPartidas] = useState('');
   const [modoClassificacao, setModoClassificacao] = useState('SIMULADA');
 
@@ -2268,9 +2269,31 @@ export default function App() {
 
   const rodadasDisponiveis = useMemo(() => {
     const lista = partidas[divisao] || [];
-    const setRodadas = new Set(lista.map((p) => Number(p.rodada) || 1));
-    return Array.from(setRodadas).sort((a, b) => a - b);
-  }, [partidas, divisao]);
+    const maxRodadaPartidas = lista.reduce((acc, p) => Math.max(acc, Number(p.rodada) || 1), 1);
+    const totalRodadas = Math.max(38, maxRodadaPartidas);
+    const fim = Math.min(totalRodadas, blocoRodadasInicio + 7);
+    const arr = [];
+    for (let r = blocoRodadasInicio; r <= fim; r++) {
+      arr.push(r);
+    }
+    return arr;
+  }, [partidas, divisao, blocoRodadasInicio]);
+
+  // Avança automaticamente para o próximo bloco de 8 rodadas quando todas as partidas até o fim do bloco atual estiverem finalizadas
+  useEffect(() => {
+    const lista = partidas[divisao] || [];
+    const fimBlocoAtual = blocoRodadasInicio + 7;
+    const jogosFimBloco = lista.filter((p) => Number(p.rodada) === fimBlocoAtual);
+    if (
+      jogosFimBloco.length > 0 &&
+      jogosFimBloco.every((p) => p.finalizado) &&
+      fimBlocoAtual < 38
+    ) {
+      const proximoInicio = fimBlocoAtual + 1;
+      setBlocoRodadasInicio(proximoInicio);
+      setFiltroRodadaPartidas(proximoInicio);
+    }
+  }, [partidas, divisao, blocoRodadasInicio]);
 
   // Máscara simples para número de celular (BR)
   const formatarCelular = (valor) => {
@@ -2638,6 +2661,7 @@ export default function App() {
               <button
                 onClick={() => {
                   setDivisao('A');
+                  setBlocoRodadasInicio(1);
                   setFiltroRodadaPartidas(1);
                   setFiltroDataPartidas('');
                 }}
@@ -2652,6 +2676,7 @@ export default function App() {
               <button
                 onClick={() => {
                   setDivisao('B');
+                  setBlocoRodadasInicio(1);
                   setFiltroRodadaPartidas(1);
                   setFiltroDataPartidas('');
                 }}
@@ -2726,10 +2751,27 @@ export default function App() {
         {/* ================================================================== */}
         {abaAtiva === 'partidas' && (
           <div className="space-y-4">
-            {/* Barra de Filtro por Rodada, Data e Limpar Apostas da Rodada */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2.5">
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0 mr-1" />
+            {/* Barra de Filtro com 8 Botões de Rodadas (sem barra de rolagem) + Troca Automática ao Fim da 8ª */}
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1">
+                <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0 mr-0.5" />
+
+                {blocoRodadasInicio > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const anteriorInicio = Math.max(1, blocoRodadasInicio - 8);
+                      setBlocoRodadasInicio(anteriorInicio);
+                      setFiltroRodadaPartidas(anteriorInicio);
+                      setFiltroDataPartidas('');
+                    }}
+                    title="8 rodadas anteriores"
+                    className="p-1.5 rounded-xl bg-slate-950 text-slate-300 hover:text-white border border-slate-800 shrink-0"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                )}
+
                 {rodadasDisponiveis.map((rod) => (
                   <button
                     key={rod}
@@ -2737,8 +2779,20 @@ export default function App() {
                     onClick={() => {
                       setFiltroRodadaPartidas(rod);
                       setFiltroDataPartidas('');
+                      // Ao clicar na 8ª rodada do bloco atual, avança automaticamente se já encerrada
+                      const fimBloco = blocoRodadasInicio + 7;
+                      if (rod === fimBloco && rod < 38) {
+                        const jogosRodada = (partidas[divisao] || []).filter(
+                          (p) => Number(p.rodada) === rod
+                        );
+                        if (jogosRodada.length > 0 && jogosRodada.every((p) => p.finalizado)) {
+                          const prox = rod + 1;
+                          setBlocoRodadasInicio(prox);
+                          setFiltroRodadaPartidas(prox);
+                        }
+                      }
                     }}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition shrink-0 ${
+                    className={`px-2 py-1.5 rounded-xl text-xs font-extrabold transition shrink-0 ${
                       filtroRodadaPartidas === rod && !filtroDataPartidas
                         ? 'bg-emerald-500 text-slate-950 shadow-sm'
                         : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
@@ -2747,20 +2801,6 @@ export default function App() {
                     {rod}ª Rodada
                   </button>
                 ))}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFiltroRodadaPartidas('TODAS');
-                    setFiltroDataPartidas('');
-                  }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition shrink-0 ${
-                    filtroRodadaPartidas === 'TODAS' && !filtroDataPartidas
-                      ? 'bg-emerald-500 text-slate-950 shadow-sm'
-                      : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
-                  }`}
-                >
-                  Todas
-                </button>
               </div>
 
               <div className="flex items-center gap-2 ml-auto">
