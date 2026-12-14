@@ -1404,41 +1404,52 @@ export default function App() {
   // Estado da tela de entrada (sem efeitos visuais ou sonoros)
   const [mostrarAbertura, setMostrarAbertura] = useState(true);
 
-  // Lista rápida de artilheiros sugeridos com vínculo automático ao clube
-  const ARTILHEIROS_SUGERIDOS = useMemo(
+  // Relação completa dos principais jogadores por clube (Série A e Série B) para seleção direta
+  const ELENCOS_ARTILHEIROS_POR_CLUBE = useMemo(
     () => ({
-      A: [
-        { nome: 'Pedro', clube: 'fla' },
-        { nome: 'Arrascaeta', clube: 'fla' },
-        { nome: 'Vitor Roque', clube: 'pal' },
-        { nome: 'Estêvão', clube: 'pal' },
-        { nome: 'Kaio Jorge', clube: 'cru' },
-        { nome: 'Hulk', clube: 'cam' },
-        { nome: 'Yuri Alberto', clube: 'cor' },
-        { nome: 'Memphis Depay', clube: 'cor' },
-        { nome: 'Calleri', clube: 'sao' },
-        { nome: 'Lucas Moura', clube: 'sao' },
-        { nome: 'Neymar', clube: 'san' },
-        { nome: 'Vegetti', clube: 'vas' },
-        { nome: 'Cano', clube: 'flu' },
-        { nome: 'Braithwaite', clube: 'gre' },
-        { nome: 'Luciano Rodríguez', clube: 'bah' },
-        { nome: 'Lucero', clube: 'for' }
-      ],
-      B: [
-        { nome: 'Borré', clube: 'int' },
-        { nome: 'Enner Valencia', clube: 'int' },
-        { nome: 'Igor Jesus', clube: 'bot' },
-        { nome: 'Savarino', clube: 'bot' },
-        { nome: 'Gustavo Coutinho', clube: 'spt' },
-        { nome: 'Lucas Lima', clube: 'spt' },
-        { nome: 'Aylon', clube: 'cea' },
-        { nome: 'Erick Pulga', clube: 'cea' },
-        { nome: 'Paulo Baya', clube: 'goi' },
-        { nome: 'Isidro Pitta', clube: 'cui' },
-        { nome: 'Bolasie', clube: 'cri' },
-        { nome: 'Anselmo Ramon', clube: 'crb' }
-      ]
+      // SÉRIE A
+      cap: ['Pablo', 'Mastriani', 'Julimar', 'Zapelli', 'Nikão', 'Canobbio'],
+      cam: ['Hulk', 'Paulinho', 'Deyverson', 'Gustavo Scarpa', 'Eduardo Vargas', 'Alisson'],
+      bah: ['Luciano Rodríguez', 'Everaldo', 'Thaciano', 'Cauly', 'Everton Ribeiro', 'Ademir'],
+      cor: ['Yuri Alberto', 'Memphis Depay', 'Rodrigo Garro', 'Talles Magno', 'Romero', 'Pedro Raul'],
+      cfc: ['Robson', 'Matheus Frizzo', 'Lucas Ronier', 'Leandro Damião', 'Alef Manga', 'Figueiredo'],
+      cru: ['Kaio Jorge', 'Gabigol', 'Matheus Pereira', 'Dudu', 'Lautaro Díaz', 'Rafa Silva'],
+      fla: ['Pedro', 'Arrascaeta', 'Bruno Henrique', 'Gerson', 'Luiz Araújo', 'Gonzalo Plata', 'Michael'],
+      flu: ['Germán Cano', 'Kauã Elias', 'Jhon Arias', 'Ganso', 'Keno', 'Kevin Serna'],
+      for: ['Juan Martín Lucero', 'Moisés', 'Breno Lopes', 'Marinho', 'Yago Pikachu', 'Pochettino'],
+      gre: ['Martin Braithwaite', 'Diego Costa', 'Cristaldo', 'Soteldo', 'Monsalve', 'Aravena'],
+      juv: ['Gilberto', 'Lucas Barbosa', 'Erick Farias', 'Nenê', 'Jean Carlos', 'Ronnie Carrillo'],
+      mir: ['Dellatorre', 'Fernandinho', 'Chico Kim', 'Iury Castilho', 'Gabriel', 'Negueba'],
+      nov: ['Rodolfo', 'Neto Pessoa', 'Waguininho', 'Lucca', 'Marlon', 'Fabrício Daniel'],
+      pal: ['Vitor Roque', 'Estêvão', 'Flaco López', 'Raphael Veiga', 'Felipe Anderson', 'Rony', 'Maurício'],
+      rbb: ['Eduardo Sasha', 'Helinho', 'Vitinho', 'Thiago Borbas', 'Lincoln', 'Jhon Jhon'],
+      san: ['Neymar', 'Guilherme', 'Wendel Silva', 'Otero', 'Julio Furch', 'Willian Bigode'],
+      sao: ['Jonathan Calleri', 'Lucas Moura', 'Luciano', 'Ferreirinha', 'André Silva', 'Wellington Rato'],
+      vas: ['Pablo Vegetti', 'Philippe Coutinho', 'Payet', 'David', 'Adson', 'Rayan'],
+      vil: ['Alesson', 'Henrique Almeida', 'Júnior Todinho', 'Emerson Urso', 'Juan Christian', 'Igor Henrique'],
+      vit: ['Alerrandro', 'Matheuzinho', 'Osvaldo', 'Janderson', 'Carlos Eduardo', 'Everaldo'],
+
+      // SÉRIE B
+      ath: ['Jonathas', 'Neto Costa', 'Welinton Torrão', 'David Braga', 'Paul Villero', 'Robinho'],
+      acg: ['Derek', 'Luiz Fernando', 'Emiliano Rodríguez', 'Shaylon', 'Alejo Cruz', 'Janderson'],
+      bot: ['Igor Jesus', 'Savarino', 'Luiz Henrique', 'Tiquinho Soares', 'Almada', 'Junior Santos'],
+      bfp: ['Alex Sandro', 'Alexandre Jesus', 'Douglas Baggio', 'Toró', 'Emerson Negueba', 'Bruno Marques'],
+      cea: ['Aylon', 'Erick Pulga', 'Saulo Mineiro', 'Lucas Mugni', 'Facundo Barceló', 'Recalde'],
+      cha: ['Mário Sérgio', 'Perotti', 'Giovanni Augusto', 'Marcinho', 'Thomás', 'Ítalo'],
+      crb: ['Anselmo Ramon', 'Léo Pereira', 'Gegê', 'Labandeira', 'Mike', 'Getúlio'],
+      cri: ['Yannick Bolasie', 'Arthur Caíke', 'Felipe Vizeu', 'Fellipe Mateus', 'Allano', 'Marquinhos Gabriel'],
+      cui: ['Isidro Pitta', 'Clayson', 'Derik Lacerda', 'Max', 'Eliel', 'Jonathan Cafú'],
+      fer: ['Carlão', 'Quirino', 'Juninho', 'Vitor Barreto', 'Vitor Prado', 'Thayllon'],
+      goi: ['Paulo Baya', 'Thiago Galhardo', 'Welliton', 'Edu', 'Régis', 'Rildo'],
+      inl: ['Rafael Silva', 'Albano', 'Quirino', 'Rhuan', 'Gustavo Bochecha', 'Kauê'],
+      int: ['Rafael Borré', 'Enner Valencia', 'Alan Patrick', 'Wesley', 'Bruno Tabata', 'Ricardo Mathias'],
+      mar: ['Moraes', 'Marlyson', 'Negueba', 'Robertinho', 'Rodrigo', 'Léo Ceará'],
+      nau: ['Paulo Sérgio', 'Bruno Mezenga', 'Patrick Allan', 'Gustavo Maia', 'Thalissinho', 'Leandro Barcia'],
+      ope: ['Daniel Lima', 'Ronaldo', 'Maxwell', 'Boschilia', 'Rodrigo Rodrigues', 'Vinícius Diniz'],
+      rem: ['Ytalo', 'Ribamar', 'Pedro Vitor', 'Jaderson', 'Kelvin', 'Marco Antônio'],
+      sta: ['Gilvan', 'Thiaguinho', 'Pedro Henrique', 'João Diogo', 'Matheus Melo', 'Lucas Siqueira'],
+      sbe: ['Kayke', 'Silvinho', 'Lucas Tocantins', 'João Carlos', 'Vitinho', 'Arthur Henrique'],
+      spt: ['Gustavo Coutinho', 'Zé Roberto', 'Lucas Lima', 'Chrystian Barletta', 'Fabricio Domínguez', 'Tití Ortiz']
     }),
     []
   );
@@ -2035,15 +2046,15 @@ export default function App() {
     mostrarToast(`Competidor ${novoComp.nome} cadastrado!`);
   };
 
-  // Selecionar artilheiro sugerido (ou digitar) marcando automaticamente o clube do jogador
-  const handleSelecionarArtilheiro = (nomeJogador) => {
-    atualizarApostaSurpresa('artilheiroNome', nomeJogador);
-    const listaDiv = ARTILHEIROS_SUGERIDOS[divisao] || [];
-    const encontrado = listaDiv.find(
-      (jog) => jog.nome.toLowerCase() === nomeJogador.trim().toLowerCase()
-    );
-    if (encontrado) {
-      atualizarApostaSurpresa('artilheiroClube', encontrado.clube);
+  // Ao trocar o clube do artilheiro, limpa o jogador anterior se não pertencer ao novo clube
+  const handleSelecionarClubeArtilheiro = (clubeId) => {
+    atualizarApostaSurpresa('artilheiroClube', clubeId);
+    const elencoNovoClube = ELENCOS_ARTILHEIROS_POR_CLUBE[clubeId] || [];
+    if (
+      apostaSurpresaAtual.artilheiroNome &&
+      !elencoNovoClube.includes(apostaSurpresaAtual.artilheiroNome)
+    ) {
+      atualizarApostaSurpresa('artilheiroNome', '');
     }
   };
 
@@ -3205,55 +3216,100 @@ export default function App() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-                    Selecione ou Digite o Artilheiro
-                  </label>
-                  <input
-                    type="text"
-                    list={`lista-artilheiros-${divisao}`}
-                    disabled={regras.surpresas[divisao]?.bloqueado}
-                    placeholder="Escolha na lista ou digite o nome..."
-                    value={apostaSurpresaAtual.artilheiroNome || ''}
-                    onChange={(e) => handleSelecionarArtilheiro(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none"
+              {/* Passo 1: Escolher o Clube do Artilheiro */}
+              <div className="space-y-2">
+                <label className="block text-xs font-bold text-slate-300">
+                  1º Passo: Escolha o Clube do Artilheiro
+                </label>
+                <div className="flex items-center gap-3">
+                  <EscudoComNome
+                    club={mapaClubes[apostaSurpresaAtual.artilheiroClube]}
+                    size="sm"
+                    textClass="text-[10px] font-bold text-emerald-300"
                   />
-                  <datalist id={`lista-artilheiros-${divisao}`}>
-                    {(ARTILHEIROS_SUGERIDOS[divisao] || []).map((jog) => (
-                      <option key={jog.nome} value={jog.nome}>
-                        {jog.nome} ({mapaClubes[jog.clube]?.nome})
+                  <select
+                    disabled={regras.surpresas[divisao]?.bloqueado}
+                    value={apostaSurpresaAtual.artilheiroClube || ''}
+                    onChange={(e) => handleSelecionarClubeArtilheiro(e.target.value)}
+                    className="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none"
+                  >
+                    <option value="">Selecione o clube para abrir a relação de jogadores...</option>
+                    {clubesAtuais.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nome}
                       </option>
                     ))}
-                  </datalist>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-                    Clube do Artilheiro (marcado automaticamente)
-                  </label>
-                  <div className="flex items-center gap-3">
-                    <EscudoComNome
-                      club={mapaClubes[apostaSurpresaAtual.artilheiroClube]}
-                      size="sm"
-                      textClass="text-[10px] font-bold text-emerald-300"
-                    />
-                    <select
-                      disabled={regras.surpresas[divisao]?.bloqueado}
-                      value={apostaSurpresaAtual.artilheiroClube || ''}
-                      onChange={(e) => atualizarApostaSurpresa('artilheiroClube', e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs font-bold text-white outline-none"
-                    >
-                      <option value="">Selecione o clube...</option>
-                      {clubesAtuais.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.nome}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  </select>
                 </div>
               </div>
+
+              {/* Passo 2: Lista clicável dos jogadores do clube escolhido */}
+              {apostaSurpresaAtual.artilheiroClube ? (
+                <div className="p-3.5 rounded-xl bg-slate-950/90 border border-emerald-500/30 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-extrabold text-emerald-400">
+                      2º Passo: Marque o jogador do {mapaClubes[apostaSurpresaAtual.artilheiroClube]?.nome}
+                    </span>
+                    {apostaSurpresaAtual.artilheiroNome && (
+                      <span className="text-[11px] font-bold text-white bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-0.5 rounded-full">
+                        Selecionado: {apostaSurpresaAtual.artilheiroNome} ({mapaClubes[apostaSurpresaAtual.artilheiroClube]?.nome})
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Grade de botões com a relação dos jogadores do clube */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {(ELENCOS_ARTILHEIROS_POR_CLUBE[apostaSurpresaAtual.artilheiroClube] || []).map(
+                      (jogador) => {
+                        const marcado = apostaSurpresaAtual.artilheiroNome === jogador;
+                        return (
+                          <button
+                            key={jogador}
+                            type="button"
+                            disabled={regras.surpresas[divisao]?.bloqueado}
+                            onClick={() => atualizarApostaSurpresa('artilheiroNome', jogador)}
+                            className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-left text-xs font-bold transition ${
+                              marcado
+                                ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-md shadow-emerald-950/60'
+                                : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700/80'
+                            }`}
+                          >
+                            <span
+                              className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 border ${
+                                marcado
+                                  ? 'border-slate-950 bg-slate-950 text-emerald-400'
+                                  : 'border-slate-500 bg-slate-950'
+                              }`}
+                            >
+                              {marcado && <span className="w-2 h-2 rounded-full bg-emerald-400" />}
+                            </span>
+                            <span className="truncate">{jogador}</span>
+                          </button>
+                        );
+                      }
+                    )}
+                  </div>
+
+                  {/* Opção extra caso queira informar outro jogador do elenco */}
+                  <div className="pt-2 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center gap-2">
+                    <span className="text-[11px] text-slate-400 shrink-0">
+                      Outro jogador do clube:
+                    </span>
+                    <input
+                      type="text"
+                      disabled={regras.surpresas[divisao]?.bloqueado}
+                      placeholder="Digite caso não esteja na lista..."
+                      value={apostaSurpresaAtual.artilheiroNome || ''}
+                      onChange={(e) => atualizarApostaSurpresa('artilheiroNome', e.target.value)}
+                      className="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-lg px-3 py-1.5 text-xs font-bold text-white outline-none"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="p-3 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-center text-xs text-slate-400">
+                  Selecione acima um clube da Série {divisao} para exibir a relação de jogadores disponíveis.
+                </div>
+              )}
 
               {/* Botão Gravar Palpite das Apostas Surpresas */}
               <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
