@@ -3178,233 +3178,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* ============================================================== */}
-            {/* GRÁFICOS DE EVOLUÇÃO: CAMPEONATO E RODADA                      */}
-            {/* ============================================================== */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-5 shadow-xl">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-sky-400" />
-                    <span className="text-xs font-black uppercase tracking-wider text-sky-400">
-                      Desempenho & Crescimento • Série {divisao} 2027
-                    </span>
-                  </div>
-                  <h3 className="text-base font-black text-white mt-0.5">
-                    Evolução ao Longo do Campeonato e na Rodada
-                  </h3>
-                </div>
-              </div>
-
-              {/* Cards de Destaque: Quem Mais Evoluiu no Campeonato e na Rodada */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3.5 rounded-xl bg-gradient-to-br from-sky-950/50 to-slate-950 border border-sky-500/40 flex items-center justify-between gap-3">
-                  <div>
-                    <span className="text-[10px] font-black uppercase text-sky-400">
-                      🚀 Maior Evolução no Campeonato
-                    </span>
-                    <div className="text-sm font-black text-white mt-0.5">
-                      {evolucaoCompetidores.maiorEvolucaoCamp?.competidor?.nome || '—'}
-                    </div>
-                    <p className="text-[11px] text-slate-400">
-                      Crescimento acumulado na temporada
-                    </p>
-                  </div>
-                  <div className="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 font-black text-sm">
-                    +{evolucaoCompetidores.maiorEvolucaoCamp?.ganhoCampeonato || 0} pts
-                  </div>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-gradient-to-br from-emerald-950/50 to-slate-950 border border-emerald-500/40 flex items-center justify-between gap-3">
-                  <div>
-                    <span className="text-[10px] font-black uppercase text-emerald-400">
-                      ⚡ Destaque da {evolucaoCompetidores.destaqueRodada?.rodadaReferencia || 1}ª Rodada
-                    </span>
-                    <div className="text-sm font-black text-white mt-0.5">
-                      {evolucaoCompetidores.destaqueRodada?.competidor?.nome || '—'}
-                    </div>
-                    <p className="text-[11px] text-slate-400">
-                      Maior pontuador na rodada analisada
-                    </p>
-                  </div>
-                  <div className="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black text-sm">
-                    +{evolucaoCompetidores.destaqueRodada?.pontosNaRodada || 0} pts
-                  </div>
-                </div>
-              </div>
-
-              {/* Gráfico 1: Evolução Acumulada ao Longo do Campeonato (Linhas SVG) */}
-              <div className="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold text-white flex items-center gap-1.5">
-                    <BarChart3 className="w-4 h-4 text-sky-400" />
-                    Evolução Acumulada por Rodada (Campeonato)
-                  </span>
-                  <span className="text-[10px] text-slate-400">Pts acumulados</span>
-                </div>
-
-                {(() => {
-                  const coresLinhas = ['#10b981', '#f59e0b', '#a855f7', '#38bdf8', '#f43f5e', '#84cc16'];
-                  const rodadas = evolucaoCompetidores.rodadasEixo;
-                  const maxVal = evolucaoCompetidores.maxAcumulado;
-                  const width = 520;
-                  const height = 180;
-                  const padX = 36;
-                  const padY = 22;
-                  const usableW = width - padX * 2;
-                  const usableH = height - padY * 2;
-
-                  return (
-                    <div className="space-y-3">
-                      <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-44 overflow-visible">
-                        {/* Linhas de grade horizontais */}
-                        {[0, 0.5, 1].map((f, idx) => {
-                          const y = padY + usableH * (1 - f);
-                          const valLabel = Math.round(maxVal * f);
-                          return (
-                            <g key={idx}>
-                              <line
-                                x1={padX}
-                                y1={y}
-                                x2={width - padX}
-                                y2={y}
-                                stroke="#1e293b"
-                                strokeDasharray="4 4"
-                              />
-                              <text
-                                x={padX - 8}
-                                y={y + 3}
-                                textAnchor="end"
-                                className="fill-slate-500 text-[10px] font-bold"
-                              >
-                                {valLabel}
-                              </text>
-                            </g>
-                          );
-                        })}
-
-                        {/* Rótulos do eixo X (Rodadas) */}
-                        {rodadas.map((r, idx) => {
-                          const x =
-                            rodadas.length === 1
-                              ? padX + usableW / 2
-                              : padX + (idx / (rodadas.length - 1)) * usableW;
-                          return (
-                            <text
-                              key={r}
-                              x={x}
-                              y={height - 3}
-                              textAnchor="middle"
-                              className="fill-slate-400 text-[10px] font-bold"
-                            >
-                              {r}ª Rod
-                            </text>
-                          );
-                        })}
-
-                        {/* Curvas de evolução de cada competidor */}
-                        {evolucaoCompetidores.seriesPorCompetidor.map((serie, sIdx) => {
-                          const cor = coresLinhas[sIdx % coresLinhas.length];
-                          const pontos = serie.historicoRodadas.map((h, idx) => {
-                            const x =
-                              rodadas.length === 1
-                                ? padX + usableW / 2
-                                : padX + (idx / (rodadas.length - 1)) * usableW;
-                            const y = padY + usableH * (1 - h.acumulado / maxVal);
-                            return { x, y, val: h.acumulado };
-                          });
-
-                          const pathD = pontos
-                            .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`)
-                            .join(' ');
-
-                          return (
-                            <g key={serie.competidor.id}>
-                              {pontos.length > 1 && (
-                                <path
-                                  d={pathD}
-                                  fill="none"
-                                  stroke={cor}
-                                  strokeWidth="3"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                              )}
-                              {pontos.map((pt, i) => (
-                                <circle
-                                  key={i}
-                                  cx={pt.x}
-                                  cy={pt.y}
-                                  r="4.5"
-                                  fill={cor}
-                                  stroke="#020617"
-                                  strokeWidth="1.5"
-                                />
-                              ))}
-                            </g>
-                          );
-                        })}
-                      </svg>
-
-                      {/* Legenda dos Competidores */}
-                      <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-slate-800/80">
-                        {evolucaoCompetidores.seriesPorCompetidor.map((serie, sIdx) => {
-                          const cor = coresLinhas[sIdx % coresLinhas.length];
-                          return (
-                            <div key={serie.competidor.id} className="flex items-center gap-1.5 text-xs">
-                              <span
-                                className="w-2.5 h-2.5 rounded-full shrink-0"
-                                style={{ backgroundColor: cor }}
-                              />
-                              <span className="font-bold text-slate-200">{serie.competidor.apelido}</span>
-                              <span className="text-[11px] text-slate-400">({serie.totalFinal} pts)</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })()}
-              </div>
-
-              {/* Gráfico 2: Desempenho Comparativo na Rodada (Barras Horizontais) */}
-              <div className="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold text-white">
-                    Pontuação Conquistada na {evolucaoCompetidores.destaqueRodada?.rodadaReferencia || 1}ª Rodada
-                  </span>
-                  <span className="text-[10px] text-slate-400">Comparativo da rodada</span>
-                </div>
-
-                <div className="space-y-2.5">
-                  {[...evolucaoCompetidores.seriesPorCompetidor]
-                    .sort((a, b) => b.pontosNaRodada - a.pontosNaRodada)
-                    .map((serie) => {
-                      const pct = Math.min(
-                        100,
-                        Math.round((serie.pontosNaRodada / evolucaoCompetidores.maxRodada) * 100)
-                      );
-                      return (
-                        <div key={serie.competidor.id} className="space-y-1">
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="font-bold text-slate-200">{serie.competidor.nome}</span>
-                            <span className="font-black text-emerald-400">
-                              +{serie.pontosNaRodada} pts
-                            </span>
-                          </div>
-                          <div className="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
-                            <div
-                              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all duration-500"
-                              style={{ width: `${Math.max(pct, serie.pontosNaRodada > 0 ? 8 : 2)}%` }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                </div>
-              </div>
-            </div>
-
             {/* Botão no Rodapé da Página para Incluir Jogos que Foram Adiados */}
             <div className="pt-1 pb-3">
               <button
@@ -4200,6 +3973,233 @@ export default function App() {
                   </div>
                 );
               })}
+            </div>
+
+            {/* ============================================================== */}
+            {/* GRÁFICOS DE EVOLUÇÃO: CAMPEONATO E RODADA                      */}
+            {/* ============================================================== */}
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-5 shadow-xl">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4 text-sky-400" />
+                    <span className="text-xs font-black uppercase tracking-wider text-sky-400">
+                      Desempenho & Crescimento • Série {divisao} 2027
+                    </span>
+                  </div>
+                  <h3 className="text-base font-black text-white mt-0.5">
+                    Evolução ao Longo do Campeonato e na Rodada
+                  </h3>
+                </div>
+              </div>
+
+              {/* Cards de Destaque: Quem Mais Evoluiu no Campeonato e na Rodada */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3.5 rounded-xl bg-gradient-to-br from-sky-950/50 to-slate-950 border border-sky-500/40 flex items-center justify-between gap-3">
+                  <div>
+                    <span className="text-[10px] font-black uppercase text-sky-400">
+                      🚀 Maior Evolução no Campeonato
+                    </span>
+                    <div className="text-sm font-black text-white mt-0.5">
+                      {evolucaoCompetidores.maiorEvolucaoCamp?.competidor?.nome || '—'}
+                    </div>
+                    <p className="text-[11px] text-slate-400">
+                      Crescimento acumulado na temporada
+                    </p>
+                  </div>
+                  <div className="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 font-black text-sm">
+                    +{evolucaoCompetidores.maiorEvolucaoCamp?.ganhoCampeonato || 0} pts
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-gradient-to-br from-emerald-950/50 to-slate-950 border border-emerald-500/40 flex items-center justify-between gap-3">
+                  <div>
+                    <span className="text-[10px] font-black uppercase text-emerald-400">
+                      ⚡ Destaque da {evolucaoCompetidores.destaqueRodada?.rodadaReferencia || 1}ª Rodada
+                    </span>
+                    <div className="text-sm font-black text-white mt-0.5">
+                      {evolucaoCompetidores.destaqueRodada?.competidor?.nome || '—'}
+                    </div>
+                    <p className="text-[11px] text-slate-400">
+                      Maior pontuador na rodada analisada
+                    </p>
+                  </div>
+                  <div className="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black text-sm">
+                    +{evolucaoCompetidores.destaqueRodada?.pontosNaRodada || 0} pts
+                  </div>
+                </div>
+              </div>
+
+              {/* Gráfico 1: Evolução Acumulada ao Longo do Campeonato (Linhas SVG) */}
+              <div className="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-extrabold text-white flex items-center gap-1.5">
+                    <BarChart3 className="w-4 h-4 text-sky-400" />
+                    Evolução Acumulada por Rodada (Campeonato)
+                  </span>
+                  <span className="text-[10px] text-slate-400">Pts acumulados</span>
+                </div>
+
+                {(() => {
+                  const coresLinhas = ['#10b981', '#f59e0b', '#a855f7', '#38bdf8', '#f43f5e', '#84cc16'];
+                  const rodadas = evolucaoCompetidores.rodadasEixo;
+                  const maxVal = evolucaoCompetidores.maxAcumulado;
+                  const width = 520;
+                  const height = 180;
+                  const padX = 36;
+                  const padY = 22;
+                  const usableW = width - padX * 2;
+                  const usableH = height - padY * 2;
+
+                  return (
+                    <div className="space-y-3">
+                      <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-44 overflow-visible">
+                        {/* Linhas de grade horizontais */}
+                        {[0, 0.5, 1].map((f, idx) => {
+                          const y = padY + usableH * (1 - f);
+                          const valLabel = Math.round(maxVal * f);
+                          return (
+                            <g key={idx}>
+                              <line
+                                x1={padX}
+                                y1={y}
+                                x2={width - padX}
+                                y2={y}
+                                stroke="#1e293b"
+                                strokeDasharray="4 4"
+                              />
+                              <text
+                                x={padX - 8}
+                                y={y + 3}
+                                textAnchor="end"
+                                className="fill-slate-500 text-[10px] font-bold"
+                              >
+                                {valLabel}
+                              </text>
+                            </g>
+                          );
+                        })}
+
+                        {/* Rótulos do eixo X (Rodadas) */}
+                        {rodadas.map((r, idx) => {
+                          const x =
+                            rodadas.length === 1
+                              ? padX + usableW / 2
+                              : padX + (idx / (rodadas.length - 1)) * usableW;
+                          return (
+                            <text
+                              key={r}
+                              x={x}
+                              y={height - 3}
+                              textAnchor="middle"
+                              className="fill-slate-400 text-[10px] font-bold"
+                            >
+                              {r}ª Rod
+                            </text>
+                          );
+                        })}
+
+                        {/* Curvas de evolução de cada competidor */}
+                        {evolucaoCompetidores.seriesPorCompetidor.map((serie, sIdx) => {
+                          const cor = coresLinhas[sIdx % coresLinhas.length];
+                          const pontos = serie.historicoRodadas.map((h, idx) => {
+                            const x =
+                              rodadas.length === 1
+                                ? padX + usableW / 2
+                                : padX + (idx / (rodadas.length - 1)) * usableW;
+                            const y = padY + usableH * (1 - h.acumulado / maxVal);
+                            return { x, y, val: h.acumulado };
+                          });
+
+                          const pathD = pontos
+                            .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`)
+                            .join(' ');
+
+                          return (
+                            <g key={serie.competidor.id}>
+                              {pontos.length > 1 && (
+                                <path
+                                  d={pathD}
+                                  fill="none"
+                                  stroke={cor}
+                                  strokeWidth="3"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              )}
+                              {pontos.map((pt, i) => (
+                                <circle
+                                  key={i}
+                                  cx={pt.x}
+                                  cy={pt.y}
+                                  r="4.5"
+                                  fill={cor}
+                                  stroke="#020617"
+                                  strokeWidth="1.5"
+                                />
+                              ))}
+                            </g>
+                          );
+                        })}
+                      </svg>
+
+                      {/* Legenda dos Competidores */}
+                      <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-slate-800/80">
+                        {evolucaoCompetidores.seriesPorCompetidor.map((serie, sIdx) => {
+                          const cor = coresLinhas[sIdx % coresLinhas.length];
+                          return (
+                            <div key={serie.competidor.id} className="flex items-center gap-1.5 text-xs">
+                              <span
+                                className="w-2.5 h-2.5 rounded-full shrink-0"
+                                style={{ backgroundColor: cor }}
+                              />
+                              <span className="font-bold text-slate-200">{serie.competidor.apelido}</span>
+                              <span className="text-[11px] text-slate-400">({serie.totalFinal} pts)</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* Gráfico 2: Desempenho Comparativo na Rodada (Barras Horizontais) */}
+              <div className="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-extrabold text-white">
+                    Pontuação Conquistada na {evolucaoCompetidores.destaqueRodada?.rodadaReferencia || 1}ª Rodada
+                  </span>
+                  <span className="text-[10px] text-slate-400">Comparativo da rodada</span>
+                </div>
+
+                <div className="space-y-2.5">
+                  {[...evolucaoCompetidores.seriesPorCompetidor]
+                    .sort((a, b) => b.pontosNaRodada - a.pontosNaRodada)
+                    .map((serie) => {
+                      const pct = Math.min(
+                        100,
+                        Math.round((serie.pontosNaRodada / evolucaoCompetidores.maxRodada) * 100)
+                      );
+                      return (
+                        <div key={serie.competidor.id} className="space-y-1">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-bold text-slate-200">{serie.competidor.nome}</span>
+                            <span className="font-black text-emerald-400">
+                              +{serie.pontosNaRodada} pts
+                            </span>
+                          </div>
+                          <div className="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all duration-500"
+                              style={{ width: `${Math.max(pct, serie.pontosNaRodada > 0 ? 8 : 2)}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                </div>
+              </div>
             </div>
           </div>
         )}
