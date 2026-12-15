@@ -57,9 +57,7 @@ const LOGO_FALLBACK_SRC = '/Bolão dos Amigos 2027_3.jpeg';
 const CLUBES_SERIE_A = [
   { id: 'fla', nome: 'Flamengo', sigla: 'FLA', cor: '#C52613', cor2: '#000000' },
   { id: 'pal', nome: 'Palmeiras', sigla: 'PAL', cor: '#006437', cor2: '#FFFFFF' },
-  { id: 'bot', nome: 'Botafogo', sigla: 'BOT', cor: '#111111', cor2: '#FFFFFF' },
   { id: 'for', nome: 'Fortaleza', sigla: 'FOR', cor: '#11519A', cor2: '#D71920' },
-  { id: 'int', nome: 'Internacional', sigla: 'INT', cor: '#E5050F', cor2: '#FFFFFF' },
   { id: 'sao', nome: 'São Paulo', sigla: 'SAO', cor: '#FE0000', cor2: '#000000' },
   { id: 'cor', nome: 'Corinthians', sigla: 'COR', cor: '#111111', cor2: '#FFFFFF' },
   { id: 'bah', nome: 'Bahia', sigla: 'BAH', cor: '#005CA9', cor2: '#E30613' },
@@ -72,22 +70,24 @@ const CLUBES_SERIE_A = [
   { id: 'rbb', nome: 'RB Bragantino', sigla: 'RBB', cor: '#D2003C', cor2: '#FFFFFF' },
   { id: 'cap', nome: 'Athletico-PR', sigla: 'CAP', cor: '#CE181E', cor2: '#000000' },
   { id: 'san', nome: 'Santos', sigla: 'SAN', cor: '#111111', cor2: '#FFFFFF' },
-  { id: 'spt', nome: 'Sport', sigla: 'SPT', cor: '#D4001A', cor2: '#000000' },
-  { id: 'cea', nome: 'Ceará', sigla: 'CEA', cor: '#111111', cor2: '#FFFFFF' },
-  { id: 'mir', nome: 'Mirassol', sigla: 'MIR', cor: '#F7D117', cor2: '#006837' }
+  { id: 'ctb', nome: 'Coritiba', sigla: 'CTB', cor: '#00543D', cor2: '#FFFFFF' },
+  { id: 'mir', nome: 'Mirassol', sigla: 'MIR', cor: '#F7D117', cor2: '#006837' },
+  { id: 'nov', nome: 'Novorizontino', sigla: 'NOV', cor: '#F7D117', cor2: '#000000' },
+  { id: 'juv', nome: 'Juventude', sigla: 'JUV', cor: '#008C45', cor2: '#FFFFFF' },
+  { id: 'vil', nome: 'Vila Nova', sigla: 'VIL', cor: '#E30613', cor2: '#FFFFFF' }
 ];
 
 const CLUBES_SERIE_B = [
-  { id: 'juv', nome: 'Juventude', sigla: 'JUV', cor: '#008C45', cor2: '#FFFFFF' },
+  { id: 'bot', nome: 'Botafogo', sigla: 'BOT', cor: '#111111', cor2: '#FFFFFF' },
+  { id: 'int', nome: 'Internacional', sigla: 'INT', cor: '#E5050F', cor2: '#FFFFFF' },
+  { id: 'spt', nome: 'Sport', sigla: 'SPT', cor: '#D4001A', cor2: '#000000' },
+  { id: 'cea', nome: 'Ceará', sigla: 'CEA', cor: '#111111', cor2: '#FFFFFF' },
   { id: 'cri', nome: 'Criciúma', sigla: 'CRI', cor: '#FDD100', cor2: '#000000' },
   { id: 'acg', nome: 'Atlético-GO', sigla: 'ACG', cor: '#E30613', cor2: '#000000' },
   { id: 'cui', nome: 'Cuiabá', sigla: 'CUI', cor: '#006837', cor2: '#F7D117' },
   { id: 'goi', nome: 'Goiás', sigla: 'GOI', cor: '#006837', cor2: '#FFFFFF' },
   { id: 'ame', nome: 'América-MG', sigla: 'AME', cor: '#007A33', cor2: '#000000' },
-  { id: 'ctb', nome: 'Coritiba', sigla: 'CTB', cor: '#00543D', cor2: '#FFFFFF' },
   { id: 'ava', nome: 'Avaí', sigla: 'AVA', cor: '#005CA9', cor2: '#FFFFFF' },
-  { id: 'nov', nome: 'Novorizontino', sigla: 'NOV', cor: '#F7D117', cor2: '#000000' },
-  { id: 'vil', nome: 'Vila Nova', sigla: 'VIL', cor: '#E30613', cor2: '#FFFFFF' },
   { id: 'ope', nome: 'Operário-PR', sigla: 'OPE', cor: '#111111', cor2: '#FFFFFF' },
   { id: 'pon', nome: 'Ponte Preta', sigla: 'PON', cor: '#111111', cor2: '#FFFFFF' },
   { id: 'crb', nome: 'CRB', sigla: 'CRB', cor: '#E30613', cor2: '#FFFFFF' },
@@ -272,24 +272,24 @@ const PARTIDAS_INICIAIS = gerarPartidasIniciais();
 
 const GABARITO_OFICIAL_INICIAL = {
   A: {
-    g4: ['fla', 'pal', 'bot', 'for'],
-    z4: ['cea', 'mir', 'spt', 'san'],
+    g4: ['fla', 'pal', 'for', 'cru'],
+    z4: ['nov', 'juv', 'vil', 'mir'],
     artilheiroClube: 'fla',
     artilheiroNome: 'Pedro'
   },
   B: {
-    g4: ['juv', 'cri', 'acg', 'cui'],
+    g4: ['bot', 'int', 'spt', 'cea'],
     z4: ['bru', 'rem', 'itu', 'ama'],
-    artilheiroClube: 'juv',
-    artilheiroNome: 'Gilberto'
+    artilheiroClube: 'bot',
+    artilheiroNome: 'Igor Jesus'
   }
 };
 
 const SURPRESAS_INICIAIS = {
   A: {
     'adm-jonathan': {
-      g4: ['fla', 'pal', 'bot', 'int'],
-      z4: ['cea', 'mir', 'spt', 'vit'],
+      g4: ['fla', 'pal', 'for', 'sao'],
+      z4: ['nov', 'juv', 'vil', 'vit'],
       artilheiroClube: 'fla',
       artilheiroNome: 'Pedro',
       travado: false
