@@ -34,8 +34,12 @@ import {
   ArrowUpRight,
   Camera,
   Phone,
-  TrendingUp
+  TrendingUp,
+  Hash,
+  BookOpen
 } from 'lucide-react';
+
+const STORAGE_KEY = 'bolao_brasileirao_2027_v1';
 
 // ============================================================================
 // CLUBES OFICIAIS DO BRASILEIRÃO 2027 (SÉRIE A E SÉRIE B)
@@ -90,18 +94,18 @@ const CLUBES_SERIE_B = [
 // DADOS DO CALENDÁRIO OFICIAL CBF 2027
 // ============================================================================
 const MESES_2027 = [
-  { indice: 0, nome: 'Janeiro', dias: 31, inicioSemana: 5 },    // 01/01/2027 = Sexta (5)
-  { indice: 1, nome: 'Fevereiro', dias: 28, inicioSemana: 1 },  // 01/02/2027 = Segunda (1)
-  { indice: 2, nome: 'Março', dias: 31, inicioSemana: 1 },      // 01/03/2027 = Segunda (1)
-  { indice: 3, nome: 'Abril', dias: 30, inicioSemana: 4 },      // 01/04/2027 = Quinta (4)
-  { indice: 4, nome: 'Maio', dias: 31, inicioSemana: 6 },       // 01/05/2027 = Sábado (6)
-  { indice: 5, nome: 'Junho', dias: 30, inicioSemana: 2 },      // 01/06/2027 = Terça (2)
-  { indice: 6, nome: 'Julho', dias: 31, inicioSemana: 4 },      // 01/07/2027 = Quinta (4)
-  { indice: 7, nome: 'Agosto', dias: 31, inicioSemana: 0 },     // 01/08/2027 = Domingo (0)
-  { indice: 8, nome: 'Setembro', dias: 30, inicioSemana: 3 },   // 01/09/2027 = Quarta (3)
-  { indice: 9, nome: 'Outubro', dias: 31, inicioSemana: 5 },    // 01/10/2027 = Sexta (5)
-  { indice: 10, nome: 'Novembro', dias: 30, inicioSemana: 1 },  // 01/11/2027 = Segunda (1)
-  { indice: 11, nome: 'Dezembro', dias: 31, inicioSemana: 3 }   // 01/12/2027 = Quarta (3)
+  { indice: 0, nome: 'Janeiro', dias: 31, inicioSemana: 5 },
+  { indice: 1, nome: 'Fevereiro', dias: 28, inicioSemana: 1 },
+  { indice: 2, nome: 'Março', dias: 31, inicioSemana: 1 },
+  { indice: 3, nome: 'Abril', dias: 30, inicioSemana: 4 },
+  { indice: 4, nome: 'Maio', dias: 31, inicioSemana: 6 },
+  { indice: 5, nome: 'Junho', dias: 30, inicioSemana: 2 },
+  { indice: 6, nome: 'Julho', dias: 31, inicioSemana: 4 },
+  { indice: 7, nome: 'Agosto', dias: 31, inicioSemana: 0 },
+  { indice: 8, nome: 'Setembro', dias: 30, inicioSemana: 3 },
+  { indice: 9, nome: 'Outubro', dias: 31, inicioSemana: 5 },
+  { indice: 10, nome: 'Novembro', dias: 30, inicioSemana: 1 },
+  { indice: 11, nome: 'Dezembro', dias: 31, inicioSemana: 3 }
 ];
 
 const MARCOS_CALENDARIO_2027 = [
@@ -220,7 +224,7 @@ const PARTIDAS_INICIAIS = {
       data: 'Qua, 27/01/2027 • 21:30',
       estadio: 'Maracanã',
       ehJogoDificil: true,
-      bonusExtra: 8,
+      bonusExtra: 3,
       golsMandanteReal: 2,
       golsVisitanteReal: 1,
       finalizado: true
@@ -234,7 +238,7 @@ const PARTIDAS_INICIAIS = {
       data: 'Qua, 27/01/2027 • 21:30',
       estadio: 'Neo Química Arena',
       ehJogoDificil: true,
-      bonusExtra: 7,
+      bonusExtra: 3,
       golsMandanteReal: 1,
       golsVisitanteReal: 1,
       finalizado: true
@@ -248,7 +252,7 @@ const PARTIDAS_INICIAIS = {
       data: 'Qui, 28/01/2027 • 20:00',
       estadio: 'Mineirão',
       ehJogoDificil: true,
-      bonusExtra: 9,
+      bonusExtra: 3,
       golsMandanteReal: null,
       golsVisitanteReal: null,
       finalizado: false
@@ -262,7 +266,7 @@ const PARTIDAS_INICIAIS = {
       data: 'Qui, 28/01/2027 • 21:30',
       estadio: 'Casa de Apostas Arena Fonte Nova',
       ehJogoDificil: true,
-      bonusExtra: 8,
+      bonusExtra: 3,
       golsMandanteReal: null,
       golsVisitanteReal: null,
       finalizado: false
@@ -276,7 +280,7 @@ const PARTIDAS_INICIAIS = {
       data: 'Qua, 03/02/2027 • 19:30',
       estadio: 'Arena do Grêmio',
       ehJogoDificil: false,
-      bonusExtra: 5,
+      bonusExtra: 3,
       golsMandanteReal: null,
       golsVisitanteReal: null,
       finalizado: false
@@ -290,7 +294,7 @@ const PARTIDAS_INICIAIS = {
       data: 'Qua, 03/02/2027 • 21:30',
       estadio: 'Vila Belmiro',
       ehJogoDificil: false,
-      bonusExtra: 6,
+      bonusExtra: 3,
       golsMandanteReal: null,
       golsVisitanteReal: null,
       finalizado: false
@@ -306,7 +310,7 @@ const PARTIDAS_INICIAIS = {
       data: 'Sáb, 20/03/2027 • 16:00',
       estadio: 'Ilha do Retiro',
       ehJogoDificil: true,
-      bonusExtra: 10,
+      bonusExtra: 3,
       golsMandanteReal: 2,
       golsVisitanteReal: 1,
       finalizado: true
@@ -320,7 +324,7 @@ const PARTIDAS_INICIAIS = {
       data: 'Sáb, 20/03/2027 • 18:30',
       estadio: 'Beira-Rio',
       ehJogoDificil: true,
-      bonusExtra: 8,
+      bonusExtra: 3,
       golsMandanteReal: null,
       golsVisitanteReal: null,
       finalizado: false
@@ -334,7 +338,7 @@ const PARTIDAS_INICIAIS = {
       data: 'Dom, 21/03/2027 • 16:00',
       estadio: 'Serrinha',
       ehJogoDificil: true,
-      bonusExtra: 7,
+      bonusExtra: 3,
       golsMandanteReal: null,
       golsVisitanteReal: null,
       finalizado: false
@@ -348,7 +352,7 @@ const PARTIDAS_INICIAIS = {
       data: 'Dom, 21/03/2027 • 18:30',
       estadio: 'Arena Castelão',
       ehJogoDificil: false,
-      bonusExtra: 5,
+      bonusExtra: 3,
       golsMandanteReal: null,
       golsVisitanteReal: null,
       finalizado: false
@@ -368,35 +372,30 @@ const COMPETIDORES_INICIAIS = [
 
 const REGRAS_INICIAIS = {
   partidas: {
-    placarExato: 10,
-    vencedorSaldo: 7,
-    vencedorSimples: 5
+    placarExato: 11,
+    casadinha: 7,
+    placarCerto: 6,
+    golCerto: 1,
+    pontuacaoExtra: 3
   },
   surpresas: {
     A: {
-      campeao: 50,
-      vice: 35,
-      terceiro: 25,
-      quarto: 20,
-      rebaixadoCada: 15,
-      bonusZ4Cheio: 30,
-      artilheiro: 40,
+      acertoAlvo: 10,
+      acertoAleatorio: 5,
+      artilheiro: 10,
+      turnoEncerrado: false,
       bloqueado: false
     },
     B: {
-      campeao: 45,
-      vice: 30,
-      terceiro: 20,
-      quarto: 15,
-      rebaixadoCada: 12,
-      bonusZ4Cheio: 25,
-      artilheiro: 35,
+      acertoAlvo: 10,
+      acertoAleatorio: 5,
+      artilheiro: 10,
+      turnoEncerrado: false,
       bloqueado: false
     }
   }
 };
 
-// Todos os placares iniciam VAZIOS por padrão conforme solicitado
 const PALPITES_PARTIDAS_INICIAIS = {};
 
 const SURPRESAS_INICIAIS = {
@@ -405,94 +404,34 @@ const SURPRESAS_INICIAIS = {
       primeiro: 'fla',
       segundo: 'pal',
       terceiro: 'cru',
-      quarto: 'bah',
-      rebaixados: ['nov', 'vil', 'mir', 'juv'],
+      quarto: 'cam',
+      rebaixados: ['vit', 'vil', 'nov', 'mir'],
       artilheiroNome: 'Pedro',
       artilheiroClube: 'fla'
     },
     B: {
-      primeiro: 'int',
-      segundo: 'bot',
-      terceiro: 'spt',
-      quarto: 'cea',
-      rebaixados: ['ath', 'inl', 'sbe', 'mar'],
-      artilheiroNome: 'Borré',
-      artilheiroClube: 'int'
-    }
-  },
-  comp_2: {
-    A: {
-      primeiro: 'pal',
-      segundo: 'fla',
-      terceiro: 'cor',
-      quarto: 'for',
-      rebaixados: ['vil', 'juv', 'cfc', 'nov'],
-      artilheiroNome: 'Vitor Roque',
-      artilheiroClube: 'pal'
-    },
-    B: {
-      primeiro: 'bot',
-      segundo: 'int',
-      terceiro: 'goi',
-      quarto: 'spt',
-      rebaixados: ['sbe', 'inl', 'fer', 'ath'],
-      artilheiroNome: 'Igor Jesus',
-      artilheiroClube: 'bot'
-    }
-  },
-  comp_3: {
-    A: {
-      primeiro: 'cru',
-      segundo: 'fla',
-      terceiro: 'pal',
-      quarto: 'sao',
-      rebaixados: ['mir', 'vil', 'nov', 'vit'],
-      artilheiroNome: 'Kaio Jorge',
-      artilheiroClube: 'cru'
-    },
-    B: {
       primeiro: 'spt',
-      segundo: 'cea',
-      terceiro: 'int',
-      quarto: 'cui',
-      rebaixados: ['mar', 'ath', 'inl', 'ope'],
-      artilheiroNome: 'Gustavo Coutinho',
-      artilheiroClube: 'spt'
-    }
-  },
-  comp_4: {
-    A: {
-      primeiro: 'fla',
-      segundo: 'gre',
-      terceiro: 'pal',
-      quarto: 'cap',
-      rebaixados: ['juv', 'vil', 'nov', 'mir'],
-      artilheiroNome: 'Arrascaeta',
-      artilheiroClube: 'fla'
-    },
-    B: {
-      primeiro: 'cea',
       segundo: 'int',
       terceiro: 'bot',
-      quarto: 'sta',
-      rebaixados: ['ath', 'sbe', 'fer', 'inl'],
-      artilheiroNome: 'Aylon',
-      artilheiroClube: 'cea'
+      quarto: 'goi',
+      rebaixados: ['ath', 'inl', 'sbe', 'fer'],
+      artilheiroNome: 'Gustavo Coutinho',
+      artilheiroClube: 'spt'
     }
   }
 };
 
 const GABARITO_OFICIAL_INICIAL = {
   A: {
-    primeiro: 'fla',
-    segundo: 'pal',
+    primeiro: '',
+    segundo: '',
     terceiro: '',
     quarto: '',
-    rebaixados: ['nov', 'vil', '', ''],
-    artilheiroNome: 'Pedro'
+    rebaixados: ['', '', '', ''],
+    artilheiroNome: ''
   },
   B: {
-    primeiro: 'int',
+    primeiro: '',
     segundo: '',
     terceiro: '',
     quarto: '',
@@ -501,7 +440,269 @@ const GABARITO_OFICIAL_INICIAL = {
   }
 };
 
-const STORAGE_KEY = 'brasileirao_2027_bolao_pro_v3';
+function ehPlacarPreenchido(palpite) {
+  if (!palpite) return false;
+  return (
+    palpite.mandante !== '' &&
+    palpite.mandante !== null &&
+    palpite.mandante !== undefined &&
+    palpite.visitante !== '' &&
+    palpite.visitante !== null &&
+    palpite.visitante !== undefined
+  );
+}
+
+const BrasaoOficial10Anos = ({
+  className = 'w-72 h-72',
+  rounded = 'rounded-2xl',
+  comEfeito3D = false
+}) => {
+  const [imgIndex, setImgIndex] = useState(0);
+  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50, hovered: false });
+  const fontes = [
+    '/Bolão dos Amigos 2027_5.jpeg',
+    '/Bolão dos Amigos 2027_3.jpeg',
+    '/brasao-bolao-2027.jpeg',
+    '/Bolão dos Amigos 2027_2.jpeg'
+  ];
+
+  const handlePointerMove = (e) => {
+    if (!comEfeito3D) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    const xPct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const yPct = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+    setTilt({
+      rotateX: (0.5 - yPct) * 18,
+      rotateY: (xPct - 0.5) * 22,
+      glareX: xPct * 100,
+      glareY: yPct * 100,
+      hovered: true
+    });
+  };
+
+  const handlePointerLeave = () => {
+    if (!comEfeito3D) return;
+    setTilt({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50, hovered: false });
+  };
+
+  const renderEscudoConteudo = () => {
+    if (imgIndex < fontes.length) {
+      return (
+        <img
+          src={fontes[imgIndex]}
+          alt="Bolão do Brasileirão - Edição Especial 10 Anos"
+          onError={() => setImgIndex((prev) => prev + 1)}
+          className="w-full h-full object-contain select-none"
+        />
+      );
+    }
+
+    return (
+      <svg viewBox="0 0 320 320" className="w-full h-full drop-shadow-2xl">
+        <defs>
+          <linearGradient id="goldRim" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#FDE047" />
+            <stop offset="50%" stopColor="#D97706" />
+            <stop offset="100%" stopColor="#FEF08A" />
+          </linearGradient>
+          <linearGradient id="greenHalf" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#16A34A" />
+            <stop offset="100%" stopColor="#14532D" />
+          </linearGradient>
+          <linearGradient id="yellowHalf" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FACC15" />
+            <stop offset="100%" stopColor="#CA8A04" />
+          </linearGradient>
+        </defs>
+
+        <circle cx="160" cy="145" r="118" fill="#0B131E" stroke="url(#goldRim)" strokeWidth="7" />
+        <path d="M 160 33 A 112 112 0 0 0 160 257 Z" fill="url(#greenHalf)" />
+        <path d="M 160 33 A 112 112 0 0 1 160 257 Z" fill="url(#yellowHalf)" />
+        <circle cx="160" cy="145" r="95" fill="none" stroke="url(#goldRim)" strokeWidth="4" />
+
+        <rect x="115" y="75" width="90" height="106" rx="14" fill="#111827" stroke="url(#goldRim)" strokeWidth="4" />
+        <rect x="122" y="82" width="38" height="58" rx="6" fill="#FACC15" />
+        <rect x="160" y="82" width="38" height="58" rx="6" fill="#16A34A" />
+        <circle cx="160" cy="103" r="8" fill="#E5E7EB" />
+        <path d="M145 132 L160 112 L177 124 M160 112 L152 136" stroke="#E5E7EB" strokeWidth="5" strokeLinecap="round" fill="none" />
+        <text x="160" y="154" textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="900">BOLÃO DO</text>
+        <text x="160" y="166" textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="900">BRASILEIRÃO</text>
+        <text x="160" y="176" textAnchor="middle" fill="#FDE047" fontSize="7" fontWeight="800">DESDE 2017</text>
+
+        <path d="M24 185 L296 185 L286 248 L160 272 L34 248 Z" fill="#15803D" stroke="url(#goldRim)" strokeWidth="5" strokeLinejoin="round" />
+        <text x="160" y="207" textAnchor="middle" fill="#FFFFFF" fontSize="18" fontWeight="900">BOLÃO DO</text>
+        <text x="160" y="238" textAnchor="middle" fill="#F8FAFC" fontSize="30" fontWeight="900">BRASILEIRÃO</text>
+
+        <rect x="55" y="246" width="210" height="24" rx="6" fill="#EAB308" stroke="#78350F" strokeWidth="2.5" />
+        <text x="160" y="262" textAnchor="middle" fill="#111827" fontSize="11" fontWeight="900">
+          — EDIÇÃO ESPECIAL 10 ANOS —
+        </text>
+        <circle cx="160" cy="288" r="20" fill="#FFFFFF" stroke="url(#goldRim)" strokeWidth="3.5" />
+        <polygon points="160,278 168,284 165,294 155,294 152,284" fill="#111827" />
+      </svg>
+    );
+  };
+
+  if (!comEfeito3D) {
+    return (
+      <div className={`${className} ${rounded} flex items-center justify-center select-none`}>
+        {renderEscudoConteudo()}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      onMouseMove={handlePointerMove}
+      onMouseLeave={handlePointerLeave}
+      onTouchMove={handlePointerMove}
+      onTouchEnd={handlePointerLeave}
+      style={{ perspective: '1000px' }}
+      className="relative flex items-center justify-center select-none cursor-pointer"
+    >
+      <style>{`
+        @keyframes brasaoFloat3D {
+          0%, 100% {
+            transform: rotateY(-7deg) rotateX(4deg) scale(1);
+            filter: drop-shadow(0 0 22px rgba(250, 204, 21, 0.35)) drop-shadow(0 0 42px rgba(16, 185, 129, 0.25));
+          }
+          50% {
+            transform: rotateY(7deg) rotateX(-4deg) scale(1.03);
+            filter: drop-shadow(0 0 34px rgba(250, 204, 21, 0.65)) drop-shadow(0 0 60px rgba(16, 185, 129, 0.45));
+          }
+        }
+        @keyframes brasaoSweepShine {
+          0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+          25% { opacity: 0.75; }
+          55% { transform: translateX(160%) skewX(-22deg); opacity: 0; }
+          100% { transform: translateX(160%) skewX(-22deg); opacity: 0; }
+        }
+      `}</style>
+
+      {/* Halo luminoso verde e dourado com textura pontilhada */}
+      <div
+        className="pointer-events-none absolute -inset-6 rounded-full opacity-80 blur-2xl transition-opacity duration-500"
+        style={{
+          background:
+            'radial-gradient(circle at 35% 35%, rgba(34,197,94,0.45), rgba(234,179,8,0.35) 55%, transparent 75%)'
+        }}
+      />
+      <div
+        className="pointer-events-none absolute -inset-4 rounded-3xl opacity-35"
+        style={{
+          backgroundImage: 'radial-gradient(rgba(255,255,255,0.55) 1px, transparent 1px)',
+          backgroundSize: '7px 7px',
+          maskImage: 'radial-gradient(circle, black 45%, transparent 75%)',
+          WebkitMaskImage: 'radial-gradient(circle, black 45%, transparent 75%)'
+        }}
+      />
+
+      {/* Container 3D do Brasão */}
+      <div
+        style={{
+          transform: tilt.hovered
+            ? `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg) scale(1.04)`
+            : undefined,
+          animation: tilt.hovered ? 'none' : 'brasaoFloat3D 5.5s ease-in-out infinite',
+          transition: tilt.hovered ? 'transform 120ms ease-out' : 'transform 450ms ease-out',
+          transformStyle: 'preserve-3d'
+        }}
+        className={`${className} ${rounded} relative overflow-hidden bg-black flex items-center justify-center shadow-[0_20px_60px_rgba(0,0,0,0.9)]`}
+      >
+        {renderEscudoConteudo()}
+
+        {/* Reflexo dinâmico ao passar o mouse/dedo */}
+        <div
+          className="pointer-events-none absolute inset-0 transition-opacity duration-300 mix-blend-screen"
+          style={{
+            opacity: tilt.hovered ? 0.55 : 0.25,
+            background: `radial-gradient(circle at ${tilt.glareX}% ${tilt.glareY}%, rgba(255,255,255,0.85), rgba(250,204,21,0.25) 35%, transparent 68%)`
+          }}
+        />
+
+        {/* Feixe de brilho metálico periódico */}
+        <div
+          className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent mix-blend-overlay"
+          style={{ animation: 'brasaoSweepShine 4.5s ease-in-out infinite' }}
+        />
+      </div>
+    </div>
+  );
+};
+
+function calcularTabelaClassificacao(clubes, listaPartidas, modo, palpitesDoComp) {
+  const stats = {};
+  clubes.forEach((c) => {
+    stats[c.id] = {
+      clube: c,
+      pontos: 0,
+      jogos: 0,
+      vitorias: 0,
+      empates: 0,
+      derrotas: 0,
+      golsPro: 0,
+      golsContra: 0,
+      saldoGols: 0,
+      aproveitamento: 0
+    };
+  });
+
+  (listaPartidas || []).forEach((p) => {
+    let gm = null;
+    let gv = null;
+
+    if (p.finalizado && p.golsMandanteReal !== null && p.golsVisitanteReal !== null) {
+      gm = Number(p.golsMandanteReal);
+      gv = Number(p.golsVisitanteReal);
+    } else if (modo === 'SIMULADA' && ehPlacarPreenchido(palpitesDoComp?.[p.id])) {
+      gm = Number(palpitesDoComp[p.id].mandante);
+      gv = Number(palpitesDoComp[p.id].visitante);
+    }
+
+    if (gm === null || gv === null || !stats[p.mandante] || !stats[p.visitante]) return;
+
+    const mand = stats[p.mandante];
+    const visit = stats[p.visitante];
+
+    mand.jogos += 1;
+    visit.jogos += 1;
+    mand.golsPro += gm;
+    mand.golsContra += gv;
+    visit.golsPro += gv;
+    visit.golsContra += gm;
+
+    if (gm > gv) {
+      mand.pontos += 3;
+      mand.vitorias += 1;
+      visit.derrotas += 1;
+    } else if (gm < gv) {
+      visit.pontos += 3;
+      visit.vitorias += 1;
+      mand.derrotas += 1;
+    } else {
+      mand.pontos += 1;
+      visit.pontos += 1;
+      mand.empates += 1;
+      visit.empates += 1;
+    }
+  });
+
+  return Object.values(stats)
+    .map((row) => {
+      const saldoGols = row.golsPro - row.golsContra;
+      const aproveitamento = row.jogos > 0 ? Math.round((row.pontos / (row.jogos * 3)) * 100) : 0;
+      return { ...row, saldoGols, aproveitamento };
+    })
+    .sort((a, b) => {
+      if (b.pontos !== a.pontos) return b.pontos - a.pontos;
+      if (b.vitorias !== a.vitorias) return b.vitorias - a.vitorias;
+      if (b.saldoGols !== a.saldoGols) return b.saldoGols - a.saldoGols;
+      if (b.golsPro !== a.golsPro) return b.golsPro - a.golsPro;
+      return a.clube.nome.localeCompare(b.clube.nome);
+    });
+}
 
 // ============================================================================
 // COMPONENTE DE ESCUDO VETORIAL SVG AUTÊNTICO (40 CLUBES DO BRASILEIRÃO 2027)
@@ -523,10 +724,9 @@ const ClubCrest = ({ club, size = 'md' }) => {
 
   const clipId = `crest-clip-${club.id}-${size}`;
 
-  // Renderiza o padrão interno fiel ao escudo de cada clube
   const renderPadraoInterno = () => {
     switch (club.id) {
-      case 'fla': // Flamengo: Listras horizontais rubro-negras + canto superior esquerdo vermelho com monograma CRF
+      case 'fla':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#111111" />
@@ -537,7 +737,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <path d="M16 14 H30 M23 10 V36 M17 24 H29" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" />
           </>
         );
-      case 'pal': // Palmeiras: Verde com círculo interno e listras/estrela
+      case 'pal':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#006437" />
@@ -547,7 +747,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <polygon points="50,12 52,17 57,17 53,20 54,25 50,22 46,25 47,20 43,17 48,17" fill="#FFD100" />
           </>
         );
-      case 'cor': // Corinthians: Fundo branco/preto com âncora e remos estilizados
+      case 'cor':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#111111" />
@@ -557,7 +757,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <path d="M50 30 V68 M38 58 C38 68 62 68 62 58 M42 40 H58" fill="none" stroke="#111111" strokeWidth="4.5" strokeLinecap="round" />
           </>
         );
-      case 'sao': // São Paulo: Escudo clássico com faixa vermelha, branca e preta
+      case 'sao':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
@@ -568,7 +768,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <polygon points="66,4 68,9 73,9 69,12 70,17 66,14 62,17 63,12 59,9 64,9" fill="#FFD100" />
           </>
         );
-      case 'san': // Santos: Listra vertical preta/branca, bola e coroa
+      case 'san':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
@@ -581,7 +781,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <polygon points="40,8 45,14 50,6 55,14 60,8 58,18 42,18" fill="#FFD100" />
           </>
         );
-      case 'vas': // Vasco: Escudo negro com faixa diagonal branca e Cruz de Malta vermelha
+      case 'vas':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#111111" />
@@ -589,7 +789,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <path d="M50 32 L56 44 L68 50 L56 56 L50 68 L44 56 L32 50 L44 44 Z" fill="#E4002B" />
           </>
         );
-      case 'cru': // Cruzeiro: Azul celeste com o Cruzeiro do Sul (5 estrelas brancas)
+      case 'cru':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#003399" />
@@ -601,7 +801,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <circle cx="58" cy="56" r="3" fill="#FFFFFF" />
           </>
         );
-      case 'cam': // Atlético-MG: Listras verticais alvinegras + triângulo superior preto com estrela dourada
+      case 'cam':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
@@ -612,7 +812,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <polygon points="50,6 53,14 62,14 55,19 57,27 50,22 43,27 45,19 38,14 47,14" fill="#FFD100" />
           </>
         );
-      case 'gre': // Grêmio: Tricolor azul celeste, preto e branco com bola/faixa
+      case 'gre':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#0D80BF" />
@@ -623,7 +823,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <line x1="0" y1="58" x2="100" y2="58" stroke="#111111" strokeWidth="2.5" />
           </>
         );
-      case 'flu': // Fluminense: Listras verticais grená, branco e verde
+      case 'flu':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#7F1734" />
@@ -633,7 +833,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <circle cx="50" cy="48" r="18" fill="none" stroke="#FFFFFF" strokeWidth="3" />
           </>
         );
-      case 'bah': // Bahia: Azul, vermelho e branco com bandeira interna
+      case 'bah':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#0057B8" />
@@ -643,7 +843,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <polygon points="50,8 53,14 60,14 54,18 56,24 50,20 44,24 46,18 40,14 47,14" fill="#FFD100" />
           </>
         );
-      case 'for': // Fortaleza: Tricolor azul, vermelho e branco clássico
+      case 'for':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
@@ -653,7 +853,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <polygon points="50,6 53,13 60,13 54,17 56,24 50,20 44,24 46,17 40,13 47,13" fill="#FFD100" />
           </>
         );
-      case 'cap': // Athletico-PR: Furacão rubro-negro com 4 listras diagonais dinâmicas
+      case 'cap':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#111111" />
@@ -662,7 +862,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <polygon points="57,85 87,15 98,15 68,85" fill="#CE181E" />
           </>
         );
-      case 'cfc': // Coritiba: Globo verde e branco com faixa horizontal
+      case 'cfc':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#006341" />
@@ -671,7 +871,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <polygon points="50,6 53,12 60,12 54,16 56,22 50,18 44,22 46,16 40,12 47,12" fill="#FFD100" />
           </>
         );
-      case 'rbb': // RB Bragantino: Escudo branco/vermelho com touros estilizados
+      case 'rbb':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
@@ -681,7 +881,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <polygon points="78,58 54,48 56,64" fill="#D4002A" />
           </>
         );
-      case 'bot': // Botafogo: Escudo preto com estrela solitária branca no centro
+      case 'bot':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#111111" />
@@ -691,7 +891,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             />
           </>
         );
-      case 'int': // Internacional: Vermelho vivo com círculo branco e monograma SCI entrelaçado
+      case 'int':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#E4002B" />
@@ -700,7 +900,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <path d="M50 26 V74 M38 36 C38 28 62 28 62 38 C62 48 38 50 38 60 C38 70 62 70 62 62" fill="none" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
           </>
         );
-      case 'spt': // Sport: Listras horizontais rubro-negras com leão dourado
+      case 'spt':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#111111" />
@@ -711,7 +911,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <circle cx="50" cy="50" r="10" fill="#D4002A" />
           </>
         );
-      case 'sta': // Santa Cruz: Listras horizontais vermelho, branco e preto
+      case 'sta':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#111111" />
@@ -721,7 +921,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <rect x="0" y="76" width="100" height="24" fill="#D4002A" />
           </>
         );
-      case 'nau': // Náutico: Listras verticais vermelhas e brancas com timbu/remo
+      case 'nau':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
@@ -731,7 +931,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <circle cx="50" cy="48" r="20" fill="#FFFFFF" stroke="#D4002A" strokeWidth="4" />
           </>
         );
-      case 'cea': // Ceará: Listras verticais alvinegras com estrelas
+      case 'cea':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#111111" />
@@ -741,7 +941,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <polygon points="50,6 53,13 60,13 54,17 56,24 50,20 44,24 46,17 40,13 47,13" fill="#FFD100" />
           </>
         );
-      case 'goi': // Goiás: Verde esmeralda com círculo branco e monograma G
+      case 'goi':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#006633" />
@@ -750,7 +950,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <path d="M60 40 C52 34 38 38 38 50 C38 62 52 66 60 60 V50 H50" fill="none" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
           </>
         );
-      case 'vil': // Vila Nova: Vermelho vivo com círculo branco e V estilizado
+      case 'vil':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#E4002B" />
@@ -758,7 +958,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <polyline points="36,38 50,66 64,38" fill="none" stroke="#E4002B" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
           </>
         );
-      case 'juv': // Juventude: Listras verticais verde e branco com globo central
+      case 'juv':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
@@ -768,7 +968,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <circle cx="50" cy="50" r="22" fill="#FFFFFF" stroke="#00843D" strokeWidth="4" />
           </>
         );
-      case 'mir': // Mirassol: Amarelo ouro com faixa e detalhes em verde
+      case 'mir':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#FFD100" />
@@ -776,7 +976,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <circle cx="50" cy="50" r="18" fill="#FFD100" stroke="#007A33" strokeWidth="4" />
           </>
         );
-      case 'nov': // Novorizontino: Listras horizontais amarelo e preto (Tigre)
+      case 'nov':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#FFD100" />
@@ -785,7 +985,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <rect x="0" y="80" width="100" height="20" fill="#111111" />
           </>
         );
-      case 'vit': // Vitória: Listras horizontais vermelho e preto com detalhe dourado
+      case 'vit':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#111111" />
@@ -794,7 +994,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <rect x="0" y="80" width="100" height="20" fill="#E4002B" />
           </>
         );
-      case 'cri': // Criciúma: Tricolor amarelo, preto e branco
+      case 'cri':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#FFD100" />
@@ -802,14 +1002,14 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <rect x="0" y="50" width="100" height="50" fill="#111111" />
           </>
         );
-      case 'cui': // Cuiabá: Verde e amarelo com faixa diagonal
+      case 'cui':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#007A33" />
             <polygon points="0,75 75,0 100,0 100,25 25,100 0,100" fill="#FFD100" />
           </>
         );
-      case 'cha': // Chapecoense: Verde com círculo branco e monograma ACF
+      case 'cha':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#007A33" />
@@ -818,7 +1018,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <polygon points="50,8 53,14 60,14 54,18 56,24 50,20 44,24 46,18 40,14 47,14" fill="#FFFFFF" />
           </>
         );
-      case 'rem': // Remo: Azul marinho intenso com âncora/remo branco
+      case 'rem':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#00205B" />
@@ -827,7 +1027,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <line x1="66" y1="34" x2="34" y2="66" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" />
           </>
         );
-      case 'ope': // Operário-PR: Preto com faixa horizontal branca (Fantasma)
+      case 'ope':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#111111" />
@@ -835,21 +1035,21 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <circle cx="50" cy="50" r="15" fill="#111111" />
           </>
         );
-      case 'fer': // Ferroviária: Grená tradicional com faixa branca
+      case 'fer':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#7F1D1D" />
             <polygon points="0,78 78,0 100,0 100,22 22,100 0,100" fill="#FFFFFF" />
           </>
         );
-      case 'crb': // CRB: Vermelho com faixa diagonal branca
+      case 'crb':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#D4002A" />
             <polygon points="0,22 22,0 100,78 100,100 78,100 0,22" fill="#FFFFFF" />
           </>
         );
-      case 'acg': // Atlético-GO: Listras horizontais rubro-negras com detalhe branco
+      case 'acg':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#111111" />
@@ -859,7 +1059,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <circle cx="50" cy="50" r="18" fill="#FFFFFF" />
           </>
         );
-      case 'bfp': // Botafogo-SP: Tricolor preto, branco e vermelho
+      case 'bfp':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
@@ -868,7 +1068,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <polygon points="53,36 90,36 53,88" fill="#D4002A" />
           </>
         );
-      case 'mar': // Maringá: Verde, preto e branco
+      case 'mar':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#007A33" />
@@ -876,7 +1076,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <rect x="36" y="0" width="28" height="100" fill="#FFFFFF" />
           </>
         );
-      case 'sbe': // São Bernardo: Amarelo e preto moderno
+      case 'sbe':
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#FFD100" />
@@ -884,7 +1084,7 @@ const ClubCrest = ({ club, size = 'md' }) => {
             <circle cx="50" cy="50" r="14" fill="#FFD100" />
           </>
         );
-      default: // Athletic, Inter de Limeira e demais alvinegros verticais
+      default:
         return (
           <>
             <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
@@ -906,10 +1106,8 @@ const ClubCrest = ({ club, size = 'md' }) => {
           </clipPath>
         </defs>
 
-        {/* Interior recortado no formato oficial do escudo */}
         <g clipPath={`url(#${clipId})`}>{renderPadraoInterno()}</g>
 
-        {/* Contorno metálico/branco do escudo */}
         <path
           d="M50 4 L92 16 V52 C92 78 72 95 50 104 C28 95 8 78 8 52 V16 L50 4 Z"
           fill="none"
@@ -922,7 +1120,6 @@ const ClubCrest = ({ club, size = 'md' }) => {
   );
 };
 
-// Componente combinado: Escudo em cima + Nome do Clube centralizado abaixo
 const EscudoComNome = ({ club, size = 'md', textClass = 'text-xs font-bold text-white' }) => {
   return (
     <div className="flex flex-col items-center justify-center text-center gap-1 min-w-0">
@@ -935,279 +1132,7 @@ const EscudoComNome = ({ club, size = 'md', textClass = 'text-xs font-bold text-
 };
 
 // ============================================================================
-// BRASÃO OFICIAL "BOLÃO DO BRASILEIRÃO • EDIÇÃO ESPECIAL 10 ANOS" (2017–2027)
-// Exibido exatamente igual ao arquivo original (entrada, cabeçalho e papel de parede)
-// ============================================================================
-const BrasaoOficial10Anos = ({ className = 'w-64 h-64 sm:w-80 sm:h-80', rounded = 'rounded-2xl' }) => {
-  const [indiceFonte, setIndiceFonte] = useState(0);
-  const fontesImagem = [
-    '/Bolão dos Amigos 2027_3.jpeg',
-    '/Bolão dos Amigos 2027_2.jpeg',
-    '/brasao-bolao-2027.jpeg',
-    '/Bolão dos Amigos 2027.jpeg',
-    '/bolao-dos-amigos-2027.jpeg'
-  ];
-
-  const imagemDisponivel = indiceFonte < fontesImagem.length;
-
-  return (
-    <div className={`relative flex items-center justify-center select-none ${className}`}>
-      {imagemDisponivel ? (
-        <img
-          src={fontesImagem[indiceFonte]}
-          alt="Bolão do Brasileirão - Edição Especial 10 Anos"
-          onError={() => setIndiceFonte((prev) => prev + 1)}
-          className={`w-full h-full object-contain ${rounded}`}
-        />
-      ) : (
-        <svg viewBox="0 0 400 400" className="w-full h-full">
-          <defs>
-            <linearGradient id="goldRim" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FFF3B0" />
-              <stop offset="30%" stopColor="#F59E0B" />
-              <stop offset="65%" stopColor="#D97706" />
-              <stop offset="100%" stopColor="#FDE68A" />
-            </linearGradient>
-            <linearGradient id="greenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#16A34A" />
-              <stop offset="50%" stopColor="#047857" />
-              <stop offset="100%" stopColor="#022C22" />
-            </linearGradient>
-            <linearGradient id="yellowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FEF08A" />
-              <stop offset="50%" stopColor="#FACC15" />
-              <stop offset="100%" stopColor="#CA8A04" />
-            </linearGradient>
-            <linearGradient id="silverPlayer" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="50%" stopColor="#CBD5E1" />
-              <stop offset="100%" stopColor="#475569" />
-            </linearGradient>
-            <linearGradient id="darkPlate" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#1E293B" />
-              <stop offset="100%" stopColor="#020617" />
-            </linearGradient>
-            <clipPath id="innerCircleBall">
-              <circle cx="200" cy="162" r="112" />
-            </clipPath>
-          </defs>
-
-          <circle cx="200" cy="162" r="144" fill="url(#goldRim)" />
-          <circle cx="200" cy="162" r="138" fill="url(#greenGrad)" stroke="#064E3B" strokeWidth="2" />
-          <circle cx="200" cy="162" r="117" fill="url(#goldRim)" />
-
-          {[
-            { x: 92, y: 120, r: -48 },
-            { x: 109, y: 88, r: -36 },
-            { x: 135, y: 63, r: -24 },
-            { x: 166, y: 47, r: -12 },
-            { x: 200, y: 42, r: 0 },
-            { x: 234, y: 47, r: 12 },
-            { x: 265, y: 63, r: 24 },
-            { x: 291, y: 88, r: 36 },
-            { x: 308, y: 120, r: 48 },
-            { x: 200, y: 26, r: 0 }
-          ].map((st, idx) => (
-            <polygon
-              key={idx}
-              points="0,-9 2.6,-3 9,-3 3.8,1 5.8,7.5 0,3.8 -5.8,7.5 -3.8,1 -9,-3 -2.6,-3"
-              fill="url(#goldRim)"
-              stroke="#78350F"
-              strokeWidth="0.8"
-              transform={`translate(${st.x}, ${st.y}) rotate(${st.r}) scale(${idx === 9 ? 0.85 : 1.05})`}
-            />
-          ))}
-
-          <g clipPath="url(#innerCircleBall)">
-            <rect x="85" y="45" width="115" height="235" fill="url(#greenGrad)" />
-            <rect x="200" y="45" width="115" height="235" fill="url(#yellowGrad)" />
-            <path
-              d="M120 90 L150 115 L140 155 L105 160 M280 90 L250 115 L260 155 L295 160 M135 205 L165 185 M265 205 L235 185"
-              fill="none"
-              stroke="rgba(0,0,0,0.22)"
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
-          </g>
-
-          <rect
-            x="138"
-            y="84"
-            width="124"
-            height="154"
-            rx="18"
-            fill="url(#goldRim)"
-            stroke="#0F172A"
-            strokeWidth="2"
-          />
-          <rect x="143" y="89" width="114" height="144" rx="14" fill="url(#darkPlate)" />
-
-          <path d="M148 102 Q148 94 156 94 L200 94 L200 172 L148 172 Z" fill="url(#yellowGrad)" />
-          <path d="M200 94 L244 94 Q252 94 252 102 L252 172 L200 172 Z" fill="url(#greenGrad)" />
-
-          <g fill="url(#silverPlayer)" stroke="#0F172A" strokeWidth="1.5">
-            <circle cx="195" cy="107" r="7.5" />
-            <path d="M192 116 C184 118 174 126 166 135 L171 140 C178 133 184 129 189 128 L187 146 L173 169 L180 172 L195 153 L206 164 L214 156 L202 144 L204 127 C214 127 226 124 236 120 L234 114 C223 117 211 118 201 116 Z" />
-          </g>
-
-          <circle cx="163" cy="164" r="8" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.8" />
-          <polygon points="163,159 167,162 165,167 161,167 159,162" fill="#0F172A" />
-
-          <text x="200" y="191" textAnchor="middle" fill="#FFFFFF" fontSize="14.5" fontWeight="900" fontFamily="sans-serif" letterSpacing="0.5">
-            BOLÃO DO
-          </text>
-          <text x="200" y="208" textAnchor="middle" fill="#E2E8F0" fontSize="14.5" fontWeight="900" fontFamily="sans-serif" letterSpacing="0.4">
-            BRASILEIRÃO
-          </text>
-          <text x="200" y="224" textAnchor="middle" fill="#FACC15" fontSize="10" fontWeight="800" fontFamily="sans-serif" letterSpacing="1.2">
-            DESDE 2017
-          </text>
-
-          <path
-            d="M52 226 Q200 202 348 226 L362 296 Q200 342 38 296 Z"
-            fill="url(#goldRim)"
-            stroke="#020617"
-            strokeWidth="2.5"
-          />
-          <path d="M59 232 Q200 210 341 232 L353 291 Q200 333 47 291 Z" fill="url(#greenGrad)" />
-
-          <text x="200" y="246" textAnchor="middle" fill="#FFFFFF" fontSize="24" fontWeight="900" fontFamily="sans-serif" letterSpacing="1" stroke="#022C22" strokeWidth="1">
-            BOLÃO DO
-          </text>
-          <text x="200" y="289" textAnchor="middle" fill="url(#silverPlayer)" fontSize="38" fontWeight="900" fontFamily="sans-serif" letterSpacing="0.8" stroke="#020617" strokeWidth="1.5">
-            BRASILEIRÃO
-          </text>
-
-          <path d="M72 304 Q200 288 328 304 L336 332 Q200 316 64 332 Z" fill="url(#goldRim)" stroke="#78350F" strokeWidth="1.8" />
-          <text x="200" y="319" textAnchor="middle" fill="#0F172A" fontSize="14.5" fontWeight="900" fontFamily="sans-serif" letterSpacing="0.8">
-            — EDIÇÃO ESPECIAL 10 ANOS —
-          </text>
-
-          <circle cx="200" cy="354" r="28" fill="url(#goldRim)" />
-          <circle cx="200" cy="354" r="24" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
-          <polygon points="200,341 211,349 207,362 193,362 189,349" fill="#0F172A" />
-          <polygon points="200,330 207,335 200,339 193,335" fill="#0F172A" />
-          <polygon points="222,347 219,356 213,352 215,344" fill="#0F172A" />
-          <polygon points="178,347 185,344 187,352 181,356" fill="#0F172A" />
-          <polygon points="187,374 185,365 193,364 195,372" fill="#0F172A" />
-          <polygon points="213,374 205,372 207,364 215,365" fill="#0F172A" />
-        </svg>
-      )}
-    </div>
-  );
-};
-
-// ============================================================================
-// FUNÇÃO AUXILIAR: VERIFICA SE UM PLACAR ESTÁ COMPLETAMENTE PREENCHIDO
-// ============================================================================
-function ehPlacarPreenchido(palpite) {
-  if (!palpite) return false;
-  const m = palpite.mandante;
-  const v = palpite.visitante;
-  return (
-    m !== '' &&
-    m !== null &&
-    m !== undefined &&
-    !Number.isNaN(Number(m)) &&
-    v !== '' &&
-    v !== null &&
-    v !== undefined &&
-    !Number.isNaN(Number(v))
-  );
-}
-
-// ============================================================================
-// FUNÇÃO DE CÁLCULO DA TABELA DE CLASSIFICAÇÃO (CRITÉRIOS OFICIAIS CBF)
-// ============================================================================
-function calcularTabelaClassificacao(clubes, listaPartidas, modo = 'REAL', palpitesComp = {}) {
-  const stats = {};
-  clubes.forEach((clube) => {
-    stats[clube.id] = {
-      clube,
-      pontos: 0,
-      jogos: 0,
-      vitorias: 0,
-      empates: 0,
-      derrotas: 0,
-      golsPro: 0,
-      golsContra: 0,
-      saldoGols: 0,
-      aproveitamento: 0
-    };
-  });
-
-  (listaPartidas || []).forEach((p) => {
-    let gm = null;
-    let gv = null;
-
-    if (modo === 'REAL') {
-      if (p.finalizado && p.golsMandanteReal !== null && p.golsVisitanteReal !== null) {
-        gm = Number(p.golsMandanteReal);
-        gv = Number(p.golsVisitanteReal);
-      }
-    } else {
-      const palpite = palpitesComp?.[p.id];
-      if (ehPlacarPreenchido(palpite)) {
-        gm = Number(palpite.mandante);
-        gv = Number(palpite.visitante);
-      }
-    }
-
-    if (gm === null || gv === null || Number.isNaN(gm) || Number.isNaN(gv)) {
-      return;
-    }
-
-    const mandanteStat = stats[p.mandante];
-    const visitanteStat = stats[p.visitante];
-    if (!mandanteStat || !visitanteStat) return;
-
-    mandanteStat.jogos += 1;
-    visitanteStat.jogos += 1;
-
-    mandanteStat.golsPro += gm;
-    mandanteStat.golsContra += gv;
-
-    visitanteStat.golsPro += gv;
-    visitanteStat.golsContra += gm;
-
-    if (gm > gv) {
-      mandanteStat.pontos += 3;
-      mandanteStat.vitorias += 1;
-      visitanteStat.derrotas += 1;
-    } else if (gv > gm) {
-      visitanteStat.pontos += 3;
-      visitanteStat.vitorias += 1;
-      mandanteStat.derrotas += 1;
-    } else {
-      mandanteStat.pontos += 1;
-      visitanteStat.pontos += 1;
-      mandanteStat.empates += 1;
-      visitanteStat.empates += 1;
-    }
-  });
-
-  return Object.values(stats)
-    .map((item) => {
-      const saldoGols = item.golsPro - item.golsContra;
-      const aproveitamento =
-        item.jogos > 0 ? Math.round((item.pontos / (item.jogos * 3)) * 1000) / 10 : 0;
-      return {
-        ...item,
-        saldoGols,
-        aproveitamento
-      };
-    })
-    .sort((a, b) => {
-      if (b.pontos !== a.pontos) return b.pontos - a.pontos;
-      if (b.vitorias !== a.vitorias) return b.vitorias - a.vitorias;
-      if (b.saldoGols !== a.saldoGols) return b.saldoGols - a.saldoGols;
-      if (b.golsPro !== a.golsPro) return b.golsPro - a.golsPro;
-      return a.clube.nome.localeCompare(b.clube.nome);
-    });
-}
-
-// ============================================================================
-// FUNÇÃO DE CÁLCULO DE PONTOS DE UMA PARTIDA
+// FUNÇÃO DE CÁLCULO DE PONTOS DE UMA PARTIDA (REGRAS OFICIAIS DO BOLÃO)
 // ============================================================================
 function calcularPontosPartida(partida, palpite, regrasPartidas) {
   if (!partida.finalizado || partida.golsMandanteReal === null || partida.golsVisitanteReal === null) {
@@ -1227,23 +1152,29 @@ function calcularPontosPartida(partida, palpite, regrasPartidas) {
 
   const resultadoPalpite = saldoPalpite > 0 ? 'M' : saldoPalpite < 0 ? 'V' : 'E';
   const resultadoReal = saldoReal > 0 ? 'M' : saldoReal < 0 ? 'V' : 'E';
+  const acertouAlgumGol = pm === rm || pv === rv;
 
   let pontosBase = 0;
   let tipoAcerto = 'Errou';
 
   if (pm === rm && pv === rv) {
-    pontosBase = Number(regrasPartidas.placarExato) || 0;
+    pontosBase = Number(regrasPartidas.placarExato ?? 11);
     tipoAcerto = 'Placar Exato';
-  } else if (resultadoPalpite === resultadoReal && saldoPalpite === saldoReal) {
-    pontosBase = Number(regrasPartidas.vencedorSaldo) || 0;
-    tipoAcerto = 'Vencedor + Saldo';
+  } else if (resultadoPalpite === resultadoReal && acertouAlgumGol) {
+    pontosBase = Number(regrasPartidas.casadinha ?? 7);
+    tipoAcerto = 'Casadinha';
   } else if (resultadoPalpite === resultadoReal) {
-    pontosBase = Number(regrasPartidas.vencedorSimples) || 0;
-    tipoAcerto = 'Resultado';
+    pontosBase = Number(regrasPartidas.placarCerto ?? 6);
+    tipoAcerto = 'Placar Certo';
+  } else if (acertouAlgumGol) {
+    pontosBase = Number(regrasPartidas.golCerto ?? 1);
+    tipoAcerto = 'Gol Certo';
   }
 
-  // Se acertou pelo menos o resultado e é um Jogo Difícil, aplica o bônus extra manual!
-  const pontosBonus = pontosBase > 0 && partida.ehJogoDificil ? Number(partida.bonusExtra || 0) : 0;
+  const pontosBonus =
+    pontosBase > 0 && partida.ehJogoDificil
+      ? Number(partida.bonusExtra ?? regrasPartidas.pontuacaoExtra ?? 3)
+      : 0;
 
   return {
     pontosBase,
@@ -1256,75 +1187,80 @@ function calcularPontosPartida(partida, palpite, regrasPartidas) {
 // ============================================================================
 // FUNÇÃO DE CÁLCULO DE PONTOS DAS APOSTAS SURPRESAS
 // ============================================================================
-function calcularPontosSurpresas(apostaComp, gabaritoDivisao, pesosDivisao) {
+function calcularPontosSurpresas(apostaComp, gabaritoDivisao, pesosDivisao, turnoEncerrado = false) {
   if (!apostaComp || !gabaritoDivisao || !pesosDivisao) {
-    return { total: 0, detalhes: [] };
+    return { total: 0, totalBruto: 0, detalhes: [], aguardandoTurno: !turnoEncerrado };
   }
 
-  let total = 0;
+  const ptsAlvo = Number(pesosDivisao.acertoAlvo ?? 10);
+  const ptsAleatorio = Number(pesosDivisao.acertoAleatorio ?? 5);
+  const ptsArtilheiro = Number(pesosDivisao.artilheiro ?? 10);
+
+  let totalBruto = 0;
   const detalhes = [];
 
-  if (gabaritoDivisao.primeiro && apostaComp.primeiro === gabaritoDivisao.primeiro) {
-    const pts = Number(pesosDivisao.campeao) || 0;
-    total += pts;
-    detalhes.push({ label: 'Campeão (1º)', pts });
-  }
-  if (gabaritoDivisao.segundo && apostaComp.segundo === gabaritoDivisao.segundo) {
-    const pts = Number(pesosDivisao.vice) || 0;
-    total += pts;
-    detalhes.push({ label: 'Vice (2º)', pts });
-  }
-  if (gabaritoDivisao.terceiro && apostaComp.terceiro === gabaritoDivisao.terceiro) {
-    const pts = Number(pesosDivisao.terceiro) || 0;
-    total += pts;
-    detalhes.push({ label: '3º Lugar', pts });
-  }
-  if (gabaritoDivisao.quarto && apostaComp.quarto === gabaritoDivisao.quarto) {
-    const pts = Number(pesosDivisao.quarto) || 0;
-    total += pts;
-    detalhes.push({ label: '4º Lugar (G4)', pts });
-  }
+  const g4Oficial = [
+    gabaritoDivisao.primeiro,
+    gabaritoDivisao.segundo,
+    gabaritoDivisao.terceiro,
+    gabaritoDivisao.quarto
+  ];
+  const g4OficialValidos = g4Oficial.filter(Boolean);
+  const g4Aposta = [
+    { pos: '1º Lugar', id: apostaComp.primeiro, oficial: gabaritoDivisao.primeiro },
+    { pos: '2º Lugar', id: apostaComp.segundo, oficial: gabaritoDivisao.segundo },
+    { pos: '3º Lugar', id: apostaComp.terceiro, oficial: gabaritoDivisao.terceiro },
+    { pos: '4º Lugar', id: apostaComp.quarto, oficial: gabaritoDivisao.quarto }
+  ];
 
-  // Rebaixados (ordem independente dentro do Z4)
-  const rebaixadosReaisValidos = (gabaritoDivisao.rebaixados || []).filter(Boolean);
-  const rebaixadosApostados = (apostaComp.rebaixados || []).filter(Boolean);
-  let acertosZ4 = 0;
-
-  rebaixadosApostados.forEach((clubeId) => {
-    if (rebaixadosReaisValidos.includes(clubeId)) {
-      acertosZ4 += 1;
+  g4Aposta.forEach((item) => {
+    if (!item.id) return;
+    if (item.oficial && item.id === item.oficial) {
+      totalBruto += ptsAlvo;
+      detalhes.push({ label: `${item.pos} (No Alvo)`, pts: ptsAlvo });
+    } else if (g4OficialValidos.includes(item.id)) {
+      totalBruto += ptsAleatorio;
+      detalhes.push({ label: `${item.pos} (Aleatório no G4)`, pts: ptsAleatorio });
     }
   });
 
-  if (acertosZ4 > 0) {
-    const ptsZ4 = acertosZ4 * (Number(pesosDivisao.rebaixadoCada) || 0);
-    total += ptsZ4;
-    detalhes.push({ label: `${acertosZ4}x Rebaixado(s) Z4`, pts: ptsZ4 });
+  const z4Oficial = gabaritoDivisao.rebaixados || ['', '', '', ''];
+  const z4OficialValidos = z4Oficial.filter(Boolean);
+  const z4Aposta = apostaComp.rebaixados || ['', '', '', ''];
 
-    if (acertosZ4 === 4 && rebaixadosReaisValidos.length === 4) {
-      const bonusCheio = Number(pesosDivisao.bonusZ4Cheio) || 0;
-      total += bonusCheio;
-      detalhes.push({ label: 'Bônus Z4 Cravado', pts: bonusCheio });
+  z4Aposta.forEach((clubeId, idx) => {
+    if (!clubeId) return;
+    const posLabel = `${17 + idx}º (Z4)`;
+    if (z4Oficial[idx] && z4Oficial[idx] === clubeId) {
+      totalBruto += ptsAlvo;
+      detalhes.push({ label: `${posLabel} (No Alvo)`, pts: ptsAlvo });
+    } else if (z4OficialValidos.includes(clubeId)) {
+      totalBruto += ptsAleatorio;
+      detalhes.push({ label: `${posLabel} (Aleatório no Z4)`, pts: ptsAleatorio });
     }
-  }
+  });
 
-  // Artilheiro (comparação case-insensitive)
   const artilheiroReal = (gabaritoDivisao.artilheiroNome || '').trim().toLowerCase();
   const artilheiroAposta = (apostaComp.artilheiroNome || '').trim().toLowerCase();
   if (artilheiroReal && artilheiroAposta && artilheiroReal === artilheiroAposta) {
-    const ptsArt = Number(pesosDivisao.artilheiro) || 0;
-    total += ptsArt;
-    detalhes.push({ label: 'Artilheiro', pts: ptsArt });
+    totalBruto += ptsArtilheiro;
+    detalhes.push({ label: 'Artilheiro (No Alvo)', pts: ptsArtilheiro });
   }
 
-  return { total, detalhes };
+  const liberado = Boolean(turnoEncerrado || pesosDivisao.turnoEncerrado);
+
+  return {
+    total: liberado ? totalBruto : 0,
+    totalBruto,
+    detalhes,
+    aguardandoTurno: !liberado
+  };
 }
 
 // ============================================================================
 // APLICAÇÃO PRINCIPAL
 // ============================================================================
 export default function App() {
-  // Carregamento inicial do LocalStorage
   const loadInitialState = () => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -1339,15 +1275,14 @@ export default function App() {
 
   const savedData = useMemo(() => loadInitialState(), []);
 
-  const [divisao, setDivisao] = useState('A'); // 'A' ou 'B'
-  const [abaAtiva, setAbaAtiva] = useState('partidas'); // 'partidas' | 'classificacao' | 'calendario' | 'surpresas' | 'ranking' | 'admin'
+  const [divisao, setDivisao] = useState('A');
+  const [abaAtiva, setAbaAtiva] = useState('partidas');
   const [competidores, setCompetidores] = useState(savedData?.competidores || COMPETIDORES_INICIAIS);
   const [competidorAtivoId, setCompetidorAtivoId] = useState(
     savedData?.competidorAtivoId || COMPETIDORES_INICIAIS[0].id
   );
   const [partidas, setPartidas] = useState(savedData?.partidas || PARTIDAS_INICIAIS);
 
-  // Estado GRAVADO (persistido no localStorage e usado no Ranking oficial)
   const [palpitesPartidas, setPalpitesPartidas] = useState(
     savedData?.palpitesPartidas || PALPITES_PARTIDAS_INICIAIS
   );
@@ -1355,7 +1290,6 @@ export default function App() {
     savedData?.apostasSurpresas || SURPRESAS_INICIAIS
   );
 
-  // Estado RASCUNHO (draft em edição antes de clicar em "Gravar Palpite")
   const [draftPalpitesPartidas, setDraftPalpitesPartidas] = useState(
     savedData?.palpitesPartidas || PALPITES_PARTIDAS_INICIAIS
   );
@@ -1363,7 +1297,6 @@ export default function App() {
     savedData?.apostasSurpresas || SURPRESAS_INICIAIS
   );
 
-  // Flags explícitas de alterações não gravadas ("dirty state")
   const [hasUnsavedPartidas, setHasUnsavedPartidas] = useState(false);
   const [hasUnsavedSurpresas, setHasUnsavedSurpresas] = useState(false);
 
@@ -1372,7 +1305,6 @@ export default function App() {
     savedData?.gabaritoOficial || GABARITO_OFICIAL_INICIAL
   );
 
-  // Estados de UI / Modais / Filtros de Calendário 2027 e Classificação
   const [toast, setToast] = useState(null);
   const [modalNovoCompetidor, setModalNovoCompetidor] = useState(false);
   const [novoNome, setNovoNome] = useState('');
@@ -1390,7 +1322,7 @@ export default function App() {
     hora: '21:30',
     estadio: 'Maracanã',
     ehJogoDificil: false,
-    bonusExtra: 6
+    bonusExtra: 3
   });
 
   const [competidorInspecionado, setCompetidorInspecionado] = useState(null);
@@ -1399,15 +1331,12 @@ export default function App() {
   const [filtroRodadaPartidas, setFiltroRodadaPartidas] = useState(1);
   const [blocoRodadasInicio, setBlocoRodadasInicio] = useState(1);
   const [filtroDataPartidas, setFiltroDataPartidas] = useState('');
-  const [modoClassificacao, setModoClassificacao] = useState('SIMULADA');
+  const [modoClassificacao] = useState('SIMULADA');
 
-  // Estado da tela de entrada (sem efeitos visuais ou sonoros)
   const [mostrarAbertura, setMostrarAbertura] = useState(true);
 
-  // Relação completa dos principais jogadores por clube (Série A e Série B) para seleção direta
   const ELENCOS_ARTILHEIROS_POR_CLUBE = useMemo(
     () => ({
-      // SÉRIE A
       cap: ['Pablo', 'Mastriani', 'Julimar', 'Zapelli', 'Nikão', 'Canobbio'],
       cam: ['Hulk', 'Paulinho', 'Deyverson', 'Gustavo Scarpa', 'Eduardo Vargas', 'Alisson'],
       bah: ['Luciano Rodríguez', 'Everaldo', 'Thaciano', 'Cauly', 'Everton Ribeiro', 'Ademir'],
@@ -1428,8 +1357,6 @@ export default function App() {
       vas: ['Pablo Vegetti', 'Philippe Coutinho', 'Payet', 'David', 'Adson', 'Rayan'],
       vil: ['Alesson', 'Henrique Almeida', 'Júnior Todinho', 'Emerson Urso', 'Juan Christian', 'Igor Henrique'],
       vit: ['Alerrandro', 'Matheuzinho', 'Osvaldo', 'Janderson', 'Carlos Eduardo', 'Everaldo'],
-
-      // SÉRIE B
       ath: ['Jonathas', 'Neto Costa', 'Welinton Torrão', 'David Braga', 'Paul Villero', 'Robinho'],
       acg: ['Derek', 'Luiz Fernando', 'Emiliano Rodríguez', 'Shaylon', 'Alejo Cruz', 'Janderson'],
       bot: ['Igor Jesus', 'Savarino', 'Luiz Henrique', 'Tiquinho Soares', 'Almada', 'Junior Santos'],
@@ -1458,7 +1385,6 @@ export default function App() {
     setMostrarAbertura(false);
   };
 
-  // Persistência automática no LocalStorage
   useEffect(() => {
     try {
       const payload = {
@@ -1483,7 +1409,6 @@ export default function App() {
     }, 3200);
   };
 
-  // Clubes da divisão atual
   const clubesAtuais = divisao === 'A' ? CLUBES_SERIE_A : CLUBES_SERIE_B;
   const mapaClubes = useMemo(() => {
     const map = {};
@@ -1499,183 +1424,103 @@ export default function App() {
   );
 
   // ============================================================================
-  // MANIPULADORES DE PALPITES DE PARTIDAS (RASCUNHO + GRAVAR + LIMPAR RODADA)
+  // MANIPULAÇÃO DE PALPITES DE PARTIDAS (RASCUNHO, GRAVAR E LIMPAR)
   // ============================================================================
-  const atualizarPalpitePlacar = (partidaId, lado, deltaOuValor, ehAbsoluto = false) => {
+  const atualizarPalpitePlacar = (partidaId, lado, valor, isDirectInput = false) => {
     if (!competidorAtivo) return;
     setDraftPalpitesPartidas((prev) => {
-      const doComp = prev[competidorAtivo.id] || {};
-      const atual = doComp[partidaId] || { mandante: '', visitante: '' };
-      let novoValor;
+      const compAtual = prev[competidorAtivo.id] || {};
+      const jogoAtual = compAtual[partidaId] || { mandante: '', visitante: '' };
 
-      if (ehAbsoluto) {
-        if (deltaOuValor === '' || deltaOuValor === null) {
-          novoValor = '';
-        } else {
-          const parsed = parseInt(deltaOuValor, 10);
-          novoValor = Number.isNaN(parsed) ? '' : Math.max(0, Math.min(20, parsed));
-        }
+      let novoValor;
+      if (isDirectInput) {
+        novoValor = valor === '' ? '' : Math.max(0, Math.min(20, parseInt(valor, 10) || 0));
       } else {
-        // Se o placar estava vazio e clicou '+', inicia em 0; se clicou '-', inicia em 0
-        if (atual[lado] === '' || atual[lado] === null || atual[lado] === undefined) {
-          novoValor = 0;
-        } else {
-          const base = Number(atual[lado]) || 0;
-          novoValor = Math.max(0, Math.min(20, base + deltaOuValor));
-        }
+        const atualNum = jogoAtual[lado] === '' || jogoAtual[lado] === undefined ? 0 : Number(jogoAtual[lado]);
+        novoValor = Math.max(0, Math.min(20, atualNum + valor));
       }
 
       return {
         ...prev,
         [competidorAtivo.id]: {
-          ...doComp,
+          ...compAtual,
           [partidaId]: {
-            ...atual,
+            ...jogoAtual,
             [lado]: novoValor
           }
         }
       };
     });
-    // Qualquer alteração reativa automaticamente o botão "Gravar Palpite"
     setHasUnsavedPartidas(true);
   };
 
-  // Botão "Limpar Apostas": limpa APENAS as apostas da rodada/filtro atual do competidor ativo
-  const handleLimparApostasRodada = () => {
-    if (!competidorAtivo) return;
-    const idsDaRodadaAtual = new Set(partidasFiltradas.map((p) => p.id));
-
-    if (idsDaRodadaAtual.size === 0) {
-      mostrarToast('Não há partidas exibidas nesta rodada para limpar.', 'erro');
-      return;
-    }
-
-    setDraftPalpitesPartidas((prev) => {
-      const doComp = { ...(prev[competidorAtivo.id] || {}) };
-      idsDaRodadaAtual.forEach((pid) => {
-        doComp[pid] = { mandante: '', visitante: '' };
-      });
-      return {
-        ...prev,
-        [competidorAtivo.id]: doComp
-      };
-    });
-
-    // Reativa o botão "Gravar Palpite" para que o usuário confirme a limpeza
-    setHasUnsavedPartidas(true);
-    const labelRodada =
-      filtroDataPartidas
-        ? `da data ${filtroDataPartidas.split('-').reverse().join('/')}`
-        : filtroRodadaPartidas === 'TODAS'
-        ? 'exibidas'
-        : `da ${filtroRodadaPartidas}ª Rodada`;
-    mostrarToast(`Placares ${labelRodada} limpos! Clique em "Gravar Palpite" para confirmar.`);
-  };
-
-  // Botão "Gravar Palpite" (Partidas)
   const handleGravarPalpitesPartidas = () => {
     setPalpitesPartidas(draftPalpitesPartidas);
     setHasUnsavedPartidas(false);
-    mostrarToast(`Palpites de partidas gravados para ${competidorAtivo?.nome}!`);
+    mostrarToast(`Palpites de ${competidorAtivo?.apelido} gravados com sucesso!`);
   };
 
-  // Alternar marcação manual de Jogo Difícil diretamente no card ou admin
-  const alternarJogoDificil = (div, partidaId) => {
-    setPartidas((prev) => ({
-      ...prev,
-      [div]: prev[div].map((p) =>
-        p.id === partidaId ? { ...p, ehJogoDificil: !p.ehJogoDificil } : p
-      )
-    }));
-    mostrarToast('Status de Jogo Difícil atualizado!');
-  };
-
-  const atualizarBonusPartida = (div, partidaId, novoBonus) => {
-    const val = Math.max(1, parseInt(novoBonus, 10) || 0);
-    setPartidas((prev) => ({
-      ...prev,
-      [div]: prev[div].map((p) =>
-        p.id === partidaId ? { ...p, bonusExtra: val } : p
-      )
-    }));
-  };
-
-  const atualizarPlacarReal = (div, partidaId, lado, valor) => {
-    setPartidas((prev) => ({
-      ...prev,
-      [div]: prev[div].map((p) => {
-        if (p.id !== partidaId) return p;
-        const parsed = valor === '' ? null : Math.max(0, parseInt(valor, 10) || 0);
-        const updated = { ...p, [lado]: parsed };
-        updated.finalizado = updated.golsMandanteReal !== null && updated.golsVisitanteReal !== null;
-        return updated;
-      })
-    }));
-  };
-
-  const handleAdicionarPartida = (e) => {
-    e.preventDefault();
-    if (novaPartidaForm.mandante === novaPartidaForm.visitante) {
-      mostrarToast('Escolha dois clubes diferentes para o confronto.', 'erro');
-      return;
-    }
-
-    // Formata data ISO (YYYY-MM-DD) para exibição amigável em 2027
-    const iso = novaPartidaForm.dataIso || '2027-01-27';
-    const [ano, mes, dia] = iso.split('-');
-    const dataObj = new Date(Number(ano), Number(mes) - 1, Number(dia));
-    const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-    const diaSemanaStr = diasSemana[dataObj.getDay()] || 'Qua';
-    const dataFormatada = `${diaSemanaStr}, ${dia}/${mes}/${ano} • ${novaPartidaForm.hora || '21:30'}`;
-
-    const nova = {
-      id: `${divisao.toLowerCase()}_${Date.now()}`,
-      rodada: Number(novaPartidaForm.rodada) || 1,
-      dataIso: iso,
-      mandante: novaPartidaForm.mandante,
-      visitante: novaPartidaForm.visitante,
-      data: dataFormatada,
-      estadio: novaPartidaForm.estadio || 'Estádio Oficial',
-      ehJogoDificil: novaPartidaForm.ehJogoDificil,
-      bonusExtra: Number(novaPartidaForm.bonusExtra) || 5,
-      golsMandanteReal: null,
-      golsVisitanteReal: null,
-      finalizado: false
-    };
-    setPartidas((prev) => ({
-      ...prev,
-      [divisao]: [...prev[divisao], nova]
-    }));
-    setModalNovaPartida(false);
-    mostrarToast(`Partida agendada para ${dia}/${mes}/2027!`);
+  const handleLimparApostasRodada = () => {
+    if (!competidorAtivo) return;
+    const idsVisiveis = new Set(partidasFiltradas.map((p) => p.id));
+    setDraftPalpitesPartidas((prev) => {
+      const compAtual = { ...(prev[competidorAtivo.id] || {}) };
+      idsVisiveis.forEach((id) => {
+        delete compAtual[id];
+      });
+      return {
+        ...prev,
+        [competidorAtivo.id]: compAtual
+      };
+    });
+    setHasUnsavedPartidas(true);
+    mostrarToast('Placares da rodada limpos! Clique em Gravar Palpite para confirmar.');
   };
 
   // ============================================================================
-  // MANIPULADORES DE APOSTAS SURPRESAS (RASCUNHO + GRAVAR PALPITE)
+  // MANIPULAÇÃO DE APOSTAS SURPRESAS (RASCUNHO E GRAVAR)
   // ============================================================================
   const apostaSurpresaAtual = useMemo(() => {
-    const base = {
-      primeiro: '',
-      segundo: '',
-      terceiro: '',
-      quarto: '',
-      rebaixados: ['', '', '', ''],
-      artilheiroNome: '',
-      artilheiroClube: ''
-    };
-    return draftApostasSurpresas?.[competidorAtivo?.id]?.[divisao] || base;
+    return (
+      draftApostasSurpresas?.[competidorAtivo?.id]?.[divisao] || {
+        primeiro: '',
+        segundo: '',
+        terceiro: '',
+        quarto: '',
+        rebaixados: ['', '', '', ''],
+        artilheiroNome: '',
+        artilheiroClube: ''
+      }
+    );
   }, [draftApostasSurpresas, competidorAtivo, divisao]);
 
-  const atualizarApostaSurpresa = (campo, valor, indexZ4 = null) => {
-    if (!competidorAtivo) return;
-    if (regras.surpresas[divisao]?.bloqueado) {
-      mostrarToast('As Apostas Surpresas desta divisão estão travadas pelo Admin!', 'erro');
-      return;
-    }
+  const clubesSelecionadosSurpresa = useMemo(() => {
+    const lista = [
+      apostaSurpresaAtual.primeiro,
+      apostaSurpresaAtual.segundo,
+      apostaSurpresaAtual.terceiro,
+      apostaSurpresaAtual.quarto,
+      ...(apostaSurpresaAtual.rebaixados || [])
+    ].filter(Boolean);
 
+    const vistos = new Set();
+    const duplicados = new Set();
+    lista.forEach((id) => {
+      if (vistos.has(id)) duplicados.add(id);
+      vistos.add(id);
+    });
+
+    return {
+      todos: vistos,
+      duplicados: Array.from(duplicados)
+    };
+  }, [apostaSurpresaAtual]);
+
+  const atualizarApostaSurpresa = (campo, valor, indiceRebaixado = null) => {
+    if (!competidorAtivo) return;
     setDraftApostasSurpresas((prev) => {
-      const compData = prev[competidorAtivo.id] || {};
-      const divData = compData[divisao] || {
+      const compAtual = prev[competidorAtivo.id] || {};
+      const divAtual = compAtual[divisao] || {
         primeiro: '',
         segundo: '',
         terceiro: '',
@@ -1685,113 +1530,119 @@ export default function App() {
         artilheiroClube: ''
       };
 
-      if (campo === 'rebaixados' && indexZ4 !== null) {
-        const novosReb = [...(divData.rebaixados || ['', '', '', ''])];
-        novosReb[indexZ4] = valor;
-        return {
-          ...prev,
-          [competidorAtivo.id]: {
-            ...compData,
-            [divisao]: { ...divData, rebaixados: novosReb }
-          }
-        };
+      let novaDiv = { ...divAtual };
+      if (campo === 'rebaixados' && indiceRebaixado !== null) {
+        const novosReb = [...(divAtual.rebaixados || ['', '', '', ''])];
+        novosReb[indiceRebaixado] = valor;
+        novaDiv.rebaixados = novosReb;
+      } else {
+        novaDiv[campo] = valor;
       }
 
       return {
         ...prev,
         [competidorAtivo.id]: {
-          ...compData,
-          [divisao]: { ...divData, [campo]: valor }
+          ...compAtual,
+          [divisao]: novaDiv
         }
       };
     });
-
-    // Reativa automaticamente o botão "Gravar Palpite" nas Apostas Surpresas
     setHasUnsavedSurpresas(true);
   };
 
   const handleGravarApostasSurpresas = () => {
     setApostasSurpresas(draftApostasSurpresas);
     setHasUnsavedSurpresas(false);
-    mostrarToast(
-      `Apostas Surpresas 2027 (Série ${divisao}) gravadas para ${competidorAtivo?.nome}!`
-    );
+    mostrarToast(`Apostas Surpresas de ${competidorAtivo?.apelido} gravadas!`);
   };
 
-  // Importar G4 e Z4 da Classificação Simulada para as Apostas Surpresas
-  const handleImportarClassificacaoParaSurpresas = (tabelaSimulada) => {
-    if (!competidorAtivo || tabelaSimulada.length < 20) return;
-    if (regras.surpresas[divisao]?.bloqueado) {
-      mostrarToast('As Apostas Surpresas desta divisão estão travadas pelo Admin!', 'erro');
+  // ============================================================================
+  // MANIPULAÇÃO ADMINISTRATIVA DE PARTIDAS (PLACARES REAIS, EXTRA E NOVOS JOGOS)
+  // ============================================================================
+  const alternarJogoDificil = (div, partidaId) => {
+    setPartidas((prev) => ({
+      ...prev,
+      [div]: (prev[div] || []).map((p) =>
+        p.id === partidaId ? { ...p, ehJogoDificil: !p.ehJogoDificil } : p
+      )
+    }));
+  };
+
+  const atualizarPlacarReal = (div, partidaId, campo, valorStr) => {
+    const val = valorStr === '' ? null : Math.max(0, parseInt(valorStr, 10) || 0);
+    setPartidas((prev) => ({
+      ...prev,
+      [div]: (prev[div] || []).map((p) => {
+        if (p.id !== partidaId) return p;
+        const atualizado = { ...p, [campo]: val };
+        atualizado.finalizado =
+          atualizado.golsMandanteReal !== null && atualizado.golsVisitanteReal !== null;
+        return atualizado;
+      })
+    }));
+  };
+
+  const atualizarBonusPartida = (div, partidaId, valorStr) => {
+    const val = Math.max(1, parseInt(valorStr, 10) || 3);
+    setPartidas((prev) => ({
+      ...prev,
+      [div]: (prev[div] || []).map((p) =>
+        p.id === partidaId ? { ...p, bonusExtra: val } : p
+      )
+    }));
+  };
+
+  const handleAdicionarPartida = (e) => {
+    e.preventDefault();
+    if (novaPartidaForm.mandante === novaPartidaForm.visitante) {
+      mostrarToast('Mandante e visitante devem ser clubes diferentes!', 'erro');
       return;
     }
+    const [ano, mes, dia] = novaPartidaForm.dataIso.split('-');
+    const novaPartida = {
+      id: `custom_${Date.now()}`,
+      rodada: Number(novaPartidaForm.rodada) || 1,
+      dataIso: novaPartidaForm.dataIso,
+      mandante: novaPartidaForm.mandante,
+      visitante: novaPartidaForm.visitante,
+      data: `${dia}/${mes}/${ano} • ${novaPartidaForm.hora}`,
+      estadio: novaPartidaForm.estadio || 'Estádio Oficial',
+      ehJogoDificil: Boolean(novaPartidaForm.ehJogoDificil),
+      bonusExtra: Number(novaPartidaForm.bonusExtra) || 3,
+      golsMandanteReal: null,
+      golsVisitanteReal: null,
+      finalizado: false
+    };
 
-    setDraftApostasSurpresas((prev) => {
-      const compData = prev[competidorAtivo.id] || {};
-      const divData = compData[divisao] || {
-        primeiro: '',
-        segundo: '',
-        terceiro: '',
-        quarto: '',
-        rebaixados: ['', '', '', ''],
-        artilheiroNome: '',
-        artilheiroClube: ''
-      };
-
-      return {
-        ...prev,
-        [competidorAtivo.id]: {
-          ...compData,
-          [divisao]: {
-            ...divData,
-            primeiro: tabelaSimulada[0].clube.id,
-            segundo: tabelaSimulada[1].clube.id,
-            terceiro: tabelaSimulada[2].clube.id,
-            quarto: tabelaSimulada[3].clube.id,
-            rebaixados: [
-              tabelaSimulada[16].clube.id,
-              tabelaSimulada[17].clube.id,
-              tabelaSimulada[18].clube.id,
-              tabelaSimulada[19].clube.id
-            ]
-          }
-        }
-      };
-    });
-
-    setHasUnsavedSurpresas(true);
-    mostrarToast(
-      `Apostas Surpresas 2027 (Série ${divisao}) gravadas para ${competidorAtivo?.nome}!`
-    );
+    setPartidas((prev) => ({
+      ...prev,
+      [divisao]: [...(prev[divisao] || []), novaPartida]
+    }));
+    setModalNovaPartida(false);
+    mostrarToast('Jogo incluído com sucesso na tabela!');
   };
 
-  // Validação de clubes duplicados entre G4 e Z4
-  const clubesSelecionadosSurpresa = useMemo(() => {
-    const g4 = [
-      apostaSurpresaAtual.primeiro,
-      apostaSurpresaAtual.segundo,
-      apostaSurpresaAtual.terceiro,
-      apostaSurpresaAtual.quarto
-    ].filter(Boolean);
-    const z4 = (apostaSurpresaAtual.rebaixados || []).filter(Boolean);
-    const todos = [...g4, ...z4];
-    const duplicados = todos.filter((item, idx) => todos.indexOf(item) !== idx);
-    return { g4, z4, duplicados: [...new Set(duplicados)] };
-  }, [apostaSurpresaAtual]);
-
   // ============================================================================
-  // CÁLCULO CONSOLIDADO DO RANKING GERAL (SÉRIE A + SÉRIE B OU POR DIVISÃO)
+  // CÁLCULO CONSOLIDADO DO RANKING GERAL COM CRITÉRIOS OFICIAIS DE DESEMPATE
   // ============================================================================
   const rankingCalculado = useMemo(() => {
-    return competidores
+    const listaPartidas = partidas[divisao] || [];
+    const jogos19Turno = listaPartidas.filter((p) => Number(p.rodada) === 19);
+    const turnoAutomaticoEncerrado =
+      jogos19Turno.length > 0 && jogos19Turno.every((p) => p.finalizado);
+    const turnoEncerrado = Boolean(
+      regras.surpresas[divisao]?.turnoEncerrado || turnoAutomaticoEncerrado
+    );
+
+    const ordenados = competidores
       .map((comp) => {
         let ptsJogosBase = 0;
         let ptsBonusDificeis = 0;
-        let ptsSurpresas = 0;
         let acertosExatos = 0;
+        let acertosCasadinha = 0;
+        let acertosPlacarCerto = 0;
+        let acertosGolCerto = 0;
 
-        // Soma pontos das partidas da divisão selecionada
-        const listaPartidas = partidas[divisao] || [];
         const palpitesComp = palpitesPartidas[comp.id] || {};
 
         listaPartidas.forEach((p) => {
@@ -1799,17 +1650,19 @@ export default function App() {
           ptsJogosBase += res.pontosBase;
           ptsBonusDificeis += res.pontosBonus;
           if (res.tipoAcerto === 'Placar Exato') acertosExatos += 1;
+          else if (res.tipoAcerto === 'Casadinha') acertosCasadinha += 1;
+          else if (res.tipoAcerto === 'Placar Certo') acertosPlacarCerto += 1;
+          else if (res.tipoAcerto === 'Gol Certo') acertosGolCerto += 1;
         });
 
-        // Soma pontos das Apostas Surpresas da divisão selecionada
         const surpComp = apostasSurpresas?.[comp.id]?.[divisao];
         const resSurp = calcularPontosSurpresas(
           surpComp,
           gabaritoOficial[divisao],
-          regras.surpresas[divisao]
+          regras.surpresas[divisao],
+          turnoEncerrado
         );
-        ptsSurpresas = resSurp.total;
-
+        const ptsSurpresas = resSurp.total;
         const totalGeral = ptsJogosBase + ptsBonusDificeis + ptsSurpresas;
 
         return {
@@ -1817,12 +1670,53 @@ export default function App() {
           ptsJogosBase,
           ptsBonusDificeis,
           ptsSurpresas,
+          ptsSurpresasPrevia: resSurp.totalBruto,
+          aguardandoTurnoSurpresas: resSurp.aguardandoTurno,
           detalhesSurpresas: resSurp.detalhes,
           acertosExatos,
+          acertosCasadinha,
+          acertosPlacarCerto,
+          acertosGolCerto,
           totalGeral
         };
       })
-      .sort((a, b) => b.totalGeral - a.totalGeral || b.acertosExatos - a.acertosExatos);
+      .sort((a, b) => {
+        if (b.totalGeral !== a.totalGeral) return b.totalGeral - a.totalGeral;
+        if (b.acertosExatos !== a.acertosExatos) return b.acertosExatos - a.acertosExatos;
+        if (b.acertosCasadinha !== a.acertosCasadinha) return b.acertosCasadinha - a.acertosCasadinha;
+        if (b.acertosPlacarCerto !== a.acertosPlacarCerto) return b.acertosPlacarCerto - a.acertosPlacarCerto;
+        if (b.acertosGolCerto !== a.acertosGolCerto) return b.acertosGolCerto - a.acertosGolCerto;
+        return b.ptsSurpresas - a.ptsSurpresas;
+      });
+
+    return ordenados.map((comp) => {
+      const empatadosComEle = ordenados.filter(
+        (outro) =>
+          outro.totalGeral === comp.totalGeral &&
+          outro.acertosExatos === comp.acertosExatos &&
+          outro.acertosCasadinha === comp.acertosCasadinha &&
+          outro.acertosPlacarCerto === comp.acertosPlacarCerto &&
+          outro.acertosGolCerto === comp.acertosGolCerto &&
+          outro.ptsSurpresas === comp.ptsSurpresas
+      );
+
+      const primeiraPosicaoGrupo = ordenados.findIndex(
+        (outro) =>
+          outro.totalGeral === comp.totalGeral &&
+          outro.acertosExatos === comp.acertosExatos &&
+          outro.acertosCasadinha === comp.acertosCasadinha &&
+          outro.acertosPlacarCerto === comp.acertosPlacarCerto &&
+          outro.acertosGolCerto === comp.acertosGolCerto &&
+          outro.ptsSurpresas === comp.ptsSurpresas
+      );
+
+      return {
+        ...comp,
+        posicaoOficial: primeiraPosicaoGrupo + 1,
+        empatadoTotal: empatadosComEle.length > 1,
+        qtdEmpatados: empatadosComEle.length
+      };
+    });
   }, [competidores, partidas, palpitesPartidas, apostasSurpresas, regras, gabaritoOficial, divisao]);
 
   // Cálculo de Evolução ao longo do campeonato (acumulado por rodada) e na rodada
@@ -1852,12 +1746,17 @@ export default function App() {
         };
       });
 
-      // Na última rodada (ou rodada filtrada), acrescenta também as surpresas no total final para refletir o campeonato completo
+      const jogos19 = listaPartidas.filter((p) => Number(p.rodada) === 19);
+      const turnoEnc = Boolean(
+        regras.surpresas[divisao]?.turnoEncerrado ||
+          (jogos19.length > 0 && jogos19.every((p) => p.finalizado))
+      );
       const surpComp = apostasSurpresas?.[comp.id]?.[divisao];
       const ptsSurp = calcularPontosSurpresas(
         surpComp,
         gabaritoOficial[divisao],
-        regras.surpresas[divisao]
+        regras.surpresas[divisao],
+        turnoEnc
       ).total;
 
       if (historicoRodadas.length > 0) {
@@ -1938,7 +1837,6 @@ export default function App() {
     mostrarToast('Dados 2027 restaurados com placares vazios!');
   };
 
-  // Tabela de Classificação dinâmica (Real vs Simulada com rascunho atual do competidor)
   const tabelaClassificacao = useMemo(() => {
     const palpitesDoComp = draftPalpitesPartidas?.[competidorAtivo?.id] || {};
     return calcularTabelaClassificacao(
@@ -1949,7 +1847,6 @@ export default function App() {
     );
   }, [clubesAtuais, partidas, divisao, modoClassificacao, draftPalpitesPartidas, competidorAtivo]);
 
-  // Partidas filtradas por rodada/data na aba Partidas
   const partidasFiltradas = useMemo(() => {
     const lista = partidas[divisao] || [];
     return lista.filter((p) => {
@@ -1973,7 +1870,6 @@ export default function App() {
     return arr;
   }, [partidas, divisao, blocoRodadasInicio]);
 
-  // Avança automaticamente para o próximo bloco de 8 rodadas quando todas as partidas até o fim do bloco atual estiverem finalizadas
   useEffect(() => {
     const lista = partidas[divisao] || [];
     const fimBlocoAtual = blocoRodadasInicio + 7;
@@ -1989,7 +1885,6 @@ export default function App() {
     }
   }, [partidas, divisao, blocoRodadasInicio]);
 
-  // Máscara simples para número de celular (BR)
   const formatarCelular = (valor) => {
     const nums = valor.replace(/\D/g, '').slice(0, 11);
     if (nums.length <= 2) return nums;
@@ -1997,7 +1892,6 @@ export default function App() {
     return `(${nums.slice(0, 2)}) ${nums.slice(2, 7)}-${nums.slice(7)}`;
   };
 
-  // Upload/leitura da foto do competidor em base64 redimensionado
   const handleSelecionarFotoCompetidor = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -2023,7 +1917,6 @@ export default function App() {
     reader.readAsDataURL(file);
   };
 
-  // Cadastrar novo competidor
   const handleCriarCompetidor = (e) => {
     e.preventDefault();
     const nomeLimpo = novoNome.trim();
@@ -2046,7 +1939,6 @@ export default function App() {
     mostrarToast(`Competidor ${novoComp.nome} cadastrado!`);
   };
 
-  // Ao trocar o clube do artilheiro, limpa o jogador anterior se não pertencer ao novo clube
   const handleSelecionarClubeArtilheiro = (clubeId) => {
     atualizarApostaSurpresa('artilheiroClube', clubeId);
     const elencoNovoClube = ELENCOS_ARTILHEIROS_POR_CLUBE[clubeId] || [];
@@ -2062,46 +1954,66 @@ export default function App() {
   // RENDERIZAÇÃO
   // ============================================================================
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans pb-24 selection:bg-emerald-500 selection:text-slate-950 relative">
-      {/* PAPEL DE PAREDE FIXO COM A LOGOMARCA OFICIAL DO BOLÃO */}
-      <div className="fixed inset-0 pointer-events-none z-0 flex items-center justify-center overflow-hidden">
-        <div className="opacity-[0.07] scale-110 sm:scale-125">
-          <BrasaoOficial10Anos className="w-[340px] h-[340px] sm:w-[540px] sm:h-[540px]" rounded="rounded-3xl" />
+    <div className="min-h-screen bg-[#060911] text-slate-100 flex flex-col font-sans pb-28 selection:bg-emerald-500 selection:text-slate-950 relative overflow-x-hidden">
+      {/* LUZES AMBIENTAIS MODERNAS & PAPEL DE PAREDE FIXO */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[680px] h-[340px] rounded-full bg-emerald-500/[0.08] blur-[130px]" />
+        <div className="absolute bottom-20 right-[-120px] w-[420px] h-[420px] rounded-full bg-amber-500/[0.06] blur-[130px]" />
+        <div className="w-full h-full flex items-center justify-center opacity-[0.065] scale-110 sm:scale-125">
+          <BrasaoOficial10Anos className="w-[340px] h-[340px] sm:w-[560px] sm:h-[560px]" rounded="rounded-3xl" />
         </div>
       </div>
 
-      {/* ================================================================== */}
-      {/* TELA DE ENTRADA LIMPA COM O BRASÃO NO FORMATO ORIGINAL             */}
-      {/* ================================================================== */}
+      {/* TELA DE ENTRADA MODERNA COM O BRASÃO OFICIAL (Bolão dos Amigos 2027_3.jpeg) */}
       {mostrarAbertura && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black px-6">
-          <div className="flex flex-col items-center text-center max-w-lg space-y-5">
-            {/* Brasão Oficial 10 Anos no Formato Original */}
-            <BrasaoOficial10Anos className="w-72 h-72 sm:w-80 sm:h-80" />
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#030509] px-5 overflow-y-auto">
+          {/* Brilhos sutis de estádio atrás do brasão */}
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div className="w-80 h-80 sm:w-[440px] sm:h-[440px] rounded-full bg-gradient-to-tr from-emerald-500/20 via-amber-400/15 to-transparent blur-3xl" />
+          </div>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-center gap-2 text-sm sm:text-base font-extrabold text-amber-300">
+          <div className="relative z-10 w-full max-w-md flex flex-col items-center text-center py-6 space-y-6">
+            {/* Emblema Superior */}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-amber-400/30 backdrop-blur-md shadow-lg">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="text-[11px] font-black uppercase tracking-[0.2em] text-amber-300">
+                Temporada Oficial • 2017 — 2027
+              </span>
+            </div>
+            {/* Brasão Oficial com Efeito 3D e Brilho Metálico */}
+            <div className="relative py-2">
+              <BrasaoOficial10Anos
+                className="w-64 h-64 sm:w-76 sm:h-76"
+                rounded="rounded-[1.75rem]"
+                comEfeito3D={true}
+              />
+            </div>
+
+            {/* Bloco de Boas-Vindas & Mensagem de Amizade */}
+            <div className="w-full rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-xl p-5 space-y-3 shadow-2xl">
+              <div className="flex items-center justify-center gap-2.5 text-xs sm:text-sm font-black tracking-wider text-amber-300">
                 <span>SÉRIE A</span>
-                <span className="text-slate-500">•</span>
+                <span className="text-slate-600">•</span>
                 <span>SÉRIE B</span>
-                <span className="px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-xs font-black">
+                <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[11px] font-black shadow-sm">
                   2027
                 </span>
               </div>
 
-              <p className="text-xs sm:text-sm text-slate-200 max-w-md mx-auto leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-medium">
                 Há 10 anos transformando cada rodada em resenha, risadas e parceria. Aqui o placar é só um detalhe: o maior troféu é a nossa amizade em campo!
               </p>
-            </div>
 
-            <div className="w-full max-w-xs pt-1">
-              <button
-                type="button"
-                onClick={encerrarAbertura}
-                className="w-full py-3 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg transition"
-              >
-                Entrar em Campo
-              </button>
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={encerrarAbertura}
+                  className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-[0.15em] shadow-[0_10px_30px_rgba(16,185,129,0.35)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>Entrar em Campo</span>
+                  <ChevronRight className="w-4 h-4 stroke-[3]" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -2111,10 +2023,10 @@ export default function App() {
       {toast && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 animate-bounce">
           <div
-            className={`px-4 py-2.5 rounded-full shadow-2xl border flex items-center gap-2 text-sm font-semibold backdrop-blur-md ${
+            className={`px-4 py-2.5 rounded-2xl shadow-2xl border flex items-center gap-2 text-xs sm:text-sm font-bold backdrop-blur-xl ${
               toast.tipo === 'erro'
                 ? 'bg-red-950/90 border-red-500/60 text-red-200'
-                : 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200'
+                : 'bg-emerald-950/90 border-emerald-400/50 text-emerald-200'
             }`}
           >
             {toast.tipo === 'erro' ? <AlertCircle className="w-4 h-4 text-red-400" /> : <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
@@ -2123,35 +2035,33 @@ export default function App() {
         </div>
       )}
 
-      {/* CABEÇALHO SUPERIOR FIXO (ESTILO BOLÃO ENTRE AMIGOS) */}
-      <header className="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800/90 shadow-lg">
+      {/* CABEÇALHO SUPERIOR GLASSMORPHISM */}
+      <header className="sticky top-0 z-30 bg-[#090d16]/85 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_10px_30px_rgba(0,0,0,0.45)]">
         <div className="max-w-4xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between gap-2">
-            {/* Marca do App com a Logomarca Oficial */}
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setMostrarAbertura(true)}
                 title="Ver tela inicial"
-                className="w-11 h-11 rounded-xl bg-black flex items-center justify-center shadow-lg border border-amber-500/40 overflow-hidden transition active:scale-95 shrink-0"
+                className="w-11 h-11 rounded-2xl bg-black flex items-center justify-center shadow-lg border border-amber-400/40 ring-2 ring-amber-400/10 overflow-hidden transition active:scale-95 shrink-0"
               >
-                <BrasaoOficial10Anos className="w-10 h-10" rounded="rounded-lg" />
+                <BrasaoOficial10Anos className="w-10 h-10" rounded="rounded-xl" />
               </button>
               <div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
                   <h1 className="font-black text-base sm:text-lg tracking-tight text-white">
-                    BOLÃO <span className="text-emerald-400">BRASILEIRÃO</span>
+                    BOLÃO <span className="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">BRASILEIRÃO</span>
                   </h1>
-                  <span className="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                    2027
+                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
+                    10 ANOS
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400">Simulador Oficial • Série A & B 2027</p>
+                <p className="text-[11px] text-slate-400 font-medium">Arena Oficial • Série A & B 2027</p>
               </div>
             </div>
 
-            {/* Seletor Série A / Série B */}
-            <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <div className="flex bg-black/50 p-1 rounded-2xl border border-white/10 backdrop-blur-md">
               <button
                 onClick={() => {
                   setDivisao('A');
@@ -2159,9 +2069,9 @@ export default function App() {
                   setFiltroRodadaPartidas(1);
                   setFiltroDataPartidas('');
                 }}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all ${
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-black tracking-wide transition-all ${
                   divisao === 'A'
-                    ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-950/60'
+                    ? 'bg-gradient-to-r from-emerald-400 to-emerald-500 text-slate-950 shadow-md shadow-emerald-500/25'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -2174,9 +2084,9 @@ export default function App() {
                   setFiltroRodadaPartidas(1);
                   setFiltroDataPartidas('');
                 }}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all ${
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-black tracking-wide transition-all ${
                   divisao === 'B'
-                    ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-950/60'
+                    ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-md shadow-amber-500/25'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -2185,11 +2095,10 @@ export default function App() {
             </div>
           </div>
 
-          {/* Barra de Seleção de Competidor Ativo */}
-          <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+          <div className="mt-3 pt-2.5 border-t border-white/[0.06] flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">
-                Palpitando como:
+              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 shrink-0">
+                Competidor:
               </span>
               <div className="flex items-center gap-1.5">
                 {competidores.map((comp) => {
@@ -2198,17 +2107,17 @@ export default function App() {
                     <button
                       key={comp.id}
                       onClick={() => setCompetidorAtivoId(comp.id)}
-                      className={`flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full text-xs font-bold transition-all shrink-0 border ${
+                      className={`flex items-center gap-1.5 pl-1.5 pr-3 py-1 rounded-full text-xs font-bold transition-all shrink-0 border ${
                         ativo
-                          ? 'bg-slate-800 border-emerald-500 text-white shadow-sm shadow-emerald-950'
-                          : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                          ? 'bg-emerald-500/15 border-emerald-400/70 text-white shadow-[0_0_15px_rgba(16,185,129,0.2)]'
+                          : 'bg-white/[0.03] border-white/[0.07] text-slate-400 hover:border-white/20 hover:text-slate-200'
                       }`}
                     >
                       {comp.fotoUrl ? (
                         <img
                           src={comp.fotoUrl}
                           alt={comp.nome}
-                          className="w-5 h-5 rounded-full object-cover border border-white/20 shrink-0"
+                          className="w-5 h-5 rounded-full object-cover border border-white/25 shrink-0"
                         />
                       ) : (
                         <span
@@ -2227,7 +2136,7 @@ export default function App() {
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 onClick={() => setModalNovoCompetidor(true)}
-                className="shrink-0 flex items-center gap-1 text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 px-2.5 py-1.5 rounded-full transition"
+                className="shrink-0 flex items-center gap-1.5 text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/35 px-3 py-1.5 rounded-full transition"
                 title="Adicionar novo competidor"
               >
                 <UserPlus className="w-3.5 h-3.5" />
@@ -2240,15 +2149,14 @@ export default function App() {
 
       {/* CONTEÚDO PRINCIPAL */}
       <main className="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 pt-5">
-        {/* ================================================================== */}
-        {/* ABA 1: PARTIDAS & JOGOS DIFÍCEIS (2027)                            */}
-        {/* ================================================================== */}
+        {/* ABA 1: PARTIDAS & JOGOS EXTRAS */}
         {abaAtiva === 'partidas' && (
           <div className="space-y-4">
-            {/* Barra de Filtro com 8 Botões de Rodadas (sem barra de rolagem) + Troca Automática ao Fim da 8ª */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1">
-                <Filter className="w-3.5 h-3.5 text-slate-400 shrink-0 mr-0.5" />
+            <div className="bg-slate-900/75 backdrop-blur-xl border border-white/10 rounded-3xl p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-xl">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <div className="w-7 h-7 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center mr-0.5">
+                  <Filter className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                </div>
 
                 {blocoRodadasInicio > 1 && (
                   <button
@@ -2260,7 +2168,7 @@ export default function App() {
                       setFiltroDataPartidas('');
                     }}
                     title="8 rodadas anteriores"
-                    className="p-1.5 rounded-xl bg-slate-950 text-slate-300 hover:text-white border border-slate-800 shrink-0"
+                    className="p-1.5 rounded-xl bg-black/50 text-slate-300 hover:text-white border border-white/10 shrink-0 transition"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
@@ -2273,7 +2181,6 @@ export default function App() {
                     onClick={() => {
                       setFiltroRodadaPartidas(rod);
                       setFiltroDataPartidas('');
-                      // Ao clicar na 8ª rodada do bloco atual, avança automaticamente se já encerrada
                       const fimBloco = blocoRodadasInicio + 7;
                       if (rod === fimBloco && rod < 38) {
                         const jogosRodada = (partidas[divisao] || []).filter(
@@ -2286,10 +2193,10 @@ export default function App() {
                         }
                       }
                     }}
-                    className={`px-2 py-1.5 rounded-xl text-xs font-extrabold transition shrink-0 ${
+                    className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition-all shrink-0 ${
                       filtroRodadaPartidas === rod && !filtroDataPartidas
-                        ? 'bg-emerald-500 text-slate-950 shadow-sm'
-                        : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                        ? 'bg-gradient-to-r from-emerald-400 to-emerald-500 text-slate-950 shadow-md shadow-emerald-500/25'
+                        : 'bg-black/40 text-slate-400 hover:text-white border border-white/[0.07]'
                     }`}
                   >
                     {rod}ª Rodada
@@ -2311,7 +2218,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleLimparApostasRodada}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-950/60 hover:bg-red-900/70 border border-red-500/40 text-red-300 text-xs font-bold transition"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/35 text-red-300 text-xs font-bold transition"
                   title="Limpa os placares desta rodada para o competidor ativo"
                 >
                   <Eraser className="w-3.5 h-3.5" />
@@ -2320,9 +2227,8 @@ export default function App() {
               </div>
             </div>
 
-            {/* Lista de Confrontos da Rodada */}
             {partidasFiltradas.length === 0 ? (
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-2">
+              <div className="bg-slate-900/75 backdrop-blur-xl border border-white/10 rounded-3xl p-8 text-center space-y-2">
                 <p className="text-sm font-bold text-slate-300">
                   Nenhuma partida encontrada para este filtro na Série {divisao} 2027.
                 </p>
@@ -2338,12 +2244,11 @@ export default function App() {
                 </button>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 {partidasFiltradas.map((partida) => {
                   const mandante = mapaClubes[partida.mandante];
                   const visitante = mapaClubes[partida.visitante];
 
-                  // Placar em edição (rascunho) e placar já gravado
                   const palpiteDraft = draftPalpitesPartidas?.[competidorAtivo?.id]?.[partida.id] || {
                     mandante: '',
                     visitante: ''
@@ -2359,19 +2264,18 @@ export default function App() {
                   return (
                     <div
                       key={partida.id}
-                      className={`rounded-2xl border transition-all overflow-hidden ${
+                      className={`rounded-3xl border backdrop-blur-xl transition-all overflow-hidden ${
                         partida.ehJogoDificil
-                          ? 'bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/25 border-amber-500/50 shadow-lg shadow-amber-950/20'
-                          : 'bg-slate-900 border-slate-800 hover:border-slate-700'
+                          ? 'bg-gradient-to-br from-slate-900/90 via-slate-900/85 to-amber-950/35 border-amber-400/50 shadow-[0_12px_35px_rgba(245,158,11,0.12)]'
+                          : 'bg-slate-900/75 border-white/[0.09] hover:border-white/20 shadow-xl'
                       }`}
                     >
-                      {/* Cabeçalho do Card da Partida */}
-                      <div className="px-4 py-2.5 bg-slate-950/60 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <div className="px-4 py-2.5 bg-black/35 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-[11px]">
                         <div className="flex items-center gap-2 text-slate-400">
-                          <span className="font-extrabold text-slate-200 bg-slate-800 px-2 py-0.5 rounded">
+                          <span className="font-black text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
                             {partida.rodada}ª Rod
                           </span>
-                          <span className="flex items-center gap-1">
+                          <span className="flex items-center gap-1 font-medium">
                             <Calendar className="w-3 h-3 text-slate-500" />
                             {partida.data}
                           </span>
@@ -2379,45 +2283,40 @@ export default function App() {
                           <span className="hidden sm:inline text-slate-400">{partida.estadio}</span>
                         </div>
 
-                        {/* Selo Jogo Difícil (Clicável para ativar/desativar manualmente) */}
                         <button
                           type="button"
                           onClick={() => alternarJogoDificil(divisao, partida.id)}
-                          title="Clique para marcar/desmarcar como Jogo Difícil"
-                          className={`flex items-center gap-1 px-2.5 py-0.5 rounded-full font-extrabold uppercase tracking-wide transition ${
+                          title="Clique para marcar/desmarcar como Jogo Extra"
+                          className={`flex items-center gap-1 px-3 py-1 rounded-full font-black uppercase tracking-wider text-[10px] transition ${
                             partida.ehJogoDificil
-                              ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 shadow-sm'
-                              : 'bg-slate-800/90 text-slate-400 hover:text-amber-300 border border-slate-700'
+                              ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow-md shadow-amber-500/25'
+                              : 'bg-white/[0.05] text-slate-400 hover:text-amber-300 border border-white/10'
                           }`}
                         >
                           <Flame className="w-3 h-3" />
                           <span>
                             {partida.ehJogoDificil
-                              ? `Jogo Difícil • +${partida.bonusExtra} pts`
+                              ? `Jogo Extra • +${partida.bonusExtra ?? regras.partidas.pontuacaoExtra ?? 3} pts`
                               : 'Jogo Normal'}
                           </span>
                         </button>
                       </div>
 
-                      {/* Corpo do Card: Mandante x Visitante + Inputs de Placar */}
-                      <div className="p-4 flex items-center justify-between gap-2 sm:gap-4">
-                        {/* Mandante (Escudo + Nome abaixo) */}
+                      <div className="p-4 sm:p-5 flex items-center justify-between gap-2 sm:gap-4">
                         <div className="flex-1 flex justify-center">
                           <EscudoComNome
                             club={mandante}
-                            size="md"
-                            textClass="text-xs sm:text-sm font-extrabold text-white"
+                            size="lg"
+                            textClass="text-xs sm:text-sm font-black text-white"
                           />
                         </div>
 
-                        {/* Controles de Placar (Vazio por padrão) */}
-                        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                          {/* Mandante */}
+                        <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 bg-black/35 px-3 py-2.5 rounded-2xl border border-white/[0.07]">
                           <div className="flex flex-col items-center gap-1">
                             <button
                               type="button"
                               onClick={() => atualizarPalpitePlacar(partida.id, 'mandante', 1)}
-                              className="w-8 h-6 rounded-md bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 active:scale-95 transition"
+                              className="w-8 h-6 rounded-lg bg-white/[0.07] hover:bg-emerald-500/25 hover:text-emerald-300 flex items-center justify-center text-slate-300 active:scale-95 transition"
                             >
                               <Plus className="w-3.5 h-3.5" />
                             </button>
@@ -2430,25 +2329,24 @@ export default function App() {
                               onChange={(e) =>
                                 atualizarPalpitePlacar(partida.id, 'mandante', e.target.value, true)
                               }
-                              className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-950 border-2 border-slate-700 focus:border-emerald-500 text-center text-lg sm:text-xl font-black text-white placeholder:text-slate-600 outline-none"
+                              className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#070b14] border-2 border-slate-700/90 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 text-center text-lg sm:text-xl font-black text-white placeholder:text-slate-600 outline-none transition"
                             />
                             <button
                               type="button"
                               onClick={() => atualizarPalpitePlacar(partida.id, 'mandante', -1)}
-                              className="w-8 h-6 rounded-md bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 active:scale-95 transition"
+                              className="w-8 h-6 rounded-lg bg-white/[0.07] hover:bg-red-500/25 hover:text-red-300 flex items-center justify-center text-slate-300 active:scale-95 transition"
                             >
                               <Minus className="w-3.5 h-3.5" />
                             </button>
                           </div>
 
-                          <span className="text-slate-500 font-black text-sm">X</span>
+                          <span className="text-slate-500 font-black text-xs px-0.5">VS</span>
 
-                          {/* Visitante */}
                           <div className="flex flex-col items-center gap-1">
                             <button
                               type="button"
                               onClick={() => atualizarPalpitePlacar(partida.id, 'visitante', 1)}
-                              className="w-8 h-6 rounded-md bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 active:scale-95 transition"
+                              className="w-8 h-6 rounded-lg bg-white/[0.07] hover:bg-emerald-500/25 hover:text-emerald-300 flex items-center justify-center text-slate-300 active:scale-95 transition"
                             >
                               <Plus className="w-3.5 h-3.5" />
                             </button>
@@ -2461,35 +2359,33 @@ export default function App() {
                               onChange={(e) =>
                                 atualizarPalpitePlacar(partida.id, 'visitante', e.target.value, true)
                               }
-                              className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-950 border-2 border-slate-700 focus:border-emerald-500 text-center text-lg sm:text-xl font-black text-white placeholder:text-slate-600 outline-none"
+                              className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#070b14] border-2 border-slate-700/90 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 text-center text-lg sm:text-xl font-black text-white placeholder:text-slate-600 outline-none transition"
                             />
                             <button
                               type="button"
                               onClick={() => atualizarPalpitePlacar(partida.id, 'visitante', -1)}
-                              className="w-8 h-6 rounded-md bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 active:scale-95 transition"
+                              className="w-8 h-6 rounded-lg bg-white/[0.07] hover:bg-red-500/25 hover:text-red-300 flex items-center justify-center text-slate-300 active:scale-95 transition"
                             >
                               <Minus className="w-3.5 h-3.5" />
                             </button>
                           </div>
                         </div>
 
-                        {/* Visitante (Escudo + Nome abaixo) */}
                         <div className="flex-1 flex justify-center">
                           <EscudoComNome
                             club={visitante}
-                            size="md"
-                            textClass="text-xs sm:text-sm font-extrabold text-white"
+                            size="lg"
+                            textClass="text-xs sm:text-sm font-black text-white"
                           />
                         </div>
                       </div>
 
-                      {/* Rodapé de Apuração do Card */}
-                      <div className="px-4 py-2 bg-slate-950/80 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                      <div className="px-4 py-2.5 bg-black/45 border-t border-white/[0.06] flex items-center justify-between text-xs">
                         {partida.finalizado ? (
                           <>
                             <div className="flex items-center gap-2">
-                              <span className="text-slate-400">Oficial:</span>
-                              <span className="font-black text-white bg-slate-800 px-2 py-0.5 rounded">
+                              <span className="text-slate-400 font-medium">Oficial:</span>
+                              <span className="font-black text-white bg-white/10 px-2.5 py-0.5 rounded-lg">
                                 {partida.golsMandanteReal} x {partida.golsVisitanteReal}
                               </span>
                               <span
@@ -2503,15 +2399,15 @@ export default function App() {
 
                             <div className="flex items-center gap-1.5">
                               {resultadoPts.pontosBonus > 0 && (
-                                <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-extrabold text-[11px]">
+                                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-extrabold text-[11px]">
                                   +{resultadoPts.pontosBonus} 🔥
                                 </span>
                               )}
                               <span
-                                className={`font-black px-2.5 py-0.5 rounded-full ${
+                                className={`font-black px-3 py-0.5 rounded-full ${
                                   resultadoPts.total > 0
-                                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                                    : 'bg-slate-800 text-slate-400'
+                                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
+                                    : 'bg-white/[0.06] text-slate-400'
                                 }`}
                               >
                                 {resultadoPts.total} pts
@@ -2520,15 +2416,17 @@ export default function App() {
                           </>
                         ) : (
                           <>
-                            <span className="text-slate-400 flex items-center gap-1.5">
+                            <span className="text-slate-400 flex items-center gap-1.5 font-medium">
                               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                               Aguardando realização em 2027
                             </span>
                             <span className="text-slate-400 font-semibold">
                               Vale até{' '}
-                              <strong className="text-white">
-                                {regras.partidas.placarExato +
-                                  (partida.ehJogoDificil ? Number(partida.bonusExtra || 0) : 0)}{' '}
+                              <strong className="text-amber-300">
+                                {(regras.partidas.placarExato ?? 11) +
+                                  (partida.ehJogoDificil
+                                    ? Number(partida.bonusExtra ?? regras.partidas.pontuacaoExtra ?? 3)
+                                    : 0)}{' '}
                                 pts
                               </strong>
                             </span>
@@ -2541,18 +2439,17 @@ export default function App() {
               </div>
             )}
 
-            {/* BARRA FIXA DE AÇÃO: GRAVAR PALPITE */}
-            <div className="sticky bottom-16 z-20 pt-2">
-              <div className="bg-slate-900/95 backdrop-blur-md border border-slate-700/90 rounded-2xl p-3 shadow-2xl flex flex-wrap items-center justify-between gap-3">
+            <div className="sticky bottom-20 z-20 pt-2">
+              <div className="bg-[#0b101d]/95 backdrop-blur-xl border border-white/15 rounded-2xl p-3.5 shadow-[0_15px_40px_rgba(0,0,0,0.75)] flex flex-wrap items-center justify-between gap-3">
                 <div className="text-xs">
                   {hasUnsavedPartidas ? (
-                    <span className="flex items-center gap-1.5 font-bold text-amber-300">
+                    <span className="flex items-center gap-2 font-bold text-amber-300">
                       <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
                       Alterações pendentes nos placares de {competidorAtivo?.apelido}
                     </span>
                   ) : (
                     <span className="flex items-center gap-1.5 font-semibold text-slate-400">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                       Todos os palpites de partidas estão gravados
                     </span>
                   )}
@@ -2564,8 +2461,8 @@ export default function App() {
                   onClick={handleGravarPalpitesPartidas}
                   className={`flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-black text-xs sm:text-sm transition-all ${
                     hasUnsavedPartidas
-                      ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-950/70 active:scale-95 cursor-pointer'
-                      : 'bg-slate-800 text-slate-500 border border-slate-700/80 cursor-not-allowed opacity-75'
+                      ? 'bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 shadow-lg shadow-emerald-500/30 active:scale-95 cursor-pointer'
+                      : 'bg-white/[0.06] text-slate-500 border border-white/10 cursor-not-allowed opacity-75'
                   }`}
                 >
                   <Save className="w-4 h-4" />
@@ -2576,12 +2473,9 @@ export default function App() {
           </div>
         )}
 
-        {/* ================================================================== */}
-        {/* NOVA ABA: CLASSIFICAÇÃO SÉRIE A & B 2027 (REAL E SIMULADA)         */}
-        {/* ================================================================== */}
+        {/* ABA 2: CLASSIFICAÇÃO */}
         {abaAtiva === 'classificacao' && (
           <div className="space-y-4">
-            {/* Legenda das Zonas da Tabela (Pódio, 4º Lugar G4 e Z4) */}
             <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/80 border border-slate-800 rounded-xl px-3.5 py-2.5 text-[11px] text-slate-300">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="flex items-center gap-1.5 font-semibold">
@@ -2596,7 +2490,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Tabela Completa dos 20 Clubes */}
             <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
@@ -2687,7 +2580,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Botão no Rodapé da Página para Incluir Jogos que Foram Adiados */}
             <div className="pt-1 pb-3">
               <button
                 type="button"
@@ -2700,7 +2592,7 @@ export default function App() {
                     hora: '21:30',
                     estadio: 'Jogo Adiado • Estádio Oficial',
                     ehJogoDificil: false,
-                    bonusExtra: 6
+                    bonusExtra: 3
                   });
                   setModalNovaPartida(true);
                 }}
@@ -2713,12 +2605,9 @@ export default function App() {
           </div>
         )}
 
-        {/* ================================================================== */}
-        {/* ABA 2: CALENDÁRIO OFICIAL CBF 2027 (JANEIRO A DEZEMBRO 2027)       */}
-        {/* ================================================================== */}
+        {/* ABA 3: CALENDÁRIO 2027 */}
         {abaAtiva === 'calendario' && (
           <div className="space-y-5">
-            {/* Cabeçalho do Calendário 2027 */}
             <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-sky-950/40 border border-sky-500/30 rounded-2xl p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -2736,7 +2625,6 @@ export default function App() {
                   </p>
                 </div>
 
-                {/* Resumo das datas-chave A e B */}
                 <div className="flex flex-col gap-1 text-[11px] bg-slate-950/80 border border-slate-800 px-3 py-2 rounded-xl">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-400" />
@@ -2754,9 +2642,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* Grade Mensal Interativa de 2027 */}
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-              {/* Navegação entre os 12 meses de 2027 */}
               <div className="flex items-center justify-between">
                 <button
                   onClick={() => setMesCalendario2027((m) => (m === 0 ? 11 : m - 1))}
@@ -2796,7 +2682,6 @@ export default function App() {
                 </button>
               </div>
 
-              {/* Cabeçalho dos dias da semana */}
               <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 pt-2 border-t border-slate-800">
                 {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((d) => (
                   <div key={d} className="py-1">
@@ -2805,7 +2690,6 @@ export default function App() {
                 ))}
               </div>
 
-              {/* Dias do Mês */}
               {(() => {
                 const mesObj = MESES_2027[mesCalendario2027];
                 const celulas = [];
@@ -2853,7 +2737,6 @@ export default function App() {
                             {dia}
                           </span>
 
-                          {/* Indicadores coloridos de eventos/jogos no dia */}
                           <div className="flex items-center gap-1">
                             {jogosA.length > 0 && (
                               <span
@@ -2887,7 +2770,6 @@ export default function App() {
                 );
               })()}
 
-              {/* Legenda do Calendário */}
               <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-800 text-[11px] text-slate-400">
                 <span className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" /> Jogos Série A
@@ -2907,7 +2789,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Linha do Tempo Oficial da Temporada 2027 */}
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
               <h3 className="font-extrabold text-sm sm:text-base text-white flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-amber-400" />
@@ -2957,12 +2838,9 @@ export default function App() {
           </div>
         )}
 
-        {/* ================================================================== */}
-        {/* ABA 2: APOSTAS SURPRESAS (PÓDIO, 4º LUGAR, Z4 E ARTILHEIRO)         */}
-        {/* ================================================================== */}
+        {/* ABA 4: APOSTAS SURPRESAS */}
         {abaAtiva === 'surpresas' && (
           <div className="space-y-5">
-            {/* Cabeçalho das Apostas Surpresas */}
             <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-purple-950/40 border border-purple-500/30 rounded-2xl p-4 sm:p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -2976,7 +2854,7 @@ export default function App() {
                     Projeção Final de {competidorAtivo?.nome}
                   </h2>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    Pesos especiais definidos pelo administrador. Ficam salvos automaticamente no perfil do competidor.
+                    Pesos especiais definidos pelo administrador. Os pontos são somados após o término do turno.
                   </p>
                 </div>
 
@@ -2999,7 +2877,6 @@ export default function App() {
               )}
             </div>
 
-            {/* BLOCO 1: PÓDIO (3 PRIMEIROS) + 4º COLOCADO */}
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-extrabold text-sm sm:text-base text-white flex items-center gap-2">
@@ -3011,16 +2888,14 @@ export default function App() {
                 </span>
               </div>
 
-              {/* Cards Visuais do Pódio (1º, 2º e 3º) com Escudo + Nome abaixo */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {/* 1º LUGAR - CAMPEÃO */}
                 <div className="p-3.5 rounded-xl bg-gradient-to-b from-amber-500/20 to-slate-950 border border-amber-500/50 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1.5 text-xs font-black text-amber-400 uppercase">
                       <Trophy className="w-4 h-4" /> 1º Campeão
                     </span>
                     <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-extrabold">
-                      +{regras.surpresas[divisao]?.campeao} pts
+                      +{regras.surpresas[divisao]?.acertoAlvo ?? 10} pts alvo
                     </span>
                   </div>
 
@@ -3046,14 +2921,13 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 2º LUGAR - VICE */}
                 <div className="p-3.5 rounded-xl bg-gradient-to-b from-slate-400/15 to-slate-950 border border-slate-500/40 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1.5 text-xs font-black text-slate-300 uppercase">
                       <Medal className="w-4 h-4 text-slate-300" /> 2º Vice
                     </span>
                     <span className="px-2 py-0.5 rounded-full bg-slate-700/60 text-slate-200 text-[11px] font-extrabold">
-                      +{regras.surpresas[divisao]?.vice} pts
+                      +{regras.surpresas[divisao]?.acertoAlvo ?? 10} pts alvo
                     </span>
                   </div>
 
@@ -3079,14 +2953,13 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 3º LUGAR - BRONZE */}
                 <div className="p-3.5 rounded-xl bg-gradient-to-b from-orange-700/20 to-slate-950 border border-orange-600/40 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="flex items-center gap-1.5 text-xs font-black text-orange-400 uppercase">
                       <Medal className="w-4 h-4 text-orange-400" /> 3º Lugar
                     </span>
                     <span className="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 text-[11px] font-extrabold">
-                      +{regras.surpresas[divisao]?.terceiro} pts
+                      +{regras.surpresas[divisao]?.acertoAlvo ?? 10} pts alvo
                     </span>
                   </div>
 
@@ -3113,7 +2986,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* 4º COLOCADO (FECHA O G4) */}
               <div className="p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center font-black text-emerald-400 text-xs shrink-0">
@@ -3127,7 +2999,8 @@ export default function App() {
                   <div>
                     <div className="text-xs font-extrabold text-white">4º Colocado (Fecha o G4)</div>
                     <div className="text-[11px] text-slate-400">
-                      Vale <strong className="text-emerald-400">+{regras.surpresas[divisao]?.quarto} pts</strong> no fechamento
+                      <strong className="text-emerald-400">+{regras.surpresas[divisao]?.acertoAlvo ?? 10} pts</strong> no alvo ou{' '}
+                      <strong className="text-sky-400">+{regras.surpresas[divisao]?.acertoAleatorio ?? 5} pts</strong> aleatório no G4
                     </div>
                   </div>
                 </div>
@@ -3150,7 +3023,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* BLOCO 2: 4 REBAIXADOS (Z4) */}
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-extrabold text-sm sm:text-base text-white flex items-center gap-2">
@@ -3161,10 +3033,10 @@ export default function App() {
                 </h3>
                 <div className="flex items-center gap-1.5">
                   <span className="px-2 py-0.5 rounded-full bg-red-500/15 border border-red-500/30 text-red-300 text-[11px] font-bold">
-                    +{regras.surpresas[divisao]?.rebaixadoCada} pts/cada
+                    +{regras.surpresas[divisao]?.acertoAlvo ?? 10} pts no alvo
                   </span>
                   <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold">
-                    +{regras.surpresas[divisao]?.bonusZ4Cheio} pts se cravar os 4
+                    +{regras.surpresas[divisao]?.acertoAleatorio ?? 5} pts aleatório
                   </span>
                 </div>
               </div>
@@ -3204,7 +3076,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* BLOCO 3: ARTILHEIRO DO CAMPEONATO */}
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-extrabold text-sm sm:text-base text-white flex items-center gap-2">
@@ -3212,11 +3083,10 @@ export default function App() {
                   <span>Artilheiro da Série {divisao} 2027</span>
                 </h3>
                 <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold">
-                  +{regras.surpresas[divisao]?.artilheiro} pts
+                  +{regras.surpresas[divisao]?.artilheiro ?? 10} pts
                 </span>
               </div>
 
-              {/* Passo 1: Escolher o Clube do Artilheiro */}
               <div className="space-y-2">
                 <label className="block text-xs font-bold text-slate-300">
                   1º Passo: Escolha o Clube do Artilheiro
@@ -3243,7 +3113,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Passo 2: Lista clicável dos jogadores do clube escolhido */}
               {apostaSurpresaAtual.artilheiroClube ? (
                 <div className="p-3.5 rounded-xl bg-slate-950/90 border border-emerald-500/30 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -3257,7 +3126,6 @@ export default function App() {
                     )}
                   </div>
 
-                  {/* Grade de botões com a relação dos jogadores do clube */}
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {(ELENCOS_ARTILHEIROS_POR_CLUBE[apostaSurpresaAtual.artilheiroClube] || []).map(
                       (jogador) => {
@@ -3290,7 +3158,6 @@ export default function App() {
                     )}
                   </div>
 
-                  {/* Opção extra caso queira informar outro jogador do elenco */}
                   <div className="pt-2 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center gap-2">
                     <span className="text-[11px] text-slate-400 shrink-0">
                       Outro jogador do clube:
@@ -3311,7 +3178,6 @@ export default function App() {
                 </div>
               )}
 
-              {/* Botão Gravar Palpite das Apostas Surpresas */}
               <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
                 <div className="text-xs">
                   {hasUnsavedSurpresas ? (
@@ -3343,7 +3209,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* BLOCO 4: RAIO-X DA GALERA (COMPARATIVO RÁPIDO ENTRE TODOS OS COMPETIDORES) */}
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
               <h3 className="font-extrabold text-sm sm:text-base text-white flex items-center gap-2">
                 <Eye className="w-4 h-4 text-sky-400" />
@@ -3388,7 +3253,6 @@ export default function App() {
                         </span>
                       </div>
 
-                      {/* Mini Pódio + 4º com Escudo + Nome Abaixo */}
                       <div className="grid grid-cols-4 gap-1.5 text-center">
                         {[
                           { pos: '1º', id: dados?.primeiro, cor: 'text-amber-400' },
@@ -3410,7 +3274,6 @@ export default function App() {
                         ))}
                       </div>
 
-                      {/* Mini Z4 com Escudo + Nome Abaixo */}
                       <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
                         <span className="block text-[10px] font-bold uppercase text-red-400">
                           Rebaixados (Z4):
@@ -3438,29 +3301,40 @@ export default function App() {
           </div>
         )}
 
-        {/* ================================================================== */}
-        {/* ABA 4: RANKING CONSOLIDADO DOS COMPETIDORES                        */}
-        {/* ================================================================== */}
+        {/* ABA 5: RANKING CONSOLIDADO DOS COMPETIDORES */}
         {abaAtiva === 'ranking' && (
           <div className="space-y-4">
             <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/30 border border-amber-500/30 rounded-2xl p-4 sm:p-5">
-              <div className="flex items-center gap-2">
-                <Trophy className="w-5 h-5 text-amber-400" />
-                <span className="text-xs font-black uppercase tracking-wider text-amber-400">
-                  Classificação Geral do Bolão • Série {divisao} 2027
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Trophy className="w-5 h-5 text-amber-400" />
+                  <span className="text-xs font-black uppercase tracking-wider text-amber-400">
+                    Classificação Geral do Bolão • Série {divisao} 2027
+                  </span>
+                </div>
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${
+                    regras.surpresas[divisao]?.turnoEncerrado
+                      ? 'bg-purple-500/20 border-purple-500/40 text-purple-300'
+                      : 'bg-slate-800 border-slate-700 text-slate-300'
+                  }`}
+                >
+                  {regras.surpresas[divisao]?.turnoEncerrado
+                    ? '✓ Apostas Surpresa Somadas'
+                    : '⏳ Surpresas somam após o Turno'}
                 </span>
               </div>
               <h2 className="text-lg sm:text-xl font-black text-white mt-1">
                 Ranking Oficial dos Competidores
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Soma os pontos de partidas gravadas, bônus de Jogos Difíceis e Apostas Surpresas apuradas.
+                Desempate: 1º Placar Exato • 2º Casadinhas • 3º Placar Certo • 4º Gol Certo. Empate total divide o prêmio!
               </p>
             </div>
 
             <div className="space-y-3">
-              {rankingCalculado.map((comp, index) => {
-                const pos = index + 1;
+              {rankingCalculado.map((comp) => {
+                const pos = comp.posicaoOficial;
                 return (
                   <div
                     key={comp.id}
@@ -3498,20 +3372,43 @@ export default function App() {
                         </span>
                       )}
                       <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="font-black text-sm sm:text-base text-white">{comp.nome}</span>
-                          {comp.celular && (
-                            <span className="text-[11px] text-slate-400 hidden sm:inline">
-                              • {comp.celular}
+                          {comp.empatadoTotal && (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-black uppercase">
+                              Empate • Prêmio Dividido ({comp.qtdEmpatados}x)
                             </span>
                           )}
                         </div>
                         <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400 mt-0.5">
-                          <span>Jogos: <strong className="text-slate-200">{comp.ptsJogosBase}</strong></span>
+                          <span>
+                            Exatos: <strong className="text-emerald-400">{comp.acertosExatos}</strong>
+                          </span>
                           <span>•</span>
-                          <span>Bônus Difíceis: <strong className="text-amber-400">+{comp.ptsBonusDificeis}</strong></span>
+                          <span>
+                            Casadinhas: <strong className="text-sky-400">{comp.acertosCasadinha}</strong>
+                          </span>
                           <span>•</span>
-                          <span>Surpresas: <strong className="text-purple-400">+{comp.ptsSurpresas}</strong></span>
+                          <span>
+                            Placar Certo: <strong className="text-slate-200">{comp.acertosPlacarCerto}</strong>
+                          </span>
+                          <span>•</span>
+                          <span>
+                            Gols: <strong className="text-slate-300">{comp.acertosGolCerto}</strong>
+                          </span>
+                          <span>•</span>
+                          <span>
+                            Extra: <strong className="text-amber-400">+{comp.ptsBonusDificeis}</strong>
+                          </span>
+                          <span>•</span>
+                          <span>
+                            Surpresas:{' '}
+                            <strong className="text-purple-400">
+                              {comp.aguardandoTurnoSurpresas
+                                ? 'Após Turno'
+                                : `+${comp.ptsSurpresas}`}
+                            </strong>
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -3535,9 +3432,7 @@ export default function App() {
               })}
             </div>
 
-            {/* ============================================================== */}
-            {/* GRÁFICOS DE EVOLUÇÃO: CAMPEONATO E RODADA                      */}
-            {/* ============================================================== */}
+            {/* GRÁFICOS DE EVOLUÇÃO: CAMPEONATO E RODADA */}
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-5 shadow-xl">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
                 <div>
@@ -3553,7 +3448,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Cards de Destaque: Quem Mais Evoluiu no Campeonato e na Rodada */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="p-3.5 rounded-xl bg-gradient-to-br from-sky-950/50 to-slate-950 border border-sky-500/40 flex items-center justify-between gap-3">
                   <div>
@@ -3590,7 +3484,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Gráfico 1: Evolução Acumulada ao Longo do Campeonato (Linhas SVG) */}
               <div className="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-extrabold text-white flex items-center gap-1.5">
@@ -3614,7 +3507,6 @@ export default function App() {
                   return (
                     <div className="space-y-3">
                       <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-44 overflow-visible">
-                        {/* Linhas de grade horizontais */}
                         {[0, 0.5, 1].map((f, idx) => {
                           const y = padY + usableH * (1 - f);
                           const valLabel = Math.round(maxVal * f);
@@ -3640,7 +3532,6 @@ export default function App() {
                           );
                         })}
 
-                        {/* Rótulos do eixo X (Rodadas) */}
                         {rodadas.map((r, idx) => {
                           const x =
                             rodadas.length === 1
@@ -3659,7 +3550,6 @@ export default function App() {
                           );
                         })}
 
-                        {/* Curvas de evolução de cada competidor */}
                         {evolucaoCompetidores.seriesPorCompetidor.map((serie, sIdx) => {
                           const cor = coresLinhas[sIdx % coresLinhas.length];
                           const pontos = serie.historicoRodadas.map((h, idx) => {
@@ -3703,7 +3593,6 @@ export default function App() {
                         })}
                       </svg>
 
-                      {/* Legenda dos Competidores */}
                       <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-slate-800/80">
                         {evolucaoCompetidores.seriesPorCompetidor.map((serie, sIdx) => {
                           const cor = coresLinhas[sIdx % coresLinhas.length];
@@ -3724,7 +3613,6 @@ export default function App() {
                 })()}
               </div>
 
-              {/* Gráfico 2: Desempenho Comparativo na Rodada (Barras Horizontais) */}
               <div className="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-extrabold text-white">
@@ -3764,19 +3652,17 @@ export default function App() {
           </div>
         )}
 
-        {/* ================================================================== */}
-        {/* ABA 5: REGRAS, PESOS E PAINEL ADMIN                                */}
-        {/* ================================================================== */}
-        {abaAtiva === 'admin' && (
+        {/* ABA 6: PONTUAÇÃO */}
+        {abaAtiva === 'pontuacao' && (
           <div className="space-y-5">
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
-                  <Settings className="w-5 h-5 text-emerald-400" />
-                  <span>Configuração de Pesos & Resultados (Série {divisao} 2027)</span>
+                  <Hash className="w-5 h-5 text-emerald-400" />
+                  <span>Pontuação & Resultados Oficiais (Série {divisao} 2027)</span>
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Defina os pontos das Apostas Surpresas, Jogos Difíceis e lance os placares oficiais.
+                  Configure os valores de pontos das partidas, bônus extras, apostas surpresa e lance os placares.
                 </p>
               </div>
               <button
@@ -3789,53 +3675,114 @@ export default function App() {
               </button>
             </div>
 
-            {/* Pesos das Apostas Surpresas */}
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+              <h3 className="font-extrabold text-sm text-white">
+                Pontuação das Partidas (Valores Numéricos)
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                {[
+                  { key: 'placarExato', label: 'Placar Exato' },
+                  { key: 'casadinha', label: 'Casadinha' },
+                  { key: 'placarCerto', label: 'Placar Certo' },
+                  { key: 'golCerto', label: 'Gol Certo' },
+                  { key: 'pontuacaoExtra', label: 'Pontuação Extra' }
+                ].map((item) => (
+                  <div key={item.key} className="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                      {item.label}
+                    </label>
+                    <input
+                      type="number"
+                      value={regras.partidas?.[item.key] ?? 0}
+                      onChange={(e) => {
+                        const val = parseInt(e.target.value, 10) || 0;
+                        setRegras((prev) => ({
+                          ...prev,
+                          partidas: {
+                            ...prev.partidas,
+                            [item.key]: val
+                          }
+                        }));
+                      }}
+                      className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-black text-emerald-400 outline-none"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-extrabold text-sm text-white">
-                  Pesos das Apostas Surpresas (Série {divisao})
+                  Pesos das Apostas Surpresa (Série {divisao})
                 </h3>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setRegras((prev) => ({
-                      ...prev,
-                      surpresas: {
-                        ...prev.surpresas,
-                        [divisao]: {
-                          ...prev.surpresas[divisao],
-                          bloqueado: !prev.surpresas[divisao].bloqueado
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRegras((prev) => ({
+                        ...prev,
+                        surpresas: {
+                          ...prev.surpresas,
+                          [divisao]: {
+                            ...prev.surpresas[divisao],
+                            turnoEncerrado: !prev.surpresas[divisao].turnoEncerrado
+                          }
                         }
-                      }
-                    }))
-                  }
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
-                    regras.surpresas[divisao]?.bloqueado
-                      ? 'bg-red-500/20 border-red-500/40 text-red-300'
-                      : 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
-                  }`}
-                >
-                  {regras.surpresas[divisao]?.bloqueado ? (
-                    <>
-                      <Lock className="w-3.5 h-3.5" /> Destravar Apostas
-                    </>
-                  ) : (
-                    <>
-                      <Unlock className="w-3.5 h-3.5" /> Apostas Abertas
-                    </>
-                  )}
-                </button>
+                      }))
+                    }
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                      regras.surpresas[divisao]?.turnoEncerrado
+                        ? 'bg-purple-500/20 border-purple-500/40 text-purple-300'
+                        : 'bg-slate-800 border-slate-700 text-slate-300'
+                    }`}
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>
+                      {regras.surpresas[divisao]?.turnoEncerrado
+                        ? 'Turno Encerrado (Somando no Ranking)'
+                        : 'Liberar Soma Pós-Turno'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRegras((prev) => ({
+                        ...prev,
+                        surpresas: {
+                          ...prev.surpresas,
+                          [divisao]: {
+                            ...prev.surpresas[divisao],
+                            bloqueado: !prev.surpresas[divisao].bloqueado
+                          }
+                        }
+                      }))
+                    }
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                      regras.surpresas[divisao]?.bloqueado
+                        ? 'bg-red-500/20 border-red-500/40 text-red-300'
+                        : 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+                    }`}
+                  >
+                    {regras.surpresas[divisao]?.bloqueado ? (
+                      <>
+                        <Lock className="w-3.5 h-3.5" /> Destravar Apostas
+                      </>
+                    ) : (
+                      <>
+                        <Unlock className="w-3.5 h-3.5" /> Apostas Abertas
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {[
-                  { key: 'campeao', label: '1º Campeão' },
-                  { key: 'vice', label: '2º Vice' },
-                  { key: 'terceiro', label: '3º Lugar' },
-                  { key: 'quarto', label: '4º Lugar (G4)' },
-                  { key: 'rebaixadoCada', label: 'Rebaixado (cada)' },
-                  { key: 'bonusZ4Cheio', label: 'Bônus Z4 Cheio' },
-                  { key: 'artilheiro', label: 'Artilheiro' }
+                  { key: 'acertoAlvo', label: 'Cada Acerto no Alvo (G4 / Z4)' },
+                  { key: 'acertoAleatorio', label: 'Cada Acerto Aleatório (G4 / Z4)' },
+                  { key: 'artilheiro', label: 'Artilheiro (No Alvo)' }
                 ].map((campo) => (
                   <div key={campo.key} className="bg-slate-950 border border-slate-800 rounded-xl p-3">
                     <label className="block text-[11px] font-semibold text-slate-400 mb-1">
@@ -3864,10 +3811,9 @@ export default function App() {
               </div>
             </div>
 
-            {/* Lançamento de Placares Reais & Bônus de Jogos Difíceis */}
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
               <h3 className="font-extrabold text-sm text-white">
-                Placares Oficiais & Bônus Manuais (Série {divisao})
+                Placares Oficiais & Jogos com Pontuação Extra (5 por rodada • Série {divisao})
               </h3>
               <div className="space-y-2.5">
                 {(partidas[divisao] || []).map((p) => {
@@ -3912,12 +3858,12 @@ export default function App() {
                             onChange={() => alternarJogoDificil(divisao, p.id)}
                             className="accent-amber-500"
                           />
-                          <span>Difícil +</span>
+                          <span>Extra +</span>
                         </label>
                         <input
                           type="number"
                           min="1"
-                          value={p.bonusExtra}
+                          value={p.bonusExtra ?? 3}
                           onChange={(e) => atualizarBonusPartida(divisao, p.id, e.target.value)}
                           className="w-14 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs font-black text-amber-400 text-center"
                         />
@@ -3929,10 +3875,9 @@ export default function App() {
               </div>
             </div>
 
-            {/* Gabarito Oficial das Apostas Surpresas */}
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
               <h3 className="font-extrabold text-sm text-white">
-                Gabarito Oficial Final • Apostas Surpresas (Série {divisao})
+                Gabarito Oficial Final • Apostas Surpresa (Série {divisao})
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 {[
@@ -3955,6 +3900,38 @@ export default function App() {
                         }))
                       }
                       className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-bold text-white"
+                    >
+                      <option value="">Em aberto...</option>
+                      {clubesAtuais.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.nome}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+                {[0, 1, 2, 3].map((idx) => (
+                  <div key={idx}>
+                    <label className="block text-[11px] text-red-400 mb-1">
+                      {17 + idx}º Rebaixado Oficial
+                    </label>
+                    <select
+                      value={gabaritoOficial[divisao]?.rebaixados?.[idx] || ''}
+                      onChange={(e) => {
+                        const novos = [...(gabaritoOficial[divisao]?.rebaixados || ['', '', '', ''])];
+                        novos[idx] = e.target.value;
+                        setGabaritoOficial((prev) => ({
+                          ...prev,
+                          [divisao]: {
+                            ...prev[divisao],
+                            rebaixados: novos
+                          }
+                        }));
+                      }}
+                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-white"
                     >
                       <option value="">Em aberto...</option>
                       {clubesAtuais.map((c) => (
@@ -3990,20 +3967,156 @@ export default function App() {
             </div>
           </div>
         )}
+
+        {/* ABA 7: REGRAS DO BOLÃO (REGULAMENTO OFICIAL COM ENGRENAGEM) */}
+        {abaAtiva === 'regras' && (
+          <div className="space-y-4">
+            <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/30 border border-emerald-500/30 rounded-2xl p-4 sm:p-5">
+              <div className="flex items-center gap-2">
+                <Settings className="w-5 h-5 text-emerald-400" />
+                <span className="text-xs font-black uppercase tracking-wider text-emerald-400">
+                  Regulamento Oficial • Bolão do Brasileirão 2027
+                </span>
+              </div>
+              <h2 className="text-lg sm:text-xl font-black text-white mt-1">
+                Regras do Bolão
+              </h2>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Confira todos os critérios de pontuação, exemplos práticos, apostas surpresa e critérios de desempate.
+              </p>
+            </div>
+
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 text-xs sm:text-sm text-slate-200">
+              <h3 className="font-black text-base text-amber-400 uppercase tracking-wide flex items-center gap-2">
+                <Hash className="w-4 h-4" />
+                <span>• PONTUAÇÃO</span>
+              </h3>
+
+              <div className="space-y-3">
+                <div className="p-3 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between">
+                  <span className="font-extrabold text-white">* Placar exato</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black text-xs">
+                    11 pontos
+                  </span>
+                </div>
+
+                <div className="p-3 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between">
+                  <span className="font-extrabold text-white">* Placar certo</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-200 font-black text-xs">
+                    6 pontos
+                  </span>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-slate-950/90 border border-sky-500/30 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-extrabold text-white">
+                      * Casadinha (placar certo + gol certo)
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-500/40 text-sky-300 font-black text-xs">
+                      7 pontos
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    <strong className="text-slate-200">Exemplo:</strong> S.Paulo 1x0 Fla (sua aposta). O jogo terminou 2x0 (acertou o resultado + o &quot;0&quot; do Flamengo).
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-extrabold text-white">* Gol certo</span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-slate-800 text-emerald-300 font-black text-xs">
+                      1 ponto
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    <strong className="text-slate-200">Exemplo:</strong> Santos 2x2 Vasco (sua aposta). O jogo terminou 2x0, os gols do Santos valem 1 ponto (independente se foi 2x1, 3x2, 2x0).
+                  </p>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-slate-950/90 border border-amber-500/30 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-extrabold text-amber-300">* Pontuação extra</span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-black text-xs">
+                      3 pontos
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Essa pontuação acontecerá quando o administrador do app escolher os jogos para que tenha essa pontuação. Dos 10 jogos, 5 serão escolhidos.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 text-xs sm:text-sm text-slate-200">
+              <h3 className="font-black text-base text-purple-400 uppercase tracking-wide flex items-center gap-2">
+                <Sparkles className="w-4 h-4" />
+                <span>• APOSTAS SURPRESA</span>
+              </h3>
+
+              <div className="p-3.5 rounded-xl bg-slate-950/90 border border-purple-500/30 space-y-2.5">
+                <p className="text-xs sm:text-sm text-slate-200 font-semibold">
+                  Cada apostador escolhe os 4 primeiros e os 4 rebaixados + o artilheiro.
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  <div className="p-3 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between">
+                    <span className="font-bold text-white">Cada acerto no alvo</span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 font-black text-xs">
+                      10 pontos
+                    </span>
+                  </div>
+
+                  <div className="p-3 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between">
+                    <span className="font-bold text-white">Se acertar aleatório</span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-slate-800 text-sky-300 font-black text-xs">
+                      5 pontos
+                    </span>
+                  </div>
+                </div>
+
+                <p className="text-xs text-amber-300 font-semibold pt-1">
+                  * Os pontos das Apostas Surpresa só serão somados após o término do turno.
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 text-xs sm:text-sm text-slate-200">
+              <h3 className="font-black text-base text-emerald-400 uppercase tracking-wide flex items-center gap-2">
+                <Trophy className="w-4 h-4" />
+                <span>• CRITÉRIOS DE DESEMPATE</span>
+              </h3>
+
+              <div className="p-3.5 rounded-xl bg-slate-950/90 border border-emerald-500/30 space-y-2 text-xs leading-relaxed text-slate-300">
+                <p>
+                  Se houver empate na pontuação final, o desempate segue esta ordem:
+                </p>
+                <ol className="list-decimal list-inside space-y-1 font-bold text-white">
+                  <li>Quantidade de Placar Exato (11 pts)</li>
+                  <li>Quantidade de Casadinhas (7 pts)</li>
+                  <li>Quantidade de Placar Certo (6 pts)</li>
+                  <li>Quantidade de Gol Certo (1 pt)</li>
+                  <li>Pontos nas Apostas Surpresa (somados após o turno)</li>
+                </ol>
+                <div className="mt-2 p-2.5 rounded-lg bg-amber-950/40 border border-amber-500/30 text-amber-200">
+                  <strong>Persistindo o empate em tudo:</strong> os valores da premiação serão somados e divididos igualmente entre os empatados (Ex.: 1º João 789 / 2º Paulo 789).
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </main>
 
-      {/* ================================================================== */}
-      {/* BARRA DE NAVEGAÇÃO INFERIOR FIXA (6 ABAS INCLUINDO CLASSIFICAÇÃO)  */}
-      {/* ================================================================== */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 shadow-2xl">
-        <div className="max-w-4xl mx-auto grid grid-cols-6 h-16">
+      {/* BARRA DE NAVEGAÇÃO INFERIOR FLUTUANTE MODERNA (7 BOTÕES MANTIDOS) */}
+      <nav className="fixed bottom-3 inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-4xl z-30 bg-[#0c1220]/90 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_18px_45px_rgba(0,0,0,0.85)]">
+        <div className="grid grid-cols-7 h-16 px-1">
           {[
             { id: 'partidas', label: 'Partidas', icon: Shield, badge: hasUnsavedPartidas },
             { id: 'classificacao', label: 'Tabela', icon: ListOrdered },
             { id: 'calendario', label: 'Cal. 2027', icon: CalendarDays },
             { id: 'surpresas', label: 'Surpresas', icon: Sparkles, badge: hasUnsavedSurpresas },
             { id: 'ranking', label: 'Ranking', icon: Trophy },
-            { id: 'admin', label: 'Regras', icon: Settings }
+            { id: 'pontuacao', label: 'Pontuação', icon: Hash },
+            { id: 'regras', label: 'Regras', icon: Settings }
           ].map((tab) => {
             const Icon = tab.icon;
             const ativa = abaAtiva === tab.id;
@@ -4011,20 +4124,22 @@ export default function App() {
               <button
                 key={tab.id}
                 onClick={() => setAbaAtiva(tab.id)}
-                className={`flex flex-col items-center justify-center gap-1 transition relative ${
-                  ativa ? 'text-emerald-400' : 'text-slate-400 hover:text-slate-200'
+                className={`flex flex-col items-center justify-center gap-1 rounded-2xl my-1 transition-all relative ${
+                  ativa
+                    ? 'bg-emerald-500/15 text-emerald-300 shadow-inner'
+                    : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
                 }`}
               >
                 {ativa && (
-                  <span className="absolute top-0 w-8 h-1 rounded-b-full bg-emerald-400" />
+                  <span className="absolute top-0.5 w-6 h-1 rounded-full bg-gradient-to-r from-emerald-400 to-teal-300" />
                 )}
                 <div className="relative">
-                  <Icon className={`w-5 h-5 ${ativa ? 'stroke-[2.5]' : ''}`} />
+                  <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${ativa ? 'stroke-[2.5] text-emerald-400' : ''}`} />
                   {tab.badge && (
-                    <span className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-amber-400" />
+                    <span className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
                   )}
                 </div>
-                <span className="text-[10px] sm:text-[11px] font-bold truncate max-w-full px-0.5">
+                <span className="text-[9px] sm:text-[11px] font-extrabold truncate max-w-full px-0.5">
                   {tab.label}
                 </span>
               </button>
@@ -4033,9 +4148,7 @@ export default function App() {
         </div>
       </nav>
 
-      {/* ================================================================== */}
-      {/* MODAL: NOVO COMPETIDOR                                             */}
-      {/* ================================================================== */}
+      {/* MODAL: NOVO COMPETIDOR */}
       {modalNovoCompetidor && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
@@ -4053,7 +4166,6 @@ export default function App() {
             </div>
 
             <form onSubmit={handleCriarCompetidor} className="space-y-3.5">
-              {/* Upload de Foto com Pré-visualização */}
               <div className="flex items-center gap-3.5 p-3 rounded-xl bg-slate-950/90 border border-slate-800">
                 <div className="relative shrink-0">
                   {novaFoto ? (
@@ -4098,7 +4210,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Nome Completo */}
               <div>
                 <label className="block text-xs font-semibold text-slate-400 mb-1">
                   Nome Completo *
@@ -4113,7 +4224,6 @@ export default function App() {
                 />
               </div>
 
-              {/* Apelido ao lado do Número do Celular */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-400 mb-1">
@@ -4145,7 +4255,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Cor do Avatar (caso não envie foto) */}
               <div>
                 <label className="block text-xs font-semibold text-slate-400 mb-1.5">
                   Cor do Avatar (se não usar foto)
@@ -4190,9 +4299,7 @@ export default function App() {
         </div>
       )}
 
-      {/* ================================================================== */}
-      {/* MODAL: NOVA PARTIDA NA TABELA 2027                                 */}
-      {/* ================================================================== */}
+      {/* MODAL: NOVA PARTIDA NA TABELA 2027 */}
       {modalNovaPartida && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
@@ -4301,7 +4408,7 @@ export default function App() {
                     }
                     className="accent-amber-500 w-4 h-4"
                   />
-                  <span>🔥 Marcar como Jogo Difícil</span>
+                  <span>🔥 Marcar como Jogo Extra</span>
                 </label>
 
                 {novaPartidaForm.ehJogoDificil && (
@@ -4341,9 +4448,7 @@ export default function App() {
         </div>
       )}
 
-      {/* ================================================================== */}
-      {/* MODAL: INSPECIONAR APOSTAS SURPRESAS DE UM COMPETIDOR              */}
-      {/* ================================================================== */}
+      {/* MODAL: INSPECIONAR APOSTAS SURPRESAS DE UM COMPETIDOR */}
       {competidorInspecionado && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
