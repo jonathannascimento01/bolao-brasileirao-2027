@@ -710,9 +710,17 @@ export default function App() {
   const [editandoRegrasAdm, setEditandoRegrasAdm] = useState(false);
   const [novaClausulaRegra, setNovaClausulaRegra] = useState('');
 
-  // Inspeção de Ficha no Ranking (ADM)
-  const [fichaCompetidorId, setFichaCompetidorId] = useState(null);
-  const relatorioRankingRef = useRef(null);
+  // Gestão de Rodadas e Jogos (ADM)
+  const [novaRodadaNumero, setNovaRodadaNumero] = useState(4);
+  const [novaRodadaDataBase, setNovaRodadaDataBase] = useState('2027-05-08');
+  const [novaRodadaHoraBase, setNovaRodadaHoraBase] = useState('16:00');
+  const [jogoEditandoId, setJogoEditandoId] = useState(null);
+  const [edicaoJogoForm, setEdicaoJogoForm] = useState({
+    data: '',
+    hora: '',
+    adiado: false,
+    jogoDificil: false
+  });
 
   useEffect(() => {
     const timer = setInterval(() => setAgoraTimestamp(Date.now()), 15000);
@@ -1146,7 +1154,105 @@ export default function App() {
       })
     }));
   };
+const handleCriarNovaRodadaAdm = (e) => {
+    e.preventDefault();
+    if (!isAdmin) return;
 
+    const numRodada = Math.max(1, Math.min(38, Number(novaRodadaNumero)));
+    const existentes = (partidas[divisao] || []).filter((p) => p.rodada === numRodada);
+    if (existentes.length > 0) {
+      exibirToast(`A Rodada ${numRodada} já existe na Série ${divisao}. Selecione-a para editar os jogos.`);
+      setRodadaSelecionada(numRodada);
+      return;
+    }
+
+    const horariosPadrao = ['16:00', '16:30', '18:30', '18:30', '21:00', '16:00', '16:30', '18:30', '19:00', '20:30'];
+    const deslocamento = (numRodada - 1) % clubesAtuais.length;
+    const novosJogos = [];
+
+    for (let i = 0; i < 10; i++) {
+      const idxMandante = (i * 2 + deslocamento) % clubesAtuais.length;
+      let idxVisitante = (i * 2 + 1 + deslocamento) % clubesAtuais.length;
+      if (idxMandante === idxVisitante) {
+        idxVisitante = (idxVisitante + 1) % clubesAtuais.length;
+      }
+
+      const mandante = clubesAtuais[idxMandante];
+      const visitante = clubesAtuais[idxVisitante];
+      const ehDificil = i < 5;
+
+      novosJogos.push({
+        id: `${divisao}-r${numRodada}-j${i + 1}-${Date.now()}`,
+        rodada: numRodada,
+        data: novaRodadaDataBase,
+        hora: i === 0 && novaRodadaHoraBase ? novaRodadaHoraBase : horariosPadrao[i],
+        mandanteId: mandante.id,
+        visitanteId: visitante.id,
+        jogoDificil: ehDificil,
+        bonusExtra: ehDificil ? Number(regras.bonusJogoDificil || 3) : 0,
+        adiado: false
+      });
+    }
+
+    setPartidas((prev) => ({
+      ...prev,
+      [divisao]: [...(prev[divisao] || []), ...novosJogos]
+    }));
+    setRodadaSelecionada(numRodada);
+    setNovaRodadaNumero(Math.min(38, numRodada + 1));
+
+    const [ano, mes, dia] = novaRodadaDataBase.split('-');
+    if (ano && mes && dia) {
+      const proxData = new Date(Number(ano), Number(mes) - 1, Number(dia) + 7);
+      const yyyy = proxData.getFullYear();
+      const mm = String(proxData.getMonth() + 1).padStart(2, '0');
+      const dd = String(proxData.getDate()).padStart(2, '0');
+      setNovaRodadaDataBase(`${yyyy}-${mm}-${dd}`);
+    }
+
+    exibirToast(`Rodada ${numRodada} criada na Série ${divisao} com 10 partidas!`);
+  };
+
+  const abrirEdicaoPartidaAdm = (jogo) => {
+    if (!isAdmin) return;
+    setJogoEditandoId(jogo.id);
+    setEdicaoJogoForm({
+      data: jogo.data || '',
+      hora: jogo.hora || '16:00',
+      adiado: Boolean(jogo.adiado),
+      jogoDificil: Boolean(jogo.jogoDificil)
+    });
+  };
+
+  const salvarEdicaoPartidaAdm = (jogoId) => {
+    if (!isAdmin) return;
+    setPartidas((prev) => ({
+      ...prev,
+      [divisao]: (prev[divisao] || []).map((p) => {
+        if (p.id !== jogoId) return p;
+        return {
+          ...p,
+          data: edicaoJogoForm.data || p.data,
+          hora: edicaoJogoForm.hora || p.hora,
+          adiado: Boolean(edicaoJogoForm.adiado),
+          jogoDificil: Boolean(edicaoJogoForm.jogoDificil),
+          bonusExtra: edicaoJogoForm.jogoDificil ? Number(regras.bonusJogoDificil || 3) : 0
+        };
+      })
+    }));
+    setJogoEditandoId(null);
+    exibirToast('Data, horário e status da partida atualizados!');
+  };
+
+  const excluirPartidaAdm = (jogoId) => {
+    if (!isAdmin) return;
+    setPartidas((prev) => ({
+      ...prev,
+      [divisao]: (prev[divisao] || []).filter((p) => p.id !== jogoId)
+    }));
+    if (jogoEditandoId === jogoId) setJogoEditandoId(null);
+    exibirToast('Partida removida da rodada.');
+  };
   // ============================================================================
   // CÁLCULO DO RANKING OFICIAL
   // ============================================================================
@@ -2481,6 +2587,188 @@ export default function App() {
 
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
               <h3 className="text-sm font-black text-white">
+                {/* PAINEL DE GESTÃO DE RODADAS E HORÁRIOS CBF (SOMENTE ADM) */}
+            <div className="bg-slate-900 border border-emerald-500/40 rounded-2xl p-4 sm:p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400">
+                    Controle da Temporada • Série {divisao}
+                  </span>
+                  <h3 className="text-sm sm:text-base font-black text-white">
+                    Gerenciar Rodadas (1 a 38) e Horários Oficiais da CBF
+                  </h3>
+                </div>
+                <span className="px-3 py-1 rounded-full bg-slate-950 border border-slate-800 text-[11px] font-bold text-amber-300">
+                  Rodadas ativas: {totalRodadas} / 38
+                </span>
+              </div>
+
+              <form onSubmit={handleCriarNovaRodadaAdm} className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Número da Rodada</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="38"
+                    value={novaRodadaNumero}
+                    onChange={(e) => setNovaRodadaNumero(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-black text-white"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Data Base da Rodada</label>
+                  <input
+                    type="date"
+                    value={novaRodadaDataBase}
+                    onChange={(e) => setNovaRodadaDataBase(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Horário do 1º Jogo (CBF)</label>
+                  <input
+                    type="time"
+                    value={novaRodadaHoraBase}
+                    onChange={(e) => setNovaRodadaHoraBase(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                    required
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="w-full py-2 px-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider hover:brightness-110 transition flex items-center justify-center gap-1.5"
+                >
+                  <Plus className="w-4 h-4" />
+                  Gerar Rodada {novaRodadaNumero}
+                </button>
+              </form>
+
+              <div className="space-y-2 pt-2 border-t border-slate-800">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                  <span>
+                    Jogos da <strong className="text-white">Rodada {rodadaSelecionada}</strong> • Trava automática:{' '}
+                    <strong className="text-amber-300">{statusPrazoRodadaAtual.limiteTexto}</strong>
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setRodadaSelecionada((r) => Math.max(1, r - 1))}
+                      disabled={rodadaSelecionada <= 1}
+                      className="px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 disabled:opacity-40 text-white font-bold"
+                    >
+                      Anterior
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRodadaSelecionada((r) => Math.min(totalRodadas, r + 1))}
+                      disabled={rodadaSelecionada >= totalRodadas}
+                      className="px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 disabled:opacity-40 text-white font-bold"
+                    >
+                      Próxima
+                    </button>
+                  </div>
+                </div>
+
+                {jogosFiltradosRodada.map((jogo) => {
+                  const mandante = mapaClubes[jogo.mandanteId];
+                  const visitante = mapaClubes[jogo.visitanteId];
+                  const estaEditando = jogoEditandoId === jogo.id;
+
+                  return (
+                    <div
+                      key={jogo.id}
+                      className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="font-black text-white">
+                            {mandante?.nome} x {visitante?.nome}
+                          </span>
+                          <span className="text-[11px] text-slate-400">
+                            ({jogo.data.split('-').reverse().join('/')} às {jogo.hora})
+                          </span>
+                          {jogo.adiado && (
+                            <span className="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[10px] font-bold">
+                              Adiado
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              estaEditando ? setJogoEditandoId(null) : abrirEdicaoPartidaAdm(jogo)
+                            }
+                            className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-amber-300 font-bold text-[11px] hover:border-amber-400"
+                          >
+                            {estaEditando ? 'Fechar' : 'Editar Data/Hora'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => excluirPartidaAdm(jogo.id)}
+                            title="Remover partida"
+                            className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-rose-400 hover:border-rose-500/50"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {estaEditando && (
+                        <div className="pt-2 border-t border-slate-800/80 grid grid-cols-2 sm:grid-cols-5 gap-2 items-center">
+                          <input
+                            type="date"
+                            value={edicaoJogoForm.data}
+                            onChange={(e) =>
+                              setEdicaoJogoForm((prev) => ({ ...prev, data: e.target.value }))
+                            }
+                            className="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"
+                          />
+                          <input
+                            type="time"
+                            value={edicaoJogoForm.hora}
+                            onChange={(e) =>
+                              setEdicaoJogoForm((prev) => ({ ...prev, hora: e.target.value }))
+                            }
+                            className="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"
+                          />
+                          <label className="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={edicaoJogoForm.adiado}
+                              onChange={(e) =>
+                                setEdicaoJogoForm((prev) => ({ ...prev, adiado: e.target.checked }))
+                              }
+                            />
+                            Adiado
+                          </label>
+                          <label className="flex items-center gap-1.5 text-[11px] text-amber-300 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={edicaoJogoForm.jogoDificil}
+                              onChange={(e) =>
+                                setEdicaoJogoForm((prev) => ({ ...prev, jogoDificil: e.target.checked }))
+                              }
+                            />
+                            Jogo Difícil
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => salvarEdicaoPartidaAdm(jogo.id)}
+                            className="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-black text-xs"
+                          >
+                            Salvar
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
                 Resultados Oficiais & Seleção de Jogos Difíceis (Rodada {rodadaSelecionada} • Série {divisao})
               </h3>
               <div className="space-y-2.5">
