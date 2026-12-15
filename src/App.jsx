@@ -1,2577 +1,1974 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Trophy,
-  Flame,
-  Users,
-  Settings,
-  Shield,
-  Award,
-  TrendingDown,
-  Target,
-  CheckCircle2,
-  Plus,
-  Minus,
-  ChevronRight,
-  UserPlus,
-  Trash2,
-  RotateCcw,
-  Sparkles,
   Calendar,
-  Eye,
+  Flame,
+  Star,
+  Users,
+  Shield,
+  CheckCircle2,
   Lock,
   Unlock,
-  Star,
-  AlertCircle,
-  BarChart3,
-  Crown,
-  Medal,
-  CalendarDays,
-  ChevronLeft,
-  Filter,
-  ListOrdered,
-  Save,
-  Eraser,
-  ArrowUpRight,
-  Camera,
-  Phone,
-  TrendingUp,
+  Plus,
+  Trash2,
+  LogOut,
+  LogIn,
+  UserPlus,
+  Eye,
+  EyeOff,
+  Award,
+  Sparkles,
   Hash,
-  BookOpen
+  Settings,
+  BarChart3,
+  Download,
+  FileText,
+  Clock,
+  AlertTriangle,
+  ChevronRight,
+  ChevronLeft,
+  Save,
+  RotateCcw,
+  Crown,
+  Target,
+  Zap,
+  Camera,
+  Check
 } from 'lucide-react';
-
-const STORAGE_KEY = 'bolao_brasileirao_2027_v1';
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  Legend
+} from 'recharts';
 
 // ============================================================================
-// CLUBES OFICIAIS DO BRASILEIRÃO 2027 (SÉRIE A E SÉRIE B)
+// CONSTANTES E CONFIGURAÇÕES GLOBAIS DO BOLÃO BRASILEIRÃO 2027
 // ============================================================================
+const STORAGE_KEY = 'bolao_brasileirao_2027_v5_oficial';
+
+const LOGO_OFICIAL_SRC = '/Bolão dos Amigos 2027_5.jpeg';
+const LOGO_FALLBACK_SRC = '/Bolão dos Amigos 2027_3.jpeg';
+
 const CLUBES_SERIE_A = [
-  { id: 'cap', nome: 'Athletico-PR', sigla: 'CAP', cor: '#CE181E', corSec: '#111111', estilo: 'diagonal_vermelho_preto' },
-  { id: 'cam', nome: 'Atlético-MG', sigla: 'CAM', cor: '#111111', corSec: '#FFFFFF', estilo: 'listras_verticais_pb' },
-  { id: 'bah', nome: 'Bahia', sigla: 'BAH', cor: '#0057B8', corSec: '#E4002B', estilo: 'tricolor_bahia' },
-  { id: 'cor', nome: 'Corinthians', sigla: 'COR', cor: '#111111', corSec: '#FFFFFF', estilo: 'corinthians' },
-  { id: 'cfc', nome: 'Coritiba', sigla: 'CFC', cor: '#006341', corSec: '#FFFFFF', estilo: 'faixa_horizontal_verde' },
-  { id: 'cru', nome: 'Cruzeiro', sigla: 'CRU', cor: '#003399', corSec: '#FFFFFF', estilo: 'cruzeiro' },
-  { id: 'fla', nome: 'Flamengo', sigla: 'FLA', cor: '#C8102E', corSec: '#111111', estilo: 'listras_horizontais_rubronegro' },
-  { id: 'flu', nome: 'Fluminense', sigla: 'FLU', cor: '#7F1734', corSec: '#006633', estilo: 'listras_verticais_flu' },
-  { id: 'for', nome: 'Fortaleza', sigla: 'FOR', cor: '#1D4ED8', corSec: '#DC2626', estilo: 'tricolor_fortaleza' },
-  { id: 'gre', nome: 'Grêmio', sigla: 'GRE', cor: '#0D80BF', corSec: '#111111', estilo: 'listras_verticais_gremio' },
-  { id: 'juv', nome: 'Juventude', sigla: 'JUV', cor: '#00843D', corSec: '#FFFFFF', estilo: 'listras_verticais_vb' },
-  { id: 'mir', nome: 'Mirassol', sigla: 'MIR', cor: '#FFD100', corSec: '#007A33', estilo: 'amarelo_verde' },
-  { id: 'nov', nome: 'Novorizontino', sigla: 'NOV', cor: '#FFD100', corSec: '#111111', estilo: 'listras_horizontais_ap' },
-  { id: 'pal', nome: 'Palmeiras', sigla: 'PAL', cor: '#006437', corSec: '#FFFFFF', estilo: 'palmeiras' },
-  { id: 'rbb', nome: 'RB Bragantino', sigla: 'RBB', cor: '#D4002A', corSec: '#FFFFFF', estilo: 'bragantino' },
-  { id: 'san', nome: 'Santos', sigla: 'SAN', cor: '#FFFFFF', corSec: '#111111', estilo: 'santos' },
-  { id: 'sao', nome: 'São Paulo', sigla: 'SAO', cor: '#E4002B', corSec: '#111111', estilo: 'saopaulo' },
-  { id: 'vas', nome: 'Vasco', sigla: 'VAS', cor: '#111111', corSec: '#FFFFFF', estilo: 'vasco' },
-  { id: 'vil', nome: 'Vila Nova', sigla: 'VIL', cor: '#E4002B', corSec: '#FFFFFF', estilo: 'vermelho_branco' },
-  { id: 'vit', nome: 'Vitória', sigla: 'VIT', cor: '#E4002B', corSec: '#111111', estilo: 'listras_horizontais_rubronegro' }
+  { id: 'fla', nome: 'Flamengo', sigla: 'FLA', cor: '#C52613', cor2: '#000000' },
+  { id: 'pal', nome: 'Palmeiras', sigla: 'PAL', cor: '#006437', cor2: '#FFFFFF' },
+  { id: 'bot', nome: 'Botafogo', sigla: 'BOT', cor: '#111111', cor2: '#FFFFFF' },
+  { id: 'for', nome: 'Fortaleza', sigla: 'FOR', cor: '#11519A', cor2: '#D71920' },
+  { id: 'int', nome: 'Internacional', sigla: 'INT', cor: '#E5050F', cor2: '#FFFFFF' },
+  { id: 'sao', nome: 'São Paulo', sigla: 'SAO', cor: '#FE0000', cor2: '#000000' },
+  { id: 'cor', nome: 'Corinthians', sigla: 'COR', cor: '#111111', cor2: '#FFFFFF' },
+  { id: 'bah', nome: 'Bahia', sigla: 'BAH', cor: '#005CA9', cor2: '#E30613' },
+  { id: 'cru', nome: 'Cruzeiro', sigla: 'CRU', cor: '#003A70', cor2: '#FFFFFF' },
+  { id: 'vas', nome: 'Vasco', sigla: 'VAS', cor: '#111111', cor2: '#FFFFFF' },
+  { id: 'cam', nome: 'Atlético-MG', sigla: 'CAM', cor: '#111111', cor2: '#FFFFFF' },
+  { id: 'flu', nome: 'Fluminense', sigla: 'FLU', cor: '#8A1538', cor2: '#00613C' },
+  { id: 'gre', nome: 'Grêmio', sigla: 'GRE', cor: '#0D80BF', cor2: '#000000' },
+  { id: 'vit', nome: 'Vitória', sigla: 'VIT', cor: '#E11B22', cor2: '#000000' },
+  { id: 'rbb', nome: 'RB Bragantino', sigla: 'RBB', cor: '#D2003C', cor2: '#FFFFFF' },
+  { id: 'cap', nome: 'Athletico-PR', sigla: 'CAP', cor: '#CE181E', cor2: '#000000' },
+  { id: 'san', nome: 'Santos', sigla: 'SAN', cor: '#111111', cor2: '#FFFFFF' },
+  { id: 'spt', nome: 'Sport', sigla: 'SPT', cor: '#D4001A', cor2: '#000000' },
+  { id: 'cea', nome: 'Ceará', sigla: 'CEA', cor: '#111111', cor2: '#FFFFFF' },
+  { id: 'mir', nome: 'Mirassol', sigla: 'MIR', cor: '#F7D117', cor2: '#006837' }
 ];
 
 const CLUBES_SERIE_B = [
-  { id: 'ath', nome: 'Athletic', sigla: 'ATH', cor: '#111111', corSec: '#FFFFFF', estilo: 'listras_verticais_pb' },
-  { id: 'acg', nome: 'Atlético-GO', sigla: 'ACG', cor: '#D4002A', corSec: '#111111', estilo: 'listras_horizontais_rubronegro' },
-  { id: 'bot', nome: 'Botafogo', sigla: 'BOT', cor: '#111111', corSec: '#FFFFFF', estilo: 'botafogo' },
-  { id: 'bfp', nome: 'Botafogo-SP', sigla: 'BFP', cor: '#D4002A', corSec: '#111111', estilo: 'tricolor_sp_bot' },
-  { id: 'cea', nome: 'Ceará', sigla: 'CEA', cor: '#111111', corSec: '#FFFFFF', estilo: 'listras_verticais_pb' },
-  { id: 'cha', nome: 'Chapecoense', sigla: 'CHA', cor: '#007A33', corSec: '#FFFFFF', estilo: 'verde_branco' },
-  { id: 'crb', nome: 'CRB', sigla: 'CRB', cor: '#D4002A', corSec: '#FFFFFF', estilo: 'faixa_vermelha' },
-  { id: 'cri', nome: 'Criciúma', sigla: 'CRI', cor: '#FFD100', corSec: '#111111', estilo: 'tricolor_criciuma' },
-  { id: 'cui', nome: 'Cuiabá', sigla: 'CUI', cor: '#007A33', corSec: '#FFD100', estilo: 'verde_amarelo' },
-  { id: 'fer', nome: 'Ferroviária', sigla: 'FER', cor: '#7F1D1D', corSec: '#FFFFFF', estilo: 'grena_branco' },
-  { id: 'goi', nome: 'Goiás', sigla: 'GOI', cor: '#006633', corSec: '#FFFFFF', estilo: 'verde_branco' },
-  { id: 'inl', nome: 'Inter de Limeira', sigla: 'INL', cor: '#111111', corSec: '#FFFFFF', estilo: 'listras_verticais_pb' },
-  { id: 'int', nome: 'Internacional', sigla: 'INT', cor: '#E4002B', corSec: '#FFFFFF', estilo: 'internacional' },
-  { id: 'mar', nome: 'Maringá', sigla: 'MAR', cor: '#007A33', corSec: '#111111', estilo: 'tricolor_maringa' },
-  { id: 'nau', nome: 'Náutico', sigla: 'NAU', cor: '#D4002A', corSec: '#FFFFFF', estilo: 'listras_verticais_vb_red' },
-  { id: 'ope', nome: 'Operário-PR', sigla: 'OPE', cor: '#111111', corSec: '#FFFFFF', estilo: 'faixa_horizontal_pb' },
-  { id: 'rem', nome: 'Remo', sigla: 'REM', cor: '#00205B', corSec: '#FFFFFF', estilo: 'azul_marinho' },
-  { id: 'sta', nome: 'Santa Cruz', sigla: 'STA', cor: '#D4002A', corSec: '#111111', estilo: 'tricolor_santa' },
-  { id: 'sbe', nome: 'São Bernardo', sigla: 'SBE', cor: '#FFD100', corSec: '#111111', estilo: 'amarelo_preto' },
-  { id: 'spt', nome: 'Sport', sigla: 'SPT', cor: '#D4002A', corSec: '#111111', estilo: 'listras_horizontais_rubronegro' }
+  { id: 'juv', nome: 'Juventude', sigla: 'JUV', cor: '#008C45', cor2: '#FFFFFF' },
+  { id: 'cri', nome: 'Criciúma', sigla: 'CRI', cor: '#FDD100', cor2: '#000000' },
+  { id: 'acg', nome: 'Atlético-GO', sigla: 'ACG', cor: '#E30613', cor2: '#000000' },
+  { id: 'cui', nome: 'Cuiabá', sigla: 'CUI', cor: '#006837', cor2: '#F7D117' },
+  { id: 'goi', nome: 'Goiás', sigla: 'GOI', cor: '#006837', cor2: '#FFFFFF' },
+  { id: 'ame', nome: 'América-MG', sigla: 'AME', cor: '#007A33', cor2: '#000000' },
+  { id: 'ctb', nome: 'Coritiba', sigla: 'CTB', cor: '#00543D', cor2: '#FFFFFF' },
+  { id: 'ava', nome: 'Avaí', sigla: 'AVA', cor: '#005CA9', cor2: '#FFFFFF' },
+  { id: 'nov', nome: 'Novorizontino', sigla: 'NOV', cor: '#F7D117', cor2: '#000000' },
+  { id: 'vil', nome: 'Vila Nova', sigla: 'VIL', cor: '#E30613', cor2: '#FFFFFF' },
+  { id: 'ope', nome: 'Operário-PR', sigla: 'OPE', cor: '#111111', cor2: '#FFFFFF' },
+  { id: 'pon', nome: 'Ponte Preta', sigla: 'PON', cor: '#111111', cor2: '#FFFFFF' },
+  { id: 'crb', nome: 'CRB', sigla: 'CRB', cor: '#E30613', cor2: '#FFFFFF' },
+  { id: 'pay', nome: 'Paysandu', sigla: 'PAY', cor: '#0088CC', cor2: '#FFFFFF' },
+  { id: 'cha', nome: 'Chapecoense', sigla: 'CHA', cor: '#007A33', cor2: '#FFFFFF' },
+  { id: 'gua', nome: 'Guarani', sigla: 'GUA', cor: '#006837', cor2: '#FFFFFF' },
+  { id: 'ama', nome: 'Amazonas', sigla: 'AMA', cor: '#F7D117', cor2: '#000000' },
+  { id: 'itu', nome: 'Ituano', sigla: 'ITU', cor: '#E30613', cor2: '#000000' },
+  { id: 'bru', nome: 'Brusque', sigla: 'BRU', cor: '#F7D117', cor2: '#006837' },
+  { id: 'rem', nome: 'Remo', sigla: 'REM', cor: '#0D2240', cor2: '#FFFFFF' }
 ];
 
-// ============================================================================
-// DADOS DO CALENDÁRIO OFICIAL CBF 2027
-// ============================================================================
-const MESES_2027 = [
-  { indice: 0, nome: 'Janeiro', dias: 31, inicioSemana: 5 },
-  { indice: 1, nome: 'Fevereiro', dias: 28, inicioSemana: 1 },
-  { indice: 2, nome: 'Março', dias: 31, inicioSemana: 1 },
-  { indice: 3, nome: 'Abril', dias: 30, inicioSemana: 4 },
-  { indice: 4, nome: 'Maio', dias: 31, inicioSemana: 6 },
-  { indice: 5, nome: 'Junho', dias: 30, inicioSemana: 2 },
-  { indice: 6, nome: 'Julho', dias: 31, inicioSemana: 4 },
-  { indice: 7, nome: 'Agosto', dias: 31, inicioSemana: 0 },
-  { indice: 8, nome: 'Setembro', dias: 30, inicioSemana: 3 },
-  { indice: 9, nome: 'Outubro', dias: 31, inicioSemana: 5 },
-  { indice: 10, nome: 'Novembro', dias: 30, inicioSemana: 1 },
-  { indice: 11, nome: 'Dezembro', dias: 31, inicioSemana: 3 }
-];
-
-const MARCOS_CALENDARIO_2027 = [
-  {
-    iso: '2027-01-27',
-    dataFormatada: '27/01/2027',
-    divisao: 'A',
-    rodada: 1,
-    tipo: 'abertura',
-    titulo: 'Abertura Brasileirão Série A 2027',
-    descricao: 'Pontapé inicial oficial da 1ª rodada da Série A.'
-  },
-  {
-    iso: '2027-02-03',
-    dataFormatada: '03/02/2027',
-    divisao: 'A',
-    rodada: 2,
-    tipo: 'rodada',
-    titulo: '2ª Rodada • Série A',
-    descricao: 'Confrontos de meio de semana da elite nacional.'
-  },
-  {
-    iso: '2027-02-10',
-    dataFormatada: '10/02/2027',
-    divisao: 'A',
-    rodada: 3,
-    tipo: 'trava',
-    titulo: '3ª Rodada Série A • Fechamento Apostas Surpresas (A)',
-    descricao: 'Prazo limite para cravar Pódio, G4, Z4 e Artilheiro da Série A!'
-  },
-  {
-    iso: '2027-03-20',
-    dataFormatada: '20/03/2027',
-    divisao: 'B',
-    rodada: 1,
-    tipo: 'abertura',
-    titulo: 'Abertura Brasileirão Série B 2027',
-    descricao: 'Início oficial da disputa pelo acesso à Série A.'
-  },
-  {
-    iso: '2027-03-24',
-    dataFormatada: '24/03/2027',
-    divisao: 'AMBAS',
-    rodada: null,
-    tipo: 'fifa',
-    titulo: 'Pausa Data FIFA (Março 2027)',
-    descricao: 'Paralisação oficial para amistosos e eliminatórias de seleções.'
-  },
-  {
-    iso: '2027-04-03',
-    dataFormatada: '03/04/2027',
-    divisao: 'B',
-    rodada: 3,
-    tipo: 'trava',
-    titulo: '3ª Rodada Série B • Fechamento Apostas Surpresas (B)',
-    descricao: 'Prazo limite para salvar as projeções finais da Série B!'
-  },
-  {
-    iso: '2027-06-09',
-    dataFormatada: '09/06/2027',
-    divisao: 'AMBAS',
-    rodada: null,
-    tipo: 'fifa',
-    titulo: 'Janela Data FIFA (Junho 2027)',
-    descricao: 'Pausa de meio de temporada no calendário CBF.'
-  },
-  {
-    iso: '2027-07-18',
-    dataFormatada: '18/07/2027',
-    divisao: 'A',
-    rodada: 19,
-    tipo: 'turno',
-    titulo: 'Encerramento do 1º Turno • Série A',
-    descricao: 'Definição do campeão simbólico do primeiro turno.'
-  },
-  {
-    iso: '2027-09-05',
-    dataFormatada: '05/09/2027',
-    divisao: 'AMBAS',
-    rodada: null,
-    tipo: 'fifa',
-    titulo: 'Data FIFA de Setembro 2027',
-    descricao: 'Reta decisiva do segundo turno.'
-  },
-  {
-    iso: '2027-11-27',
-    dataFormatada: '27/11/2027',
-    divisao: 'B',
-    rodada: 38,
-    tipo: 'final',
-    titulo: '38ª Rodada • Grande Final da Série B 2027',
-    descricao: 'Definição oficial do Campeão, G4 do acesso e rebaixados da Série B.'
-  },
-  {
-    iso: '2027-12-01',
-    dataFormatada: '01/12/2027',
-    divisao: 'A',
-    rodada: 38,
-    tipo: 'final',
-    titulo: '38ª Rodada • Encerramento Série A 2027',
-    descricao: 'Última rodada simultânea: apuração final do Bolão 2027!'
-  }
-];
-
-// ============================================================================
-// PARTIDAS INICIAIS 2027 (COM JOGOS DIFÍCEIS MANUAIS CONFIGURADOS)
-// ============================================================================
-const PARTIDAS_INICIAIS = {
-  A: [
-    {
-      id: 'a1',
-      rodada: 1,
-      dataIso: '2027-01-27',
-      mandante: 'fla',
-      visitante: 'pal',
-      data: 'Qua, 27/01/2027 • 21:30',
-      estadio: 'Maracanã',
-      ehJogoDificil: true,
-      bonusExtra: 3,
-      golsMandanteReal: 2,
-      golsVisitanteReal: 1,
-      finalizado: true
-    },
-    {
-      id: 'a2',
-      rodada: 1,
-      dataIso: '2027-01-27',
-      mandante: 'cor',
-      visitante: 'sao',
-      data: 'Qua, 27/01/2027 • 21:30',
-      estadio: 'Neo Química Arena',
-      ehJogoDificil: true,
-      bonusExtra: 3,
-      golsMandanteReal: 1,
-      golsVisitanteReal: 1,
-      finalizado: true
-    },
-    {
-      id: 'a3',
-      rodada: 1,
-      dataIso: '2027-01-28',
-      mandante: 'cru',
-      visitante: 'cam',
-      data: 'Qui, 28/01/2027 • 20:00',
-      estadio: 'Mineirão',
-      ehJogoDificil: true,
-      bonusExtra: 3,
-      golsMandanteReal: null,
-      golsVisitanteReal: null,
-      finalizado: false
-    },
-    {
-      id: 'a4',
-      rodada: 1,
-      dataIso: '2027-01-28',
-      mandante: 'bah',
-      visitante: 'vit',
-      data: 'Qui, 28/01/2027 • 21:30',
-      estadio: 'Casa de Apostas Arena Fonte Nova',
-      ehJogoDificil: true,
-      bonusExtra: 3,
-      golsMandanteReal: null,
-      golsVisitanteReal: null,
-      finalizado: false
-    },
-    {
-      id: 'a5',
-      rodada: 2,
-      dataIso: '2027-02-03',
-      mandante: 'gre',
-      visitante: 'flu',
-      data: 'Qua, 03/02/2027 • 19:30',
-      estadio: 'Arena do Grêmio',
-      ehJogoDificil: false,
-      bonusExtra: 3,
-      golsMandanteReal: null,
-      golsVisitanteReal: null,
-      finalizado: false
-    },
-    {
-      id: 'a6',
-      rodada: 2,
-      dataIso: '2027-02-03',
-      mandante: 'san',
-      visitante: 'vas',
-      data: 'Qua, 03/02/2027 • 21:30',
-      estadio: 'Vila Belmiro',
-      ehJogoDificil: false,
-      bonusExtra: 3,
-      golsMandanteReal: null,
-      golsVisitanteReal: null,
-      finalizado: false
-    }
-  ],
-  B: [
-    {
-      id: 'b1',
-      rodada: 1,
-      dataIso: '2027-03-20',
-      mandante: 'spt',
-      visitante: 'sta',
-      data: 'Sáb, 20/03/2027 • 16:00',
-      estadio: 'Ilha do Retiro',
-      ehJogoDificil: true,
-      bonusExtra: 3,
-      golsMandanteReal: 2,
-      golsVisitanteReal: 1,
-      finalizado: true
-    },
-    {
-      id: 'b2',
-      rodada: 1,
-      dataIso: '2027-03-20',
-      mandante: 'int',
-      visitante: 'bot',
-      data: 'Sáb, 20/03/2027 • 18:30',
-      estadio: 'Beira-Rio',
-      ehJogoDificil: true,
-      bonusExtra: 3,
-      golsMandanteReal: null,
-      golsVisitanteReal: null,
-      finalizado: false
-    },
-    {
-      id: 'b3',
-      rodada: 1,
-      dataIso: '2027-03-21',
-      mandante: 'goi',
-      visitante: 'acg',
-      data: 'Dom, 21/03/2027 • 16:00',
-      estadio: 'Serrinha',
-      ehJogoDificil: true,
-      bonusExtra: 3,
-      golsMandanteReal: null,
-      golsVisitanteReal: null,
-      finalizado: false
-    },
-    {
-      id: 'b4',
-      rodada: 1,
-      dataIso: '2027-03-21',
-      mandante: 'cea',
-      visitante: 'nau',
-      data: 'Dom, 21/03/2027 • 18:30',
-      estadio: 'Arena Castelão',
-      ehJogoDificil: false,
-      bonusExtra: 3,
-      golsMandanteReal: null,
-      golsVisitanteReal: null,
-      finalizado: false
-    }
-  ]
+const ELENCOS_ARTILHEIROS_POR_CLUBE = {
+  fla: ['Pedro', 'Bruno Henrique', 'Arrascaeta', 'Luiz Araújo', 'Plata', 'Gerson'],
+  pal: ['Estêvão', 'Flaco López', 'Raphael Veiga', 'Rony', 'Felipe Anderson', 'Maurício'],
+  bot: ['Igor Jesus', 'Luiz Henrique', 'Savarino', 'Almada', 'Tiquinho Soares', 'Matheus Martins'],
+  for: ['Lucero', 'Moisés', 'Marinho', 'Pikachu', 'Pochettino', 'Breno Lopes'],
+  int: ['Borré', 'Enner Valencia', 'Alan Patrick', 'Wesley', 'Bruno Tabata', 'Wanderson'],
+  sao: ['Calleri', 'Lucas Moura', 'Luciano', 'Ferreirinha', 'André Silva', 'Wellington Rato'],
+  cor: ['Yuri Alberto', 'Memphis Depay', 'Garro', 'Romero', 'Talles Magno', 'Coronado'],
+  bah: ['Everaldo', 'Thaciano', 'Cauly', 'Lucho Rodríguez', 'Jean Lucas', 'Biel'],
+  cru: ['Matheus Pereira', 'Kaio Jorge', 'Gabriel Veron', 'Lautaro Díaz', 'Barreal', 'Dinenno'],
+  vas: ['Vegetti', 'Coutinho', 'Payet', 'David', 'Rayan', 'Adson'],
+  cam: ['Hulk', 'Paulinho', 'Gustavo Scarpa', 'Deyverson', 'Arana', 'Vargas'],
+  flu: ['Germán Cano', 'Kauã Elias', 'Jhon Arias', 'Ganso', 'Keno', 'Serna'],
+  gre: ['Braithwaite', 'Cristaldo', 'Soteldo', 'Monsalve', 'Diego Costa', 'Aravena'],
+  vit: ['Alerrandro', 'Matheuzinho', 'Osvaldo', 'Janderson', 'Willian Oliveira', 'Zé Hugo'],
+  rbb: ['Eduardo Sasha', 'Helinho', 'Vitinho', 'Mosquera', 'Lincoln', 'Jhon Jhon'],
+  cap: ['Pablo', 'Mastriani', 'Canobbio', 'Zapelli', 'Julimar', 'Cuello'],
+  san: ['Guilherme', 'Wendel Silva', 'Otero', 'Pituca', 'Furch', 'Willian Bigode'],
+  spt: ['Gustavo Coutinho', 'Zé Roberto', 'Lucas Lima', 'Barletta', 'Tití Ortíz', 'Fabricio Domínguez'],
+  cea: ['Erick Pulga', 'Aylon', 'Saulo Mineiro', 'Lucas Mugni', 'Recalde', 'Barceló'],
+  mir: ['Dellatorre', 'Fernandinho', 'Gabriel', 'Chico Kim', 'Iury Castilho', 'Negueba'],
+  juv: ['Gilberto', 'Lucas Barbosa', 'Nenê', 'Carrillo', 'Erick Farias', 'Marcelinho'],
+  cri: ['Bolasie', 'Arthur Caíke', 'Allano', 'Fellipe Mateus', 'Vizeu', 'Marquinhos Gabriel'],
+  acg: ['Luiz Fernando', 'Derek', 'Shaylon', 'Alejo Cruz', 'Janderson', 'Campbell'],
+  cui: ['Isidro Pitta', 'Clayson', 'Derik Lacerda', 'Fernando Sobral', 'Max', 'Eliel'],
+  goi: ['Thiago Galhardo', 'Marcão', 'Welliton', 'Paulo Baya', 'Rildo', 'Edu'],
+  ame: ['Brenner', 'Fabinho', 'Juninho', 'Adyson', 'Renato Marques', 'Moisés'],
+  ctb: ['Robson', 'Matheus Frizzo', 'Alef Manga', 'Figueiredo', 'Brumado', 'Ronier'],
+  ava: ['Vagner Love', 'Hygor', 'Giovanni', 'Garcez', 'Poveda', 'Pedrinho'],
+  nov: ['Neto Pessoa', 'Rodolfo', 'Waguininho', 'Lucca', 'Marlon', 'Geovane'],
+  vil: ['Alesson', 'Henrique Almeida', 'Junior Todinho', 'Juan Christian', 'Igor Henrique', 'Emerson'],
+  ope: ['Ronaldo', 'Maxwell', 'Boschilia', 'Daniel Lima', 'Rodrigo Rodrigues', 'Felipe Augusto'],
+  pon: ['Jeh', 'Gabriel Novaes', 'Elvis', 'Dodô', 'Iago Dias', 'Renato'],
+  crb: ['Anselmo Ramon', 'Léo Pereira', 'Gegê', 'Mike', 'Getúlio', 'Labandeira'],
+  pay: ['Nicolas', 'Esli García', 'Jean Dias', 'Borasi', 'Ruan Ribeiro', 'Robinho'],
+  cha: ['Mário Sérgio', 'Perotti', 'Giovanni Augusto', 'Marcinho', 'Thomás', 'Italo'],
+  gua: ['Caio Dantas', 'João Victor', 'Luan Dias', 'Airton', 'Bruno Mendes', 'Reinaldo'],
+  ama: ['Sassá', 'Matheus Serafim', 'Ênio', 'Diego Torres', 'Jô', 'Luan Silva'],
+  itu: ['Bruno Xavier', 'Thonny Anderson', 'Salatiel', 'Vinícius Paiva', 'Leozinho', 'José Aldo'],
+  bru: ['Queiróz', 'Dentinho', 'Keké', 'Pollero', 'Paulista', 'Marcos Serrato'],
+  rem: ['Ytalo', 'Pedro Vitor', 'Ribamar', 'Jaderson', 'Kelvin', 'Marco Antônio']
 };
 
-// ============================================================================
-// COMPETIDORES PRÉ-POPULADOS E SIMULAÇÕES INICIAIS 2027
-// ============================================================================
 const COMPETIDORES_INICIAIS = [
-  { id: 'comp_1', nome: 'Jonathan', apelido: 'Jhow', celular: '(81) 99999-0001', fotoUrl: '', corAvatar: 'from-emerald-500 to-teal-700' },
-  { id: 'comp_2', nome: 'Carlos', apelido: 'Carlão', celular: '(81) 99999-0002', fotoUrl: '', corAvatar: 'from-amber-500 to-orange-700' },
-  { id: 'comp_3', nome: 'Mariana', apelido: 'Mari', celular: '(81) 99999-0003', fotoUrl: '', corAvatar: 'from-purple-500 to-indigo-700' },
-  { id: 'comp_4', nome: 'Lucas', apelido: 'Lukinha', celular: '(81) 99999-0004', fotoUrl: '', corAvatar: 'from-sky-500 to-blue-700' }
+  {
+    id: 'adm-jonathan',
+    nome: 'Jonathan Nascimento',
+    login: 'jonathan',
+    senha: '123',
+    isAdmin: true,
+    clubeCoracao: 'fla',
+    telefone: '(81) 99999-2017',
+    foto: ''
+  },
+  {
+    id: 'comp-carlos',
+    nome: 'Carlos Eduardo',
+    login: 'carlos',
+    senha: '123',
+    isAdmin: false,
+    clubeCoracao: 'pal',
+    telefone: '(11) 98888-1001',
+    foto: ''
+  },
+  {
+    id: 'comp-rafael',
+    nome: 'Rafael Mendes',
+    login: 'rafael',
+    senha: '123',
+    isAdmin: false,
+    clubeCoracao: 'sao',
+    telefone: '(11) 97777-2002',
+    foto: ''
+  },
+  {
+    id: 'comp-lucas',
+    nome: 'Lucas Almeida',
+    login: 'lucas',
+    senha: '123',
+    isAdmin: false,
+    clubeCoracao: 'cru',
+    telefone: '(31) 96666-3003',
+    foto: ''
+  }
 ];
 
 const REGRAS_INICIAIS = {
-  partidas: {
-    placarExato: 11,
-    casadinha: 7,
-    placarCerto: 6,
-    golCerto: 1,
-    pontuacaoExtra: 3
-  },
-  surpresas: {
-    A: {
-      acertoAlvo: 10,
-      acertoAleatorio: 5,
-      artilheiro: 10,
-      turnoEncerrado: false,
-      bloqueado: false
-    },
-    B: {
-      acertoAlvo: 10,
-      acertoAleatorio: 5,
-      artilheiro: 10,
-      turnoEncerrado: false,
-      bloqueado: false
-    }
-  }
+  placarExato: 11,
+  casadinha: 7,
+  placarCerto: 6,
+  golCerto: 1,
+  placarErrado: 0,
+  bonusJogoDificil: 3,
+  surpresaAlvo: 10,
+  surpresaAleatorio: 5,
+  turnoEncerrado: false,
+  regulamentoExtra: [
+    'Enviar as apostas surpresas até cinco minutos antes de iniciar a primeira partida da primeira rodada.',
+    'Enviar as simulações dos jogos até cinco minutos antes de iniciar a primeira partida da rodada. Ex: Se a partida for começar às 16:30, as apostas precisam ser enviadas para o sistema via app, até às 16:25. Atenção, vamos seguir os horários oficiais definidos pela CBF. Após o limite do horário, as apostas serão travadas, impedindo de qualquer pessoa manipular os placares, inclusive o ADM.'
+  ]
 };
 
-const PALPITES_PARTIDAS_INICIAIS = {};
+// Gera rodadas iniciais com datas futuras para permitir testes imediatos e também simulações de horário CBF
+function gerarPartidasIniciais() {
+  const criarJogosDivisao = (clubes, prefixo) => {
+    const lista = [];
+    const dataBaseR1 = '2027-04-17';
+    const horariosR1 = ['16:30', '16:30', '18:30', '18:30', '21:00', '16:00', '16:00', '18:30', '18:30', '20:00'];
 
-const SURPRESAS_INICIAIS = {
-  comp_1: {
-    A: {
-      primeiro: 'fla',
-      segundo: 'pal',
-      terceiro: 'cru',
-      quarto: 'cam',
-      rebaixados: ['vit', 'vil', 'nov', 'mir'],
-      artilheiroNome: 'Pedro',
-      artilheiroClube: 'fla'
-    },
-    B: {
-      primeiro: 'spt',
-      segundo: 'int',
-      terceiro: 'bot',
-      quarto: 'goi',
-      rebaixados: ['ath', 'inl', 'sbe', 'fer'],
-      artilheiroNome: 'Gustavo Coutinho',
-      artilheiroClube: 'spt'
+    for (let i = 0; i < 10; i++) {
+      const mandante = clubes[i * 2];
+      const visitante = clubes[i * 2 + 1];
+      lista.push({
+        id: `${prefixo}-r1-j${i + 1}`,
+        rodada: 1,
+        data: dataBaseR1,
+        hora: horariosR1[i],
+        mandanteId: mandante.id,
+        visitanteId: visitante.id,
+        jogoDificil: i < 5,
+        bonusExtra: i < 5 ? 3 : 0,
+        adiado: false
+      });
     }
-  }
-};
+
+    const dataBaseR2 = '2027-04-24';
+    for (let i = 0; i < 10; i++) {
+      const mandante = clubes[(i * 2 + 1) % 20];
+      const visitante = clubes[(i * 2 + 2) % 20];
+      lista.push({
+        id: `${prefixo}-r2-j${i + 1}`,
+        rodada: 2,
+        data: dataBaseR2,
+        hora: horariosR1[i],
+        mandanteId: mandante.id,
+        visitanteId: visitante.id,
+        jogoDificil: i % 2 === 0,
+        bonusExtra: i % 2 === 0 ? 3 : 0,
+        adiado: false
+      });
+    }
+
+    const dataBaseR3 = '2027-05-01';
+    for (let i = 0; i < 10; i++) {
+      const mandante = clubes[(i * 2 + 3) % 20];
+      const visitante = clubes[(i * 2 + 4) % 20];
+      lista.push({
+        id: `${prefixo}-r3-j${i + 1}`,
+        rodada: 3,
+        data: dataBaseR3,
+        hora: horariosR1[i],
+        mandanteId: mandante.id,
+        visitanteId: visitante.id,
+        jogoDificil: i < 5,
+        bonusExtra: i < 5 ? 3 : 0,
+        adiado: false
+      });
+    }
+
+    return lista;
+  };
+
+  return {
+    A: criarJogosDivisao(CLUBES_SERIE_A, 'A'),
+    B: criarJogosDivisao(CLUBES_SERIE_B, 'B')
+  };
+}
+
+const PARTIDAS_INICIAIS = gerarPartidasIniciais();
 
 const GABARITO_OFICIAL_INICIAL = {
   A: {
-    primeiro: '',
-    segundo: '',
-    terceiro: '',
-    quarto: '',
-    rebaixados: ['', '', '', ''],
-    artilheiroNome: ''
+    g4: ['fla', 'pal', 'bot', 'for'],
+    z4: ['cea', 'mir', 'spt', 'san'],
+    artilheiroClube: 'fla',
+    artilheiroNome: 'Pedro'
   },
   B: {
-    primeiro: '',
-    segundo: '',
-    terceiro: '',
-    quarto: '',
-    rebaixados: ['', '', '', ''],
-    artilheiroNome: ''
+    g4: ['juv', 'cri', 'acg', 'cui'],
+    z4: ['bru', 'rem', 'itu', 'ama'],
+    artilheiroClube: 'juv',
+    artilheiroNome: 'Gilberto'
   }
 };
 
-function ehPlacarPreenchido(palpite) {
-  if (!palpite) return false;
-  return (
-    palpite.mandante !== '' &&
-    palpite.mandante !== null &&
-    palpite.mandante !== undefined &&
-    palpite.visitante !== '' &&
-    palpite.visitante !== null &&
-    palpite.visitante !== undefined
-  );
+const SURPRESAS_INICIAIS = {
+  A: {
+    'adm-jonathan': {
+      g4: ['fla', 'pal', 'bot', 'int'],
+      z4: ['cea', 'mir', 'spt', 'vit'],
+      artilheiroClube: 'fla',
+      artilheiroNome: 'Pedro',
+      travado: false
+    }
+  },
+  B: {}
+};
+
+// ============================================================================
+// FUNÇÕES UTILITÁRIAS DE CÁLCULO, HORÁRIO CBF E FORMATAÇÃO
+// ============================================================================
+function ehPlacarPreenchido(val) {
+  return val !== '' && val !== null && val !== undefined && !Number.isNaN(Number(val));
 }
 
-const BrasaoOficial10Anos = ({
-  className = 'w-72 h-72',
-  rounded = 'rounded-2xl',
-  comEfeito3D = false
-}) => {
-  const [imgIndex, setImgIndex] = useState(0);
-  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50, hovered: false });
-  const fontes = [
-    '/Bolão dos Amigos 2027_5.jpeg',
-    '/Bolão dos Amigos 2027_3.jpeg',
-    '/brasao-bolao-2027.jpeg',
-    '/Bolão dos Amigos 2027_2.jpeg'
-  ];
+function obterIniciais(nomeCompleto = '') {
+  const partes = nomeCompleto.trim().split(/\s+/).filter(Boolean);
+  if (partes.length === 0) return 'BA';
+  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+  return `${partes[0][0]}${partes[partes.length - 1][0]}`.toUpperCase();
+}
 
-  const handlePointerMove = (e) => {
-    if (!comEfeito3D) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    const xPct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    const yPct = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
-    setTilt({
-      rotateX: (0.5 - yPct) * 18,
-      rotateY: (xPct - 0.5) * 22,
-      glareX: xPct * 100,
-      glareY: yPct * 100,
-      hovered: true
-    });
-  };
+function formatarCelular(valor) {
+  const nums = (valor || '').replace(/\D/g, '').slice(0, 11);
+  if (nums.length <= 2) return nums;
+  if (nums.length <= 7) return `(${nums.slice(0, 2)}) ${nums.slice(2)}`;
+  return `(${nums.slice(0, 2)}) ${nums.slice(2, 7)}-${nums.slice(7)}`;
+}
 
-  const handlePointerLeave = () => {
-    if (!comEfeito3D) return;
-    setTilt({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50, hovered: false });
-  };
+function verificarPrazoRodadaCBF(partidasDivisao, numeroRodada, agoraTimestamp) {
+  const jogosRodada = (partidasDivisao || []).filter((p) => p.rodada === numeroRodada && !p.adiado);
+  if (jogosRodada.length === 0) {
+    return { travado: false, limiteTexto: 'Sem horário definido', primeiraPartidaTexto: '--' };
+  }
 
-  const renderEscudoConteudo = () => {
-    if (imgIndex < fontes.length) {
-      return (
-        <img
-          src={fontes[imgIndex]}
-          alt="Bolão do Brasileirão - Edição Especial 10 Anos"
-          onError={() => setImgIndex((prev) => prev + 1)}
-          className="w-full h-full object-contain select-none"
-        />
-      );
+  let menorTimestamp = Infinity;
+  let primeiraDataHoraStr = '';
+
+  jogosRodada.forEach((p) => {
+    if (p.data && p.hora) {
+      const ts = new Date(`${p.data}T${p.hora}:00`).getTime();
+      if (!Number.isNaN(ts) && ts < menorTimestamp) {
+        menorTimestamp = ts;
+        const [ano, mes, dia] = p.data.split('-');
+        primeiraDataHoraStr = `${dia}/${mes}/${ano} às ${p.hora}`;
+      }
     }
+  });
 
-    return (
-      <svg viewBox="0 0 320 320" className="w-full h-full drop-shadow-2xl">
-        <defs>
-          <linearGradient id="goldRim" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#FDE047" />
-            <stop offset="50%" stopColor="#D97706" />
-            <stop offset="100%" stopColor="#FEF08A" />
-          </linearGradient>
-          <linearGradient id="greenHalf" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#16A34A" />
-            <stop offset="100%" stopColor="#14532D" />
-          </linearGradient>
-          <linearGradient id="yellowHalf" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#FACC15" />
-            <stop offset="100%" stopColor="#CA8A04" />
-          </linearGradient>
-        </defs>
+  if (menorTimestamp === Infinity) {
+    return { travado: false, limiteTexto: 'Aberto', primeiraPartidaTexto: '--' };
+  }
 
-        <circle cx="160" cy="145" r="118" fill="#0B131E" stroke="url(#goldRim)" strokeWidth="7" />
-        <path d="M 160 33 A 112 112 0 0 0 160 257 Z" fill="url(#greenHalf)" />
-        <path d="M 160 33 A 112 112 0 0 1 160 257 Z" fill="url(#yellowHalf)" />
-        <circle cx="160" cy="145" r="95" fill="none" stroke="url(#goldRim)" strokeWidth="4" />
+  const limiteMs = menorTimestamp - 5 * 60 * 1000;
+  const limiteDate = new Date(limiteMs);
+  const hh = String(limiteDate.getHours()).padStart(2, '0');
+  const mm = String(limiteDate.getMinutes()).padStart(2, '0');
+  const dd = String(limiteDate.getDate()).padStart(2, '0');
+  const mo = String(limiteDate.getMonth() + 1).padStart(2, '0');
 
-        <rect x="115" y="75" width="90" height="106" rx="14" fill="#111827" stroke="url(#goldRim)" strokeWidth="4" />
-        <rect x="122" y="82" width="38" height="58" rx="6" fill="#FACC15" />
-        <rect x="160" y="82" width="38" height="58" rx="6" fill="#16A34A" />
-        <circle cx="160" cy="103" r="8" fill="#E5E7EB" />
-        <path d="M145 132 L160 112 L177 124 M160 112 L152 136" stroke="#E5E7EB" strokeWidth="5" strokeLinecap="round" fill="none" />
-        <text x="160" y="154" textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="900">BOLÃO DO</text>
-        <text x="160" y="166" textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="900">BRASILEIRÃO</text>
-        <text x="160" y="176" textAnchor="middle" fill="#FDE047" fontSize="7" fontWeight="800">DESDE 2017</text>
+  return {
+    travado: agoraTimestamp >= limiteMs,
+    limiteTexto: `${dd}/${mo} às ${hh}:${mm}`,
+    primeiraPartidaTexto: primeiraDataHoraStr
+  };
+}
 
-        <path d="M24 185 L296 185 L286 248 L160 272 L34 248 Z" fill="#15803D" stroke="url(#goldRim)" strokeWidth="5" strokeLinejoin="round" />
-        <text x="160" y="207" textAnchor="middle" fill="#FFFFFF" fontSize="18" fontWeight="900">BOLÃO DO</text>
-        <text x="160" y="238" textAnchor="middle" fill="#F8FAFC" fontSize="30" fontWeight="900">BRASILEIRÃO</text>
+function calcularPontosPartida(palpite, real, jogo, regras) {
+  if (!palpite || !real) return { pontos: 0, tipo: 'pendente' };
+  if (!ehPlacarPreenchido(palpite.mandante) || !ehPlacarPreenchido(palpite.visitante)) {
+    return { pontos: 0, tipo: 'pendente' };
+  }
+  if (!ehPlacarPreenchido(real.mandante) || !ehPlacarPreenchido(real.visitante)) {
+    return { pontos: 0, tipo: 'pendente' };
+  }
 
-        <rect x="55" y="246" width="210" height="24" rx="6" fill="#EAB308" stroke="#78350F" strokeWidth="2.5" />
-        <text x="160" y="262" textAnchor="middle" fill="#111827" fontSize="11" fontWeight="900">
-          — EDIÇÃO ESPECIAL 10 ANOS —
-        </text>
-        <circle cx="160" cy="288" r="20" fill="#FFFFFF" stroke="url(#goldRim)" strokeWidth="3.5" />
-        <polygon points="160,278 168,284 165,294 155,294 152,284" fill="#111827" />
-      </svg>
-    );
+  const pm = Number(palpite.mandante);
+  const pv = Number(palpite.visitante);
+  const rm = Number(real.mandante);
+  const rv = Number(real.visitante);
+
+  const bonus = jogo?.jogoDificil ? Number(jogo?.bonusExtra ?? regras.bonusJogoDificil ?? 3) : 0;
+
+  if (pm === rm && pv === rv) {
+    return { pontos: Number(regras.placarExato) + bonus, tipo: 'exato' };
+  }
+
+  const resPalpite = pm > pv ? 'M' : pm < pv ? 'V' : 'E';
+  const resReal = rm > rv ? 'M' : rm < rv ? 'V' : 'E';
+  const acertouResultado = resPalpite === resReal;
+  const acertouUmGol = pm === rm || pv === rv;
+
+  if (acertouResultado && acertouUmGol) {
+    return { pontos: Number(regras.casadinha) + bonus, tipo: 'casadinha' };
+  }
+
+  if (acertouResultado) {
+    return { pontos: Number(regras.placarCerto) + bonus, tipo: 'certo' };
+  }
+
+  if (acertouUmGol) {
+    return { pontos: Number(regras.golCerto) + bonus, tipo: 'gol' };
+  }
+
+  return { pontos: Number(regras.placarErrado || 0), tipo: 'errado' };
+}
+
+function calcularPontosSurpresas(aposta, gabarito, regras) {
+  if (!aposta || !gabarito) return { total: 0, alvos: 0, aleatorios: 0 };
+
+  let alvos = 0;
+  let aleatorios = 0;
+
+  const g4Palpite = aposta.g4 || [];
+  const g4Real = gabarito.g4 || [];
+  g4Palpite.forEach((clubeId, idx) => {
+    if (!clubeId) return;
+    if (g4Real[idx] === clubeId) {
+      alvos += 1;
+    } else if (g4Real.includes(clubeId)) {
+      aleatorios += 1;
+    }
+  });
+
+  const z4Palpite = aposta.z4 || [];
+  const z4Real = gabarito.z4 || [];
+  z4Palpite.forEach((clubeId, idx) => {
+    if (!clubeId) return;
+    if (z4Real[idx] === clubeId) {
+      alvos += 1;
+    } else if (z4Real.includes(clubeId)) {
+      aleatorios += 1;
+    }
+  });
+
+  if (
+    aposta.artilheiroNome &&
+    gabarito.artilheiroNome &&
+    aposta.artilheiroNome.trim().toLowerCase() === gabarito.artilheiroNome.trim().toLowerCase()
+  ) {
+    alvos += 1;
+  }
+
+  const total = alvos * Number(regras.surpresaAlvo || 10) + aleatorios * Number(regras.surpresaAleatorio || 5);
+  return { total, alvos, aleatorios };
+}
+
+function calcularTabelaClassificacao(clubes, partidasDivisao, placaresReaisDivisao) {
+  const mapa = {};
+  clubes.forEach((c) => {
+    mapa[c.id] = {
+      ...c,
+      pts: 0,
+      pj: 0,
+      vit: 0,
+      emp: 0,
+      der: 0,
+      gp: 0,
+      gc: 0,
+      sg: 0
+    };
+  });
+
+  (partidasDivisao || []).forEach((p) => {
+    const real = placaresReaisDivisao?.[p.id];
+    if (!real || !ehPlacarPreenchido(real.mandante) || !ehPlacarPreenchido(real.visitante)) return;
+
+    const gm = Number(real.mandante);
+    const gv = Number(real.visitante);
+    const mand = mapa[p.mandanteId];
+    const vis = mapa[p.visitanteId];
+    if (!mand || !vis) return;
+
+    mand.pj += 1;
+    vis.pj += 1;
+    mand.gp += gm;
+    mand.gc += gv;
+    vis.gp += gv;
+    vis.gc += gm;
+
+    if (gm > gv) {
+      mand.pts += 3;
+      mand.vit += 1;
+      vis.der += 1;
+    } else if (gm < gv) {
+      vis.pts += 3;
+      vis.vit += 1;
+      mand.der += 1;
+    } else {
+      mand.pts += 1;
+      vis.pts += 1;
+      mand.emp += 1;
+      vis.emp += 1;
+    }
+  });
+
+  return Object.values(mapa)
+    .map((t) => ({ ...t, sg: t.gp - t.gc }))
+    .sort((a, b) => {
+      if (b.pts !== a.pts) return b.pts - a.pts;
+      if (b.vit !== a.vit) return b.vit - a.vit;
+      if (b.sg !== a.sg) return b.sg - a.sg;
+      if (b.gp !== a.gp) return b.gp - a.gp;
+      return a.nome.localeCompare(b.nome, 'pt-BR');
+    });
+}
+
+// ============================================================================
+// COMPONENTES VISUAIS: BRASÃO 3D INTERATIVO E ESCUDOS DOS CLUBES
+// ============================================================================
+function BrasaoOficial10Anos({ tamanho = 'hero' }) {
+  const [rotacao, setRotacao] = useState({ x: 0, y: 0 });
+  const [imgSrc, setImgSrc] = useState(LOGO_OFICIAL_SRC);
+  const [falhouImagem, setFalhouImagem] = useState(false);
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setRotacao({ x: -y * 22, y: x * 22 });
   };
 
-  if (!comEfeito3D) {
+  const handleTouchMove = (e) => {
+    if (!e.touches || !e.touches[0]) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.touches[0].clientX - rect.left) / rect.width - 0.5;
+    const y = (e.touches[0].clientY - rect.top) / rect.height - 0.5;
+    setRotacao({ x: -y * 20, y: x * 20 });
+  };
+
+  const handleReset = () => setRotacao({ x: 0, y: 0 });
+
+  if (tamanho === 'mini') {
     return (
-      <div className={`${className} ${rounded} flex items-center justify-center select-none`}>
-        {renderEscudoConteudo()}
+      <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden border border-amber-400/50 bg-black shadow-lg shadow-emerald-950/60 flex items-center justify-center shrink-0">
+        {!falhouImagem ? (
+          <img
+            src={imgSrc}
+            alt="Bolão 10 Anos"
+            onError={() => {
+              if (imgSrc !== LOGO_FALLBACK_SRC) setImgSrc(LOGO_FALLBACK_SRC);
+              else setFalhouImagem(true);
+            }}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <Trophy className="w-5 h-5 text-amber-400" />
+        )}
       </div>
     );
   }
 
   return (
     <div
-      onMouseMove={handlePointerMove}
-      onMouseLeave={handlePointerLeave}
-      onTouchMove={handlePointerMove}
-      onTouchEnd={handlePointerLeave}
-      style={{ perspective: '1000px' }}
-      className="relative flex items-center justify-center select-none cursor-pointer"
+      onMouseMove={handleMouseMove}
+      onTouchMove={handleTouchMove}
+      onMouseLeave={handleReset}
+      onTouchEnd={handleReset}
+      style={{ perspective: '1100px' }}
+      className="relative flex items-center justify-center select-none cursor-pointer py-2"
     >
-      <style>{`
-        @keyframes brasaoFloat3D {
-          0%, 100% {
-            transform: rotateY(-7deg) rotateX(4deg) scale(1);
-            filter: drop-shadow(0 0 22px rgba(250, 204, 21, 0.35)) drop-shadow(0 0 42px rgba(16, 185, 129, 0.25));
-          }
-          50% {
-            transform: rotateY(7deg) rotateX(-4deg) scale(1.03);
-            filter: drop-shadow(0 0 34px rgba(250, 204, 21, 0.65)) drop-shadow(0 0 60px rgba(16, 185, 129, 0.45));
-          }
-        }
-        @keyframes brasaoSweepShine {
-          0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
-          25% { opacity: 0.75; }
-          55% { transform: translateX(160%) skewX(-22deg); opacity: 0; }
-          100% { transform: translateX(160%) skewX(-22deg); opacity: 0; }
-        }
-      `}</style>
-
-      {/* Halo luminoso verde e dourado com textura pontilhada */}
       <div
-        className="pointer-events-none absolute -inset-6 rounded-full opacity-80 blur-2xl transition-opacity duration-500"
+        className="absolute inset-0 rounded-full blur-2xl opacity-75 animate-pulse pointer-events-none"
         style={{
           background:
-            'radial-gradient(circle at 35% 35%, rgba(34,197,94,0.45), rgba(234,179,8,0.35) 55%, transparent 75%)'
+            'radial-gradient(circle, rgba(16,185,129,0.55) 0%, rgba(245,158,11,0.45) 48%, rgba(0,0,0,0) 75%)'
         }}
       />
       <div
-        className="pointer-events-none absolute -inset-4 rounded-3xl opacity-35"
+        className="absolute -inset-4 rounded-full opacity-35 pointer-events-none"
         style={{
-          backgroundImage: 'radial-gradient(rgba(255,255,255,0.55) 1px, transparent 1px)',
-          backgroundSize: '7px 7px',
-          maskImage: 'radial-gradient(circle, black 45%, transparent 75%)',
-          WebkitMaskImage: 'radial-gradient(circle, black 45%, transparent 75%)'
+          backgroundImage: 'radial-gradient(rgba(250, 204, 21, 0.7) 1.2px, transparent 1.2px)',
+          backgroundSize: '10px 10px',
+          maskImage: 'radial-gradient(circle, black 45%, transparent 72%)',
+          WebkitMaskImage: 'radial-gradient(circle, black 45%, transparent 72%)'
         }}
       />
 
-      {/* Container 3D do Brasão */}
       <div
         style={{
-          transform: tilt.hovered
-            ? `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg) scale(1.04)`
-            : undefined,
-          animation: tilt.hovered ? 'none' : 'brasaoFloat3D 5.5s ease-in-out infinite',
-          transition: tilt.hovered ? 'transform 120ms ease-out' : 'transform 450ms ease-out',
-          transformStyle: 'preserve-3d'
+          transform: `rotateX(${rotacao.x}deg) rotateY(${rotacao.y}deg)`,
+          transition: rotacao.x === 0 && rotacao.y === 0 ? 'transform 0.6s ease-out' : 'transform 0.08s linear'
         }}
-        className={`${className} ${rounded} relative overflow-hidden bg-black flex items-center justify-center shadow-[0_20px_60px_rgba(0,0,0,0.9)]`}
+        className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-3xl overflow-hidden border-2 border-amber-400/70 bg-black shadow-[0_20px_60px_rgba(16,185,129,0.35)]"
       >
-        {renderEscudoConteudo()}
+        {!falhouImagem ? (
+          <img
+            src={imgSrc}
+            alt="Bolão do Brasileirão - Edição Especial 10 Anos"
+            onError={() => {
+              if (imgSrc !== LOGO_FALLBACK_SRC) setImgSrc(LOGO_FALLBACK_SRC);
+              else setFalhouImagem(true);
+            }}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-emerald-900 via-slate-950 to-amber-900 p-4 text-center">
+            <Trophy className="w-16 h-16 text-amber-400 mb-2 drop-shadow" />
+            <span className="text-xs font-black tracking-widest text-emerald-300 uppercase">Desde 2017</span>
+            <span className="text-xl font-black text-white leading-tight mt-1">BOLÃO DO BRASILEIRÃO</span>
+            <span className="mt-2 px-3 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black uppercase">
+              Edição Especial 10 Anos
+            </span>
+          </div>
+        )}
 
-        {/* Reflexo dinâmico ao passar o mouse/dedo */}
         <div
-          className="pointer-events-none absolute inset-0 transition-opacity duration-300 mix-blend-screen"
+          className="absolute inset-0 pointer-events-none mix-blend-screen opacity-55"
           style={{
-            opacity: tilt.hovered ? 0.55 : 0.25,
-            background: `radial-gradient(circle at ${tilt.glareX}% ${tilt.glareY}%, rgba(255,255,255,0.85), rgba(250,204,21,0.25) 35%, transparent 68%)`
+            background: `linear-gradient(${125 + rotacao.y * 2}deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.42) 50%, rgba(255,255,255,0) 70%)`
           }}
         />
-
-        {/* Feixe de brilho metálico periódico */}
-        <div
-          className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent mix-blend-overlay"
-          style={{ animation: 'brasaoSweepShine 4.5s ease-in-out infinite' }}
-        />
       </div>
     </div>
   );
-};
-
-function calcularTabelaClassificacao(clubes, listaPartidas, modo, palpitesDoComp) {
-  const stats = {};
-  clubes.forEach((c) => {
-    stats[c.id] = {
-      clube: c,
-      pontos: 0,
-      jogos: 0,
-      vitorias: 0,
-      empates: 0,
-      derrotas: 0,
-      golsPro: 0,
-      golsContra: 0,
-      saldoGols: 0,
-      aproveitamento: 0
-    };
-  });
-
-  (listaPartidas || []).forEach((p) => {
-    let gm = null;
-    let gv = null;
-
-    if (p.finalizado && p.golsMandanteReal !== null && p.golsVisitanteReal !== null) {
-      gm = Number(p.golsMandanteReal);
-      gv = Number(p.golsVisitanteReal);
-    } else if (modo === 'SIMULADA' && ehPlacarPreenchido(palpitesDoComp?.[p.id])) {
-      gm = Number(palpitesDoComp[p.id].mandante);
-      gv = Number(palpitesDoComp[p.id].visitante);
-    }
-
-    if (gm === null || gv === null || !stats[p.mandante] || !stats[p.visitante]) return;
-
-    const mand = stats[p.mandante];
-    const visit = stats[p.visitante];
-
-    mand.jogos += 1;
-    visit.jogos += 1;
-    mand.golsPro += gm;
-    mand.golsContra += gv;
-    visit.golsPro += gv;
-    visit.golsContra += gm;
-
-    if (gm > gv) {
-      mand.pontos += 3;
-      mand.vitorias += 1;
-      visit.derrotas += 1;
-    } else if (gm < gv) {
-      visit.pontos += 3;
-      visit.vitorias += 1;
-      mand.derrotas += 1;
-    } else {
-      mand.pontos += 1;
-      visit.pontos += 1;
-      mand.empates += 1;
-      visit.empates += 1;
-    }
-  });
-
-  return Object.values(stats)
-    .map((row) => {
-      const saldoGols = row.golsPro - row.golsContra;
-      const aproveitamento = row.jogos > 0 ? Math.round((row.pontos / (row.jogos * 3)) * 100) : 0;
-      return { ...row, saldoGols, aproveitamento };
-    })
-    .sort((a, b) => {
-      if (b.pontos !== a.pontos) return b.pontos - a.pontos;
-      if (b.vitorias !== a.vitorias) return b.vitorias - a.vitorias;
-      if (b.saldoGols !== a.saldoGols) return b.saldoGols - a.saldoGols;
-      if (b.golsPro !== a.golsPro) return b.golsPro - a.golsPro;
-      return a.clube.nome.localeCompare(b.clube.nome);
-    });
 }
 
-// ============================================================================
-// COMPONENTE DE ESCUDO VETORIAL SVG AUTÊNTICO (40 CLUBES DO BRASILEIRÃO 2027)
-// ============================================================================
-const ClubCrest = ({ club, size = 'md' }) => {
-  if (!club) {
-    return (
-      <div className="w-11 h-11 rounded-full bg-slate-800/90 border border-dashed border-slate-600 flex items-center justify-center text-slate-500 shrink-0">
-        <Shield className="w-5 h-5 opacity-50" />
+function EscudoComNome({ clube, invertido = false, compacto = false }) {
+  if (!clube) return null;
+  return (
+    <div className={`flex items-center gap-2 ${invertido ? 'flex-row-reverse text-right' : 'text-left'}`}>
+      <div
+        style={{
+          background: `linear-gradient(135deg, ${clube.cor} 55%, ${clube.cor2} 140%)`
+        }}
+        className={`${
+          compacto ? 'w-7 h-7 text-[10px]' : 'w-9 h-9 sm:w-10 sm:h-10 text-xs'
+        } rounded-xl border border-white/25 shadow-md flex items-center justify-center font-black text-white shrink-0 tracking-tighter`}
+      >
+        {clube.sigla}
       </div>
-    );
-  }
-
-  const dims = {
-    sm: 'w-9 h-9',
-    md: 'w-12 h-12',
-    lg: 'w-14 h-14'
-  }[size] || 'w-12 h-12';
-
-  const clipId = `crest-clip-${club.id}-${size}`;
-
-  const renderPadraoInterno = () => {
-    switch (club.id) {
-      case 'fla':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#111111" />
-            <rect x="0" y="16" width="100" height="16" fill="#C8102E" />
-            <rect x="0" y="48" width="100" height="16" fill="#C8102E" />
-            <rect x="0" y="80" width="100" height="20" fill="#C8102E" />
-            <rect x="0" y="0" width="46" height="46" fill="#C8102E" />
-            <path d="M16 14 H30 M23 10 V36 M17 24 H29" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" />
-          </>
-        );
-      case 'pal':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#006437" />
-            <circle cx="50" cy="50" r="32" fill="#FFFFFF" />
-            <circle cx="50" cy="50" r="26" fill="#006437" />
-            <path d="M38 62 V38 H54 C60 38 60 50 54 50 H38" fill="none" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-            <polygon points="50,12 52,17 57,17 53,20 54,25 50,22 46,25 47,20 43,17 48,17" fill="#FFD100" />
-          </>
-        );
-      case 'cor':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#111111" />
-            <circle cx="50" cy="50" r="34" fill="#FFFFFF" stroke="#E4002B" strokeWidth="4" />
-            <line x1="28" y1="28" x2="72" y2="72" stroke="#E4002B" strokeWidth="4.5" strokeLinecap="round" />
-            <line x1="72" y1="28" x2="28" y2="72" stroke="#E4002B" strokeWidth="4.5" strokeLinecap="round" />
-            <path d="M50 30 V68 M38 58 C38 68 62 68 62 58 M42 40 H58" fill="none" stroke="#111111" strokeWidth="4.5" strokeLinecap="round" />
-          </>
-        );
-      case 'sao':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
-            <rect x="6" y="8" width="88" height="24" fill="#E4002B" />
-            <polygon points="12,38 47,38 47,86" fill="#E4002B" />
-            <polygon points="53,38 88,38 53,86" fill="#111111" />
-            <polygon points="34,4 36,9 41,9 37,12 38,17 34,14 30,17 31,12 27,9 32,9" fill="#FFD100" />
-            <polygon points="66,4 68,9 73,9 69,12 70,17 66,14 62,17 63,12 59,9 64,9" fill="#FFD100" />
-          </>
-        );
-      case 'san':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
-            <rect x="44" y="34" width="13" height="66" fill="#111111" />
-            <rect x="68" y="34" width="13" height="66" fill="#111111" />
-            <rect x="20" y="34" width="13" height="66" fill="#111111" />
-            <rect x="0" y="0" width="100" height="34" fill="#FFFFFF" />
-            <line x1="0" y1="34" x2="100" y2="34" stroke="#111111" strokeWidth="4" />
-            <circle cx="24" cy="18" r="10" fill="none" stroke="#111111" strokeWidth="3" />
-            <polygon points="40,8 45,14 50,6 55,14 60,8 58,18 42,18" fill="#FFD100" />
-          </>
-        );
-      case 'vas':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#111111" />
-            <polygon points="0,78 78,0 100,0 100,22 22,100 0,100" fill="#FFFFFF" />
-            <path d="M50 32 L56 44 L68 50 L56 56 L50 68 L44 56 L32 50 L44 44 Z" fill="#E4002B" />
-          </>
-        );
-      case 'cru':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#003399" />
-            <circle cx="50" cy="50" r="34" fill="none" stroke="#FFFFFF" strokeWidth="3.5" />
-            <circle cx="50" cy="28" r="4" fill="#FFFFFF" />
-            <circle cx="50" cy="72" r="4" fill="#FFFFFF" />
-            <circle cx="32" cy="48" r="4" fill="#FFFFFF" />
-            <circle cx="68" cy="48" r="4" fill="#FFFFFF" />
-            <circle cx="58" cy="56" r="3" fill="#FFFFFF" />
-          </>
-        );
-      case 'cam':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
-            <rect x="12" y="34" width="14" height="66" fill="#111111" />
-            <rect x="43" y="34" width="14" height="66" fill="#111111" />
-            <rect x="74" y="34" width="14" height="66" fill="#111111" />
-            <rect x="0" y="0" width="100" height="36" fill="#111111" />
-            <polygon points="50,6 53,14 62,14 55,19 57,27 50,22 43,27 45,19 38,14 47,14" fill="#FFD100" />
-          </>
-        );
-      case 'gre':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#0D80BF" />
-            <rect x="26" y="0" width="48" height="100" fill="#FFFFFF" />
-            <rect x="33" y="0" width="34" height="100" fill="#111111" />
-            <rect x="0" y="42" width="100" height="16" fill="#FFFFFF" />
-            <line x1="0" y1="42" x2="100" y2="42" stroke="#111111" strokeWidth="2.5" />
-            <line x1="0" y1="58" x2="100" y2="58" stroke="#111111" strokeWidth="2.5" />
-          </>
-        );
-      case 'flu':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#7F1734" />
-            <rect x="25" y="0" width="10" height="100" fill="#FFFFFF" />
-            <rect x="35" y="0" width="30" height="100" fill="#006633" />
-            <rect x="65" y="0" width="10" height="100" fill="#FFFFFF" />
-            <circle cx="50" cy="48" r="18" fill="none" stroke="#FFFFFF" strokeWidth="3" />
-          </>
-        );
-      case 'bah':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#0057B8" />
-            <circle cx="50" cy="52" r="33" fill="#FFFFFF" stroke="#E4002B" strokeWidth="5" />
-            <rect x="24" y="34" width="26" height="20" fill="#0057B8" />
-            <rect x="24" y="56" width="52" height="12" fill="#E4002B" />
-            <polygon points="50,8 53,14 60,14 54,18 56,24 50,20 44,24 46,18 40,14 47,14" fill="#FFD100" />
-          </>
-        );
-      case 'for':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
-            <rect x="0" y="0" width="100" height="32" fill="#1D4ED8" />
-            <polygon points="10,36 47,36 47,88" fill="#DC2626" />
-            <polygon points="53,36 90,36 53,88" fill="#1D4ED8" />
-            <polygon points="50,6 53,13 60,13 54,17 56,24 50,20 44,24 46,17 40,13 47,13" fill="#FFD100" />
-          </>
-        );
-      case 'cap':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#111111" />
-            <polygon points="15,85 45,15 58,15 28,85" fill="#CE181E" />
-            <polygon points="36,85 66,15 79,15 49,85" fill="#CE181E" />
-            <polygon points="57,85 87,15 98,15 68,85" fill="#CE181E" />
-          </>
-        );
-      case 'cfc':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#006341" />
-            <circle cx="50" cy="52" r="34" fill="#FFFFFF" stroke="#006341" strokeWidth="4" />
-            <rect x="16" y="42" width="68" height="20" fill="#006341" />
-            <polygon points="50,6 53,12 60,12 54,16 56,22 50,18 44,22 46,16 40,12 47,12" fill="#FFD100" />
-          </>
-        );
-      case 'rbb':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
-            <rect x="0" y="0" width="100" height="28" fill="#D4002A" />
-            <circle cx="50" cy="58" r="14" fill="#FFD100" />
-            <polygon points="22,58 46,48 44,64" fill="#D4002A" />
-            <polygon points="78,58 54,48 56,64" fill="#D4002A" />
-          </>
-        );
-      case 'bot':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#111111" />
-            <polygon
-              points="50,24 57,43 77,43 61,55 67,74 50,62 33,74 39,55 23,43 43,43"
-              fill="#FFFFFF"
-            />
-          </>
-        );
-      case 'int':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#E4002B" />
-            <circle cx="50" cy="50" r="34" fill="#FFFFFF" />
-            <circle cx="50" cy="50" r="28" fill="#E4002B" />
-            <path d="M50 26 V74 M38 36 C38 28 62 28 62 38 C62 48 38 50 38 60 C38 70 62 70 62 62" fill="none" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
-          </>
-        );
-      case 'spt':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#111111" />
-            <rect x="0" y="14" width="100" height="18" fill="#D4002A" />
-            <rect x="0" y="50" width="100" height="18" fill="#D4002A" />
-            <rect x="0" y="84" width="100" height="16" fill="#D4002A" />
-            <circle cx="50" cy="50" r="20" fill="#FFD100" stroke="#111111" strokeWidth="3" />
-            <circle cx="50" cy="50" r="10" fill="#D4002A" />
-          </>
-        );
-      case 'sta':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#111111" />
-            <rect x="0" y="0" width="100" height="32" fill="#D4002A" />
-            <rect x="0" y="32" width="100" height="12" fill="#FFFFFF" />
-            <rect x="0" y="64" width="100" height="12" fill="#FFFFFF" />
-            <rect x="0" y="76" width="100" height="24" fill="#D4002A" />
-          </>
-        );
-      case 'nau':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
-            <rect x="10" y="0" width="16" height="100" fill="#D4002A" />
-            <rect x="42" y="0" width="16" height="100" fill="#D4002A" />
-            <rect x="74" y="0" width="16" height="100" fill="#D4002A" />
-            <circle cx="50" cy="48" r="20" fill="#FFFFFF" stroke="#D4002A" strokeWidth="4" />
-          </>
-        );
-      case 'cea':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#111111" />
-            <rect x="20" y="28" width="14" height="72" fill="#FFFFFF" />
-            <rect x="43" y="28" width="14" height="72" fill="#FFFFFF" />
-            <rect x="66" y="28" width="14" height="72" fill="#FFFFFF" />
-            <polygon points="50,6 53,13 60,13 54,17 56,24 50,20 44,24 46,17 40,13 47,13" fill="#FFD100" />
-          </>
-        );
-      case 'goi':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#006633" />
-            <circle cx="50" cy="50" r="32" fill="#FFFFFF" />
-            <circle cx="50" cy="50" r="26" fill="#006633" />
-            <path d="M60 40 C52 34 38 38 38 50 C38 62 52 66 60 60 V50 H50" fill="none" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" />
-          </>
-        );
-      case 'vil':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#E4002B" />
-            <circle cx="50" cy="50" r="32" fill="#FFFFFF" />
-            <polyline points="36,38 50,66 64,38" fill="none" stroke="#E4002B" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-          </>
-        );
-      case 'juv':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
-            <rect x="12" y="0" width="16" height="100" fill="#00843D" />
-            <rect x="42" y="0" width="16" height="100" fill="#00843D" />
-            <rect x="72" y="0" width="16" height="100" fill="#00843D" />
-            <circle cx="50" cy="50" r="22" fill="#FFFFFF" stroke="#00843D" strokeWidth="4" />
-          </>
-        );
-      case 'mir':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#FFD100" />
-            <rect x="0" y="38" width="100" height="24" fill="#007A33" />
-            <circle cx="50" cy="50" r="18" fill="#FFD100" stroke="#007A33" strokeWidth="4" />
-          </>
-        );
-      case 'nov':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#FFD100" />
-            <rect x="0" y="18" width="100" height="16" fill="#111111" />
-            <rect x="0" y="50" width="100" height="16" fill="#111111" />
-            <rect x="0" y="80" width="100" height="20" fill="#111111" />
-          </>
-        );
-      case 'vit':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#111111" />
-            <rect x="0" y="0" width="100" height="22" fill="#E4002B" />
-            <rect x="0" y="42" width="100" height="20" fill="#E4002B" />
-            <rect x="0" y="80" width="100" height="20" fill="#E4002B" />
-          </>
-        );
-      case 'cri':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#FFD100" />
-            <rect x="0" y="36" width="100" height="14" fill="#FFFFFF" />
-            <rect x="0" y="50" width="100" height="50" fill="#111111" />
-          </>
-        );
-      case 'cui':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#007A33" />
-            <polygon points="0,75 75,0 100,0 100,25 25,100 0,100" fill="#FFD100" />
-          </>
-        );
-      case 'cha':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#007A33" />
-            <circle cx="50" cy="52" r="30" fill="#FFFFFF" />
-            <circle cx="50" cy="52" r="24" fill="#007A33" />
-            <polygon points="50,8 53,14 60,14 54,18 56,24 50,20 44,24 46,18 40,14 47,14" fill="#FFFFFF" />
-          </>
-        );
-      case 'rem':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#00205B" />
-            <circle cx="50" cy="50" r="30" fill="none" stroke="#FFFFFF" strokeWidth="4" />
-            <line x1="34" y1="34" x2="66" y2="66" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" />
-            <line x1="66" y1="34" x2="34" y2="66" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" />
-          </>
-        );
-      case 'ope':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#111111" />
-            <rect x="0" y="38" width="100" height="24" fill="#FFFFFF" />
-            <circle cx="50" cy="50" r="15" fill="#111111" />
-          </>
-        );
-      case 'fer':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#7F1D1D" />
-            <polygon points="0,78 78,0 100,0 100,22 22,100 0,100" fill="#FFFFFF" />
-          </>
-        );
-      case 'crb':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#D4002A" />
-            <polygon points="0,22 22,0 100,78 100,100 78,100 0,22" fill="#FFFFFF" />
-          </>
-        );
-      case 'acg':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#111111" />
-            <rect x="0" y="16" width="100" height="16" fill="#D4002A" />
-            <rect x="0" y="48" width="100" height="16" fill="#D4002A" />
-            <rect x="0" y="80" width="100" height="20" fill="#D4002A" />
-            <circle cx="50" cy="50" r="18" fill="#FFFFFF" />
-          </>
-        );
-      case 'bfp':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
-            <rect x="0" y="0" width="100" height="32" fill="#D4002A" />
-            <polygon points="10,36 47,36 47,88" fill="#111111" />
-            <polygon points="53,36 90,36 53,88" fill="#D4002A" />
-          </>
-        );
-      case 'mar':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#007A33" />
-            <rect x="30" y="0" width="40" height="100" fill="#111111" />
-            <rect x="36" y="0" width="28" height="100" fill="#FFFFFF" />
-          </>
-        );
-      case 'sbe':
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#FFD100" />
-            <polygon points="50,15 85,50 50,85 15,50" fill="#111111" />
-            <circle cx="50" cy="50" r="14" fill="#FFD100" />
-          </>
-        );
-      default:
-        return (
-          <>
-            <rect x="0" y="0" width="100" height="100" fill="#FFFFFF" />
-            <rect x="12" y="0" width="16" height="100" fill="#111111" />
-            <rect x="42" y="0" width="16" height="100" fill="#111111" />
-            <rect x="72" y="0" width="16" height="100" fill="#111111" />
-            <circle cx="50" cy="50" r="20" fill="#111111" stroke="#FFFFFF" strokeWidth="3" />
-          </>
-        );
-    }
-  };
-
-  return (
-    <div className={`${dims} shrink-0 flex items-center justify-center drop-shadow-md select-none`} title={club.nome}>
-      <svg viewBox="0 0 100 108" className="w-full h-full overflow-visible">
-        <defs>
-          <clipPath id={clipId}>
-            <path d="M50 4 L92 16 V52 C92 78 72 95 50 104 C28 95 8 78 8 52 V16 L50 4 Z" />
-          </clipPath>
-        </defs>
-
-        <g clipPath={`url(#${clipId})`}>{renderPadraoInterno()}</g>
-
-        <path
-          d="M50 4 L92 16 V52 C92 78 72 95 50 104 C28 95 8 78 8 52 V16 L50 4 Z"
-          fill="none"
-          stroke="rgba(255,255,255,0.85)"
-          strokeWidth="4.5"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <div className="min-w-0">
+        <div className={`font-bold text-slate-100 truncate ${compacto ? 'text-xs' : 'text-xs sm:text-sm'}`}>
+          {clube.nome}
+        </div>
+        {!compacto && <div className="text-[10px] font-semibold text-slate-400">{clube.sigla}</div>}
+      </div>
     </div>
   );
-};
-
-const EscudoComNome = ({ club, size = 'md', textClass = 'text-xs font-bold text-white' }) => {
-  return (
-    <div className="flex flex-col items-center justify-center text-center gap-1 min-w-0">
-      <ClubCrest club={club} size={size} />
-      <span className={`${textClass} leading-tight line-clamp-2 max-w-[105px] sm:max-w-[130px]`}>
-        {club ? club.nome : 'A definir'}
-      </span>
-    </div>
-  );
-};
-
-// ============================================================================
-// FUNÇÃO DE CÁLCULO DE PONTOS DE UMA PARTIDA (REGRAS OFICIAIS DO BOLÃO)
-// ============================================================================
-function calcularPontosPartida(partida, palpite, regrasPartidas) {
-  if (!partida.finalizado || partida.golsMandanteReal === null || partida.golsVisitanteReal === null) {
-    return { pontosBase: 0, pontosBonus: 0, total: 0, tipoAcerto: null };
-  }
-  if (!ehPlacarPreenchido(palpite)) {
-    return { pontosBase: 0, pontosBonus: 0, total: 0, tipoAcerto: 'Sem palpite' };
-  }
-
-  const pm = Number(palpite.mandante);
-  const pv = Number(palpite.visitante);
-  const rm = Number(partida.golsMandanteReal);
-  const rv = Number(partida.golsVisitanteReal);
-
-  const saldoPalpite = pm - pv;
-  const saldoReal = rm - rv;
-
-  const resultadoPalpite = saldoPalpite > 0 ? 'M' : saldoPalpite < 0 ? 'V' : 'E';
-  const resultadoReal = saldoReal > 0 ? 'M' : saldoReal < 0 ? 'V' : 'E';
-  const acertouAlgumGol = pm === rm || pv === rv;
-
-  let pontosBase = 0;
-  let tipoAcerto = 'Errou';
-
-  if (pm === rm && pv === rv) {
-    pontosBase = Number(regrasPartidas.placarExato ?? 11);
-    tipoAcerto = 'Placar Exato';
-  } else if (resultadoPalpite === resultadoReal && acertouAlgumGol) {
-    pontosBase = Number(regrasPartidas.casadinha ?? 7);
-    tipoAcerto = 'Casadinha';
-  } else if (resultadoPalpite === resultadoReal) {
-    pontosBase = Number(regrasPartidas.placarCerto ?? 6);
-    tipoAcerto = 'Placar Certo';
-  } else if (acertouAlgumGol) {
-    pontosBase = Number(regrasPartidas.golCerto ?? 1);
-    tipoAcerto = 'Gol Certo';
-  }
-
-  const pontosBonus =
-    pontosBase > 0 && partida.ehJogoDificil
-      ? Number(partida.bonusExtra ?? regrasPartidas.pontuacaoExtra ?? 3)
-      : 0;
-
-  return {
-    pontosBase,
-    pontosBonus,
-    total: pontosBase + pontosBonus,
-    tipoAcerto
-  };
 }
 
 // ============================================================================
-// FUNÇÃO DE CÁLCULO DE PONTOS DAS APOSTAS SURPRESAS
-// ============================================================================
-function calcularPontosSurpresas(apostaComp, gabaritoDivisao, pesosDivisao, turnoEncerrado = false) {
-  if (!apostaComp || !gabaritoDivisao || !pesosDivisao) {
-    return { total: 0, totalBruto: 0, detalhes: [], aguardandoTurno: !turnoEncerrado };
-  }
-
-  const ptsAlvo = Number(pesosDivisao.acertoAlvo ?? 10);
-  const ptsAleatorio = Number(pesosDivisao.acertoAleatorio ?? 5);
-  const ptsArtilheiro = Number(pesosDivisao.artilheiro ?? 10);
-
-  let totalBruto = 0;
-  const detalhes = [];
-
-  const g4Oficial = [
-    gabaritoDivisao.primeiro,
-    gabaritoDivisao.segundo,
-    gabaritoDivisao.terceiro,
-    gabaritoDivisao.quarto
-  ];
-  const g4OficialValidos = g4Oficial.filter(Boolean);
-  const g4Aposta = [
-    { pos: '1º Lugar', id: apostaComp.primeiro, oficial: gabaritoDivisao.primeiro },
-    { pos: '2º Lugar', id: apostaComp.segundo, oficial: gabaritoDivisao.segundo },
-    { pos: '3º Lugar', id: apostaComp.terceiro, oficial: gabaritoDivisao.terceiro },
-    { pos: '4º Lugar', id: apostaComp.quarto, oficial: gabaritoDivisao.quarto }
-  ];
-
-  g4Aposta.forEach((item) => {
-    if (!item.id) return;
-    if (item.oficial && item.id === item.oficial) {
-      totalBruto += ptsAlvo;
-      detalhes.push({ label: `${item.pos} (No Alvo)`, pts: ptsAlvo });
-    } else if (g4OficialValidos.includes(item.id)) {
-      totalBruto += ptsAleatorio;
-      detalhes.push({ label: `${item.pos} (Aleatório no G4)`, pts: ptsAleatorio });
-    }
-  });
-
-  const z4Oficial = gabaritoDivisao.rebaixados || ['', '', '', ''];
-  const z4OficialValidos = z4Oficial.filter(Boolean);
-  const z4Aposta = apostaComp.rebaixados || ['', '', '', ''];
-
-  z4Aposta.forEach((clubeId, idx) => {
-    if (!clubeId) return;
-    const posLabel = `${17 + idx}º (Z4)`;
-    if (z4Oficial[idx] && z4Oficial[idx] === clubeId) {
-      totalBruto += ptsAlvo;
-      detalhes.push({ label: `${posLabel} (No Alvo)`, pts: ptsAlvo });
-    } else if (z4OficialValidos.includes(clubeId)) {
-      totalBruto += ptsAleatorio;
-      detalhes.push({ label: `${posLabel} (Aleatório no Z4)`, pts: ptsAleatorio });
-    }
-  });
-
-  const artilheiroReal = (gabaritoDivisao.artilheiroNome || '').trim().toLowerCase();
-  const artilheiroAposta = (apostaComp.artilheiroNome || '').trim().toLowerCase();
-  if (artilheiroReal && artilheiroAposta && artilheiroReal === artilheiroAposta) {
-    totalBruto += ptsArtilheiro;
-    detalhes.push({ label: 'Artilheiro (No Alvo)', pts: ptsArtilheiro });
-  }
-
-  const liberado = Boolean(turnoEncerrado || pesosDivisao.turnoEncerrado);
-
-  return {
-    total: liberado ? totalBruto : 0,
-    totalBruto,
-    detalhes,
-    aguardandoTurno: !liberado
-  };
-}
-
-// ============================================================================
-// APLICAÇÃO PRINCIPAL
+// COMPONENTE PRINCIPAL DO APLICATIVO
 // ============================================================================
 export default function App() {
-  const loadInitialState = () => {
+  const carregarEstadoInicial = () => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        return JSON.parse(saved);
-      }
+      const salvo = localStorage.getItem(STORAGE_KEY);
+      if (salvo) return JSON.parse(salvo);
     } catch (e) {
-      console.error('Erro ao ler localStorage:', e);
+      console.error('Erro ao ler dados locais:', e);
     }
     return null;
   };
 
-  const savedData = useMemo(() => loadInitialState(), []);
+  const estadoSalvo = useMemo(() => carregarEstadoInicial(), []);
 
-  const [divisao, setDivisao] = useState('A');
-  const [abaAtiva, setAbaAtiva] = useState('partidas');
-  const [competidores, setCompetidores] = useState(savedData?.competidores || COMPETIDORES_INICIAIS);
-  const [competidorAtivoId, setCompetidorAtivoId] = useState(
-    savedData?.competidorAtivoId || COMPETIDORES_INICIAIS[0].id
-  );
-  const [partidas, setPartidas] = useState(savedData?.partidas || PARTIDAS_INICIAIS);
-
-  const [palpitesPartidas, setPalpitesPartidas] = useState(
-    savedData?.palpitesPartidas || PALPITES_PARTIDAS_INICIAIS
-  );
-  const [apostasSurpresas, setApostasSurpresas] = useState(
-    savedData?.apostasSurpresas || SURPRESAS_INICIAIS
-  );
-
-  const [draftPalpitesPartidas, setDraftPalpitesPartidas] = useState(
-    savedData?.palpitesPartidas || PALPITES_PARTIDAS_INICIAIS
-  );
-  const [draftApostasSurpresas, setDraftApostasSurpresas] = useState(
-    savedData?.apostasSurpresas || SURPRESAS_INICIAIS
-  );
-
-  const [hasUnsavedPartidas, setHasUnsavedPartidas] = useState(false);
-  const [hasUnsavedSurpresas, setHasUnsavedSurpresas] = useState(false);
-
-  const [regras, setRegras] = useState(savedData?.regras || REGRAS_INICIAIS);
-  const [gabaritoOficial, setGabaritoOficial] = useState(
-    savedData?.gabaritoOficial || GABARITO_OFICIAL_INICIAL
-  );
-
-  const [toast, setToast] = useState(null);
-  const [modalNovoCompetidor, setModalNovoCompetidor] = useState(false);
-  const [novoNome, setNovoNome] = useState('');
-  const [novoApelido, setNovoApelido] = useState('');
-  const [novoCelular, setNovoCelular] = useState('');
-  const [novaFoto, setNovaFoto] = useState('');
-  const [novaCor, setNovaCor] = useState('from-emerald-500 to-teal-700');
-
-  const [modalNovaPartida, setModalNovaPartida] = useState(false);
-  const [novaPartidaForm, setNovaPartidaForm] = useState({
-    mandante: 'fla',
-    visitante: 'pal',
-    rodada: 1,
-    dataIso: '2027-01-27',
-    hora: '21:30',
-    estadio: 'Maracanã',
-    ehJogoDificil: false,
-    bonusExtra: 3
-  });
-
-  const [competidorInspecionado, setCompetidorInspecionado] = useState(null);
-  const [mesCalendario2027, setMesCalendario2027] = useState(0);
-  const [dataSelecionadaCalendario, setDataSelecionadaCalendario] = useState('2027-01-27');
-  const [filtroRodadaPartidas, setFiltroRodadaPartidas] = useState(1);
-  const [blocoRodadasInicio, setBlocoRodadasInicio] = useState(1);
-  const [filtroDataPartidas, setFiltroDataPartidas] = useState('');
-  const [modoClassificacao] = useState('SIMULADA');
-
+  // Estados principais
   const [mostrarAbertura, setMostrarAbertura] = useState(true);
+  const [competidores, setCompetidores] = useState(estadoSalvo?.competidores || COMPETIDORES_INICIAIS);
+  const [usuarioLogadoId, setUsuarioLogadoId] = useState(estadoSalvo?.usuarioLogadoId || null);
 
-  const ELENCOS_ARTILHEIROS_POR_CLUBE = useMemo(
-    () => ({
-      cap: ['Pablo', 'Mastriani', 'Julimar', 'Zapelli', 'Nikão', 'Canobbio'],
-      cam: ['Hulk', 'Paulinho', 'Deyverson', 'Gustavo Scarpa', 'Eduardo Vargas', 'Alisson'],
-      bah: ['Luciano Rodríguez', 'Everaldo', 'Thaciano', 'Cauly', 'Everton Ribeiro', 'Ademir'],
-      cor: ['Yuri Alberto', 'Memphis Depay', 'Rodrigo Garro', 'Talles Magno', 'Romero', 'Pedro Raul'],
-      cfc: ['Robson', 'Matheus Frizzo', 'Lucas Ronier', 'Leandro Damião', 'Alef Manga', 'Figueiredo'],
-      cru: ['Kaio Jorge', 'Gabigol', 'Matheus Pereira', 'Dudu', 'Lautaro Díaz', 'Rafa Silva'],
-      fla: ['Pedro', 'Arrascaeta', 'Bruno Henrique', 'Gerson', 'Luiz Araújo', 'Gonzalo Plata', 'Michael'],
-      flu: ['Germán Cano', 'Kauã Elias', 'Jhon Arias', 'Ganso', 'Keno', 'Kevin Serna'],
-      for: ['Juan Martín Lucero', 'Moisés', 'Breno Lopes', 'Marinho', 'Yago Pikachu', 'Pochettino'],
-      gre: ['Martin Braithwaite', 'Diego Costa', 'Cristaldo', 'Soteldo', 'Monsalve', 'Aravena'],
-      juv: ['Gilberto', 'Lucas Barbosa', 'Erick Farias', 'Nenê', 'Jean Carlos', 'Ronnie Carrillo'],
-      mir: ['Dellatorre', 'Fernandinho', 'Chico Kim', 'Iury Castilho', 'Gabriel', 'Negueba'],
-      nov: ['Rodolfo', 'Neto Pessoa', 'Waguininho', 'Lucca', 'Marlon', 'Fabrício Daniel'],
-      pal: ['Vitor Roque', 'Estêvão', 'Flaco López', 'Raphael Veiga', 'Felipe Anderson', 'Rony', 'Maurício'],
-      rbb: ['Eduardo Sasha', 'Helinho', 'Vitinho', 'Thiago Borbas', 'Lincoln', 'Jhon Jhon'],
-      san: ['Neymar', 'Guilherme', 'Wendel Silva', 'Otero', 'Julio Furch', 'Willian Bigode'],
-      sao: ['Jonathan Calleri', 'Lucas Moura', 'Luciano', 'Ferreirinha', 'André Silva', 'Wellington Rato'],
-      vas: ['Pablo Vegetti', 'Philippe Coutinho', 'Payet', 'David', 'Adson', 'Rayan'],
-      vil: ['Alesson', 'Henrique Almeida', 'Júnior Todinho', 'Emerson Urso', 'Juan Christian', 'Igor Henrique'],
-      vit: ['Alerrandro', 'Matheuzinho', 'Osvaldo', 'Janderson', 'Carlos Eduardo', 'Everaldo'],
-      ath: ['Jonathas', 'Neto Costa', 'Welinton Torrão', 'David Braga', 'Paul Villero', 'Robinho'],
-      acg: ['Derek', 'Luiz Fernando', 'Emiliano Rodríguez', 'Shaylon', 'Alejo Cruz', 'Janderson'],
-      bot: ['Igor Jesus', 'Savarino', 'Luiz Henrique', 'Tiquinho Soares', 'Almada', 'Junior Santos'],
-      bfp: ['Alex Sandro', 'Alexandre Jesus', 'Douglas Baggio', 'Toró', 'Emerson Negueba', 'Bruno Marques'],
-      cea: ['Aylon', 'Erick Pulga', 'Saulo Mineiro', 'Lucas Mugni', 'Facundo Barceló', 'Recalde'],
-      cha: ['Mário Sérgio', 'Perotti', 'Giovanni Augusto', 'Marcinho', 'Thomás', 'Ítalo'],
-      crb: ['Anselmo Ramon', 'Léo Pereira', 'Gegê', 'Labandeira', 'Mike', 'Getúlio'],
-      cri: ['Yannick Bolasie', 'Arthur Caíke', 'Felipe Vizeu', 'Fellipe Mateus', 'Allano', 'Marquinhos Gabriel'],
-      cui: ['Isidro Pitta', 'Clayson', 'Derik Lacerda', 'Max', 'Eliel', 'Jonathan Cafú'],
-      fer: ['Carlão', 'Quirino', 'Juninho', 'Vitor Barreto', 'Vitor Prado', 'Thayllon'],
-      goi: ['Paulo Baya', 'Thiago Galhardo', 'Welliton', 'Edu', 'Régis', 'Rildo'],
-      inl: ['Rafael Silva', 'Albano', 'Quirino', 'Rhuan', 'Gustavo Bochecha', 'Kauê'],
-      int: ['Rafael Borré', 'Enner Valencia', 'Alan Patrick', 'Wesley', 'Bruno Tabata', 'Ricardo Mathias'],
-      mar: ['Moraes', 'Marlyson', 'Negueba', 'Robertinho', 'Rodrigo', 'Léo Ceará'],
-      nau: ['Paulo Sérgio', 'Bruno Mezenga', 'Patrick Allan', 'Gustavo Maia', 'Thalissinho', 'Leandro Barcia'],
-      ope: ['Daniel Lima', 'Ronaldo', 'Maxwell', 'Boschilia', 'Rodrigo Rodrigues', 'Vinícius Diniz'],
-      rem: ['Ytalo', 'Ribamar', 'Pedro Vitor', 'Jaderson', 'Kelvin', 'Marco Antônio'],
-      sta: ['Gilvan', 'Thiaguinho', 'Pedro Henrique', 'João Diogo', 'Matheus Melo', 'Lucas Siqueira'],
-      sbe: ['Kayke', 'Silvinho', 'Lucas Tocantins', 'João Carlos', 'Vitinho', 'Arthur Henrique'],
-      spt: ['Gustavo Coutinho', 'Zé Roberto', 'Lucas Lima', 'Chrystian Barletta', 'Fabricio Domínguez', 'Tití Ortiz']
-    }),
-    []
-  );
+  // Tela de Login / Cadastro / Recuperação de Senha
+  const [modoAuth, setModoAuth] = useState('login'); // 'login' | 'cadastro' | 'recuperar'
+  const [loginInput, setLoginInput] = useState('');
+  const [senhaInput, setSenhaInput] = useState('');
+  const [mostrarSenha, setMostrarSenha] = useState(false);
+  const [erroAuth, setErroAuth] = useState('');
 
-  const encerrarAbertura = () => {
-    setMostrarAbertura(false);
-  };
+  // Recuperação de Senha (mantendo apostas e histórico do usuário)
+  const [recuperarNome, setRecuperarNome] = useState('');
+  const [recuperarNovaSenha, setRecuperarNovaSenha] = useState('');
+  const [recuperarConfirmarSenha, setRecuperarConfirmarSenha] = useState('');
+
+  // Cadastro de Novo Competidor
+  const [novoNome, setNovoNome] = useState('');
+  const [novaSenha, setNovaSenha] = useState('');
+  const [novoTelefone, setNovoTelefone] = useState('');
+  const [novaFoto, setNovaFoto] = useState('');
+
+  // Navegação e Divisão
+  const [abaAtiva, setAbaAtiva] = useState('partidas');
+  const [divisao, setDivisao] = useState('A');
+
+  // Dados do Campeonato
+  const [partidas, setPartidas] = useState(estadoSalvo?.partidas || PARTIDAS_INICIAIS);
+  const [placaresReais, setPlacaresReais] = useState(estadoSalvo?.placaresReais || { A: {}, B: {} });
+  const [palpitesUsuarios, setPalpitesUsuarios] = useState(estadoSalvo?.palpitesUsuarios || { A: {}, B: {} });
+  const [surpresasUsuarios, setSurpresasUsuarios] = useState(estadoSalvo?.surpresasUsuarios || SURPRESAS_INICIAIS);
+  const [gabaritoOficial, setGabaritoOficial] = useState(estadoSalvo?.gabaritoOficial || GABARITO_OFICIAL_INICIAL);
+  const [regras, setRegras] = useState(estadoSalvo?.regras || REGRAS_INICIAIS);
+
+  // Filtros e Modais
+  const [rodadaSelecionada, setRodadaSelecionada] = useState(1);
+  const [filtroDataPartidas, setFiltroDataPartidas] = useState('');
+  const [agoraTimestamp, setAgoraTimestamp] = useState(Date.now());
+  const [mensagemToast, setMensagemToast] = useState('');
+
+  // Modal Incluir Jogo Adiado (ADM)
+  const [modalJogoAdiadoAberto, setModalJogoAdiadoAberto] = useState(false);
+  const [novoJogoRodada, setNovoJogoRodada] = useState(1);
+  const [novoJogoData, setNovoJogoData] = useState('2027-05-12');
+  const [novoJogoHora, setNovoJogoHora] = useState('21:30');
+  const [novoJogoMandante, setNovoJogoMandante] = useState('fla');
+  const [novoJogoVisitante, setNovoJogoVisitante] = useState('pal');
+
+  // Edição de Regras (ADM)
+  const [editandoRegrasAdm, setEditandoRegrasAdm] = useState(false);
+  const [novaClausulaRegra, setNovaClausulaRegra] = useState('');
+
+  // Inspeção de Ficha no Ranking (ADM)
+  const [fichaCompetidorId, setFichaCompetidorId] = useState(null);
+  const relatorioRankingRef = useRef(null);
+
+  useEffect(() => {
+    const timer = setInterval(() => setAgoraTimestamp(Date.now()), 15000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     try {
-      const payload = {
-        competidores,
-        competidorAtivoId,
-        partidas,
-        palpitesPartidas,
-        apostasSurpresas,
-        regras,
-        gabaritoOficial
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          competidores,
+          usuarioLogadoId,
+          partidas,
+          placaresReais,
+          palpitesUsuarios,
+          surpresasUsuarios,
+          gabaritoOficial,
+          regras
+        })
+      );
     } catch (e) {
-      console.error('Erro ao salvar no localStorage:', e);
+      console.error('Erro ao salvar estado:', e);
     }
-  }, [competidores, competidorAtivoId, partidas, palpitesPartidas, apostasSurpresas, regras, gabaritoOficial]);
+  }, [competidores, usuarioLogadoId, partidas, placaresReais, palpitesUsuarios, surpresasUsuarios, gabaritoOficial, regras]);
 
-  const mostrarToast = (mensagem, tipo = 'sucesso') => {
-    setToast({ mensagem, tipo });
-    setTimeout(() => {
-      setToast((prev) => (prev?.mensagem === mensagem ? null : prev));
-    }, 3200);
+  const exibirToast = (texto) => {
+    setMensagemToast(texto);
+    setTimeout(() => setMensagemToast(''), 3500);
   };
+
+  const usuarioLogado = useMemo(
+    () => competidores.find((c) => c.id === usuarioLogadoId) || null,
+    [competidores, usuarioLogadoId]
+  );
+  const isAdmin = Boolean(usuarioLogado?.isAdmin);
 
   const clubesAtuais = divisao === 'A' ? CLUBES_SERIE_A : CLUBES_SERIE_B;
   const mapaClubes = useMemo(() => {
-    const map = {};
+    const m = {};
     [...CLUBES_SERIE_A, ...CLUBES_SERIE_B].forEach((c) => {
-      map[c.id] = c;
+      m[c.id] = c;
     });
-    return map;
+    return m;
   }, []);
 
-  const competidorAtivo = useMemo(
-    () => competidores.find((c) => c.id === competidorAtivoId) || competidores[0],
-    [competidores, competidorAtivoId]
+  const statusPrazoRodadaAtual = useMemo(
+    () => verificarPrazoRodadaCBF(partidas[divisao], rodadaSelecionada, agoraTimestamp),
+    [partidas, divisao, rodadaSelecionada, agoraTimestamp]
+  );
+
+  const statusPrazoSurpresas = useMemo(
+    () => verificarPrazoRodadaCBF(partidas[divisao], 1, agoraTimestamp),
+    [partidas, divisao, agoraTimestamp]
   );
 
   // ============================================================================
-  // MANIPULAÇÃO DE PALPITES DE PARTIDAS (RASCUNHO, GRAVAR E LIMPAR)
+  // AUTENTICAÇÃO (LOGIN POR NOME E SOBRENOME + SENHA, CADASTRO E RECUPERAÇÃO)
   // ============================================================================
-  const atualizarPalpitePlacar = (partidaId, lado, valor, isDirectInput = false) => {
-    if (!competidorAtivo) return;
-    setDraftPalpitesPartidas((prev) => {
-      const compAtual = prev[competidorAtivo.id] || {};
-      const jogoAtual = compAtual[partidaId] || { mandante: '', visitante: '' };
+  const normalizarTexto = (txt = '') =>
+    txt
+      .toString()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .replace(/\s+/g, ' ')
+      .toLowerCase();
 
-      let novoValor;
-      if (isDirectInput) {
-        novoValor = valor === '' ? '' : Math.max(0, Math.min(20, parseInt(valor, 10) || 0));
-      } else {
-        const atualNum = jogoAtual[lado] === '' || jogoAtual[lado] === undefined ? 0 : Number(jogoAtual[lado]);
-        novoValor = Math.max(0, Math.min(20, atualNum + valor));
-      }
+  const handleFazerLogin = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    setErroAuth('');
+    const termo = normalizarTexto(loginInput);
+    const senhaLimpa = senhaInput.trim();
 
-      return {
-        ...prev,
-        [competidorAtivo.id]: {
-          ...compAtual,
-          [partidaId]: {
-            ...jogoAtual,
-            [lado]: novoValor
-          }
-        }
-      };
-    });
-    setHasUnsavedPartidas(true);
-  };
-
-  const handleGravarPalpitesPartidas = () => {
-    setPalpitesPartidas(draftPalpitesPartidas);
-    setHasUnsavedPartidas(false);
-    mostrarToast(`Palpites de ${competidorAtivo?.apelido} gravados com sucesso!`);
-  };
-
-  const handleLimparApostasRodada = () => {
-    if (!competidorAtivo) return;
-    const idsVisiveis = new Set(partidasFiltradas.map((p) => p.id));
-    setDraftPalpitesPartidas((prev) => {
-      const compAtual = { ...(prev[competidorAtivo.id] || {}) };
-      idsVisiveis.forEach((id) => {
-        delete compAtual[id];
-      });
-      return {
-        ...prev,
-        [competidorAtivo.id]: compAtual
-      };
-    });
-    setHasUnsavedPartidas(true);
-    mostrarToast('Placares da rodada limpos! Clique em Gravar Palpite para confirmar.');
-  };
-
-  // ============================================================================
-  // MANIPULAÇÃO DE APOSTAS SURPRESAS (RASCUNHO E GRAVAR)
-  // ============================================================================
-  const apostaSurpresaAtual = useMemo(() => {
-    return (
-      draftApostasSurpresas?.[competidorAtivo?.id]?.[divisao] || {
-        primeiro: '',
-        segundo: '',
-        terceiro: '',
-        quarto: '',
-        rebaixados: ['', '', '', ''],
-        artilheiroNome: '',
-        artilheiroClube: ''
-      }
-    );
-  }, [draftApostasSurpresas, competidorAtivo, divisao]);
-
-  const clubesSelecionadosSurpresa = useMemo(() => {
-    const lista = [
-      apostaSurpresaAtual.primeiro,
-      apostaSurpresaAtual.segundo,
-      apostaSurpresaAtual.terceiro,
-      apostaSurpresaAtual.quarto,
-      ...(apostaSurpresaAtual.rebaixados || [])
-    ].filter(Boolean);
-
-    const vistos = new Set();
-    const duplicados = new Set();
-    lista.forEach((id) => {
-      if (vistos.has(id)) duplicados.add(id);
-      vistos.add(id);
-    });
-
-    return {
-      todos: vistos,
-      duplicados: Array.from(duplicados)
-    };
-  }, [apostaSurpresaAtual]);
-
-  const atualizarApostaSurpresa = (campo, valor, indiceRebaixado = null) => {
-    if (!competidorAtivo) return;
-    setDraftApostasSurpresas((prev) => {
-      const compAtual = prev[competidorAtivo.id] || {};
-      const divAtual = compAtual[divisao] || {
-        primeiro: '',
-        segundo: '',
-        terceiro: '',
-        quarto: '',
-        rebaixados: ['', '', '', ''],
-        artilheiroNome: '',
-        artilheiroClube: ''
-      };
-
-      let novaDiv = { ...divAtual };
-      if (campo === 'rebaixados' && indiceRebaixado !== null) {
-        const novosReb = [...(divAtual.rebaixados || ['', '', '', ''])];
-        novosReb[indiceRebaixado] = valor;
-        novaDiv.rebaixados = novosReb;
-      } else {
-        novaDiv[campo] = valor;
-      }
-
-      return {
-        ...prev,
-        [competidorAtivo.id]: {
-          ...compAtual,
-          [divisao]: novaDiv
-        }
-      };
-    });
-    setHasUnsavedSurpresas(true);
-  };
-
-  const handleGravarApostasSurpresas = () => {
-    setApostasSurpresas(draftApostasSurpresas);
-    setHasUnsavedSurpresas(false);
-    mostrarToast(`Apostas Surpresas de ${competidorAtivo?.apelido} gravadas!`);
-  };
-
-  // ============================================================================
-  // MANIPULAÇÃO ADMINISTRATIVA DE PARTIDAS (PLACARES REAIS, EXTRA E NOVOS JOGOS)
-  // ============================================================================
-  const alternarJogoDificil = (div, partidaId) => {
-    setPartidas((prev) => ({
-      ...prev,
-      [div]: (prev[div] || []).map((p) =>
-        p.id === partidaId ? { ...p, ehJogoDificil: !p.ehJogoDificil } : p
-      )
-    }));
-  };
-
-  const atualizarPlacarReal = (div, partidaId, campo, valorStr) => {
-    const val = valorStr === '' ? null : Math.max(0, parseInt(valorStr, 10) || 0);
-    setPartidas((prev) => ({
-      ...prev,
-      [div]: (prev[div] || []).map((p) => {
-        if (p.id !== partidaId) return p;
-        const atualizado = { ...p, [campo]: val };
-        atualizado.finalizado =
-          atualizado.golsMandanteReal !== null && atualizado.golsVisitanteReal !== null;
-        return atualizado;
-      })
-    }));
-  };
-
-  const atualizarBonusPartida = (div, partidaId, valorStr) => {
-    const val = Math.max(1, parseInt(valorStr, 10) || 3);
-    setPartidas((prev) => ({
-      ...prev,
-      [div]: (prev[div] || []).map((p) =>
-        p.id === partidaId ? { ...p, bonusExtra: val } : p
-      )
-    }));
-  };
-
-  const handleAdicionarPartida = (e) => {
-    e.preventDefault();
-    if (novaPartidaForm.mandante === novaPartidaForm.visitante) {
-      mostrarToast('Mandante e visitante devem ser clubes diferentes!', 'erro');
+    if (!termo || !senhaLimpa) {
+      setErroAuth('Informe seu Nome e Sobrenome e a Senha para entrar.');
       return;
     }
-    const [ano, mes, dia] = novaPartidaForm.dataIso.split('-');
-    const novaPartida = {
-      id: `custom_${Date.now()}`,
-      rodada: Number(novaPartidaForm.rodada) || 1,
-      dataIso: novaPartidaForm.dataIso,
-      mandante: novaPartidaForm.mandante,
-      visitante: novaPartidaForm.visitante,
-      data: `${dia}/${mes}/${ano} • ${novaPartidaForm.hora}`,
-      estadio: novaPartidaForm.estadio || 'Estádio Oficial',
-      ehJogoDificil: Boolean(novaPartidaForm.ehJogoDificil),
-      bonusExtra: Number(novaPartidaForm.bonusExtra) || 3,
-      golsMandanteReal: null,
-      golsVisitanteReal: null,
-      finalizado: false
+
+    const listaBusca =
+      Array.isArray(competidores) && competidores.length > 0 ? competidores : COMPETIDORES_INICIAIS;
+
+    const encontrado = listaBusca.find(
+      (c) =>
+        (normalizarTexto(c.nome) === termo || (c.login && normalizarTexto(c.login) === termo)) &&
+        String(c.senha || '').trim() === senhaLimpa
+    );
+
+    if (!encontrado) {
+      setErroAuth('Nome e Sobrenome ou senha inválidos. Confira seus dados ou use "Esqueci minha senha".');
+      return;
+    }
+
+    if (!competidores.some((c) => c.id === encontrado.id)) {
+      setCompetidores((prev) => [...prev, encontrado]);
+    }
+
+    setUsuarioLogadoId(encontrado.id);
+    setAbaAtiva('partidas');
+    exibirToast(`Bem-vindo(a), ${encontrado.nome}!`);
+  };
+
+  const handleAcessoRapidoTeste = (nomeDemo, senhaDemo) => {
+    setErroAuth('');
+    setLoginInput(nomeDemo);
+    setSenhaInput(senhaDemo);
+    const termo = normalizarTexto(nomeDemo);
+    const listaBusca =
+      Array.isArray(competidores) && competidores.length > 0 ? competidores : COMPETIDORES_INICIAIS;
+    const encontrado = listaBusca.find(
+      (c) =>
+        (normalizarTexto(c.nome) === termo || (c.login && normalizarTexto(c.login) === termo)) &&
+        String(c.senha || '').trim() === senhaDemo
+    );
+    if (encontrado) {
+      setUsuarioLogadoId(encontrado.id);
+      setAbaAtiva('partidas');
+      exibirToast(`Bem-vindo(a), ${encontrado.nome}!`);
+    }
+  };
+
+  const handleCadastrarCompetidor = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    setErroAuth('');
+    const nomeLimpo = novoNome.trim().replace(/\s+/g, ' ');
+    const senhaLimpa = novaSenha.trim();
+
+    if (!nomeLimpo || !senhaLimpa) {
+      setErroAuth('Preencha Nome e Sobrenome e Senha para concluir o cadastro.');
+      return;
+    }
+    const jaExiste = competidores.some(
+      (c) => normalizarTexto(c.nome) === normalizarTexto(nomeLimpo)
+    );
+    if (jaExiste) {
+      setErroAuth('Já existe um competidor cadastrado com este Nome e Sobrenome. Use "Esqueci minha senha" para redefinir.');
+      return;
+    }
+
+    const novoComp = {
+      id: `comp-${Date.now()}`,
+      nome: nomeLimpo,
+      login: normalizarTexto(nomeLimpo),
+      senha: senhaLimpa,
+      isAdmin: false,
+      clubeCoracao: '',
+      telefone: novoTelefone,
+      foto: novaFoto
     };
 
-    setPartidas((prev) => ({
-      ...prev,
-      [divisao]: [...(prev[divisao] || []), novaPartida]
-    }));
-    setModalNovaPartida(false);
-    mostrarToast('Jogo incluído com sucesso na tabela!');
+    setCompetidores((prev) => [...prev, novoComp]);
+    setUsuarioLogadoId(novoComp.id);
+    setAbaAtiva('partidas');
+    setNovoNome('');
+    setNovaSenha('');
+    setNovoTelefone('');
+    setNovaFoto('');
+    exibirToast(`Cadastro realizado! Bem-vindo ao Bolão 2027, ${novoComp.nome}!`);
   };
 
-  // ============================================================================
-  // CÁLCULO CONSOLIDADO DO RANKING GERAL COM CRITÉRIOS OFICIAIS DE DESEMPATE
-  // ============================================================================
-  const rankingCalculado = useMemo(() => {
-    const listaPartidas = partidas[divisao] || [];
-    const jogos19Turno = listaPartidas.filter((p) => Number(p.rodada) === 19);
-    const turnoAutomaticoEncerrado =
-      jogos19Turno.length > 0 && jogos19Turno.every((p) => p.finalizado);
-    const turnoEncerrado = Boolean(
-      regras.surpresas[divisao]?.turnoEncerrado || turnoAutomaticoEncerrado
-    );
+  const handleRedefinirSenha = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    setErroAuth('');
+    const termo = normalizarTexto(recuperarNome);
+    const nova = recuperarNovaSenha.trim();
+    const confirmacao = recuperarConfirmarSenha.trim();
 
-    const ordenados = competidores
-      .map((comp) => {
-        let ptsJogosBase = 0;
-        let ptsBonusDificeis = 0;
-        let acertosExatos = 0;
-        let acertosCasadinha = 0;
-        let acertosPlacarCerto = 0;
-        let acertosGolCerto = 0;
-
-        const palpitesComp = palpitesPartidas[comp.id] || {};
-
-        listaPartidas.forEach((p) => {
-          const res = calcularPontosPartida(p, palpitesComp[p.id], regras.partidas);
-          ptsJogosBase += res.pontosBase;
-          ptsBonusDificeis += res.pontosBonus;
-          if (res.tipoAcerto === 'Placar Exato') acertosExatos += 1;
-          else if (res.tipoAcerto === 'Casadinha') acertosCasadinha += 1;
-          else if (res.tipoAcerto === 'Placar Certo') acertosPlacarCerto += 1;
-          else if (res.tipoAcerto === 'Gol Certo') acertosGolCerto += 1;
-        });
-
-        const surpComp = apostasSurpresas?.[comp.id]?.[divisao];
-        const resSurp = calcularPontosSurpresas(
-          surpComp,
-          gabaritoOficial[divisao],
-          regras.surpresas[divisao],
-          turnoEncerrado
-        );
-        const ptsSurpresas = resSurp.total;
-        const totalGeral = ptsJogosBase + ptsBonusDificeis + ptsSurpresas;
-
-        return {
-          ...comp,
-          ptsJogosBase,
-          ptsBonusDificeis,
-          ptsSurpresas,
-          ptsSurpresasPrevia: resSurp.totalBruto,
-          aguardandoTurnoSurpresas: resSurp.aguardandoTurno,
-          detalhesSurpresas: resSurp.detalhes,
-          acertosExatos,
-          acertosCasadinha,
-          acertosPlacarCerto,
-          acertosGolCerto,
-          totalGeral
-        };
-      })
-      .sort((a, b) => {
-        if (b.totalGeral !== a.totalGeral) return b.totalGeral - a.totalGeral;
-        if (b.acertosExatos !== a.acertosExatos) return b.acertosExatos - a.acertosExatos;
-        if (b.acertosCasadinha !== a.acertosCasadinha) return b.acertosCasadinha - a.acertosCasadinha;
-        if (b.acertosPlacarCerto !== a.acertosPlacarCerto) return b.acertosPlacarCerto - a.acertosPlacarCerto;
-        if (b.acertosGolCerto !== a.acertosGolCerto) return b.acertosGolCerto - a.acertosGolCerto;
-        return b.ptsSurpresas - a.ptsSurpresas;
-      });
-
-    return ordenados.map((comp) => {
-      const empatadosComEle = ordenados.filter(
-        (outro) =>
-          outro.totalGeral === comp.totalGeral &&
-          outro.acertosExatos === comp.acertosExatos &&
-          outro.acertosCasadinha === comp.acertosCasadinha &&
-          outro.acertosPlacarCerto === comp.acertosPlacarCerto &&
-          outro.acertosGolCerto === comp.acertosGolCerto &&
-          outro.ptsSurpresas === comp.ptsSurpresas
-      );
-
-      const primeiraPosicaoGrupo = ordenados.findIndex(
-        (outro) =>
-          outro.totalGeral === comp.totalGeral &&
-          outro.acertosExatos === comp.acertosExatos &&
-          outro.acertosCasadinha === comp.acertosCasadinha &&
-          outro.acertosPlacarCerto === comp.acertosPlacarCerto &&
-          outro.acertosGolCerto === comp.acertosGolCerto &&
-          outro.ptsSurpresas === comp.ptsSurpresas
-      );
-
-      return {
-        ...comp,
-        posicaoOficial: primeiraPosicaoGrupo + 1,
-        empatadoTotal: empatadosComEle.length > 1,
-        qtdEmpatados: empatadosComEle.length
-      };
-    });
-  }, [competidores, partidas, palpitesPartidas, apostasSurpresas, regras, gabaritoOficial, divisao]);
-
-  // Cálculo de Evolução ao longo do campeonato (acumulado por rodada) e na rodada
-  const evolucaoCompetidores = useMemo(() => {
-    const listaPartidas = partidas[divisao] || [];
-    const rodadasUnicas = Array.from(new Set(listaPartidas.map((p) => Number(p.rodada) || 1))).sort(
-      (a, b) => a - b
-    );
-    const rodadasEixo = rodadasUnicas.length > 0 ? rodadasUnicas : [1];
-
-    const seriesPorCompetidor = competidores.map((comp) => {
-      const palpitesComp = palpitesPartidas[comp.id] || {};
-      let acumulado = 0;
-
-      const historicoRodadas = rodadasEixo.map((rod) => {
-        const jogosRodada = listaPartidas.filter((p) => (Number(p.rodada) || 1) === rod);
-        let pontosRodada = 0;
-        jogosRodada.forEach((p) => {
-          const res = calcularPontosPartida(p, palpitesComp[p.id], regras.partidas);
-          pontosRodada += res.total;
-        });
-        acumulado += pontosRodada;
-        return {
-          rodada: rod,
-          pontosRodada,
-          acumulado
-        };
-      });
-
-      const jogos19 = listaPartidas.filter((p) => Number(p.rodada) === 19);
-      const turnoEnc = Boolean(
-        regras.surpresas[divisao]?.turnoEncerrado ||
-          (jogos19.length > 0 && jogos19.every((p) => p.finalizado))
-      );
-      const surpComp = apostasSurpresas?.[comp.id]?.[divisao];
-      const ptsSurp = calcularPontosSurpresas(
-        surpComp,
-        gabaritoOficial[divisao],
-        regras.surpresas[divisao],
-        turnoEnc
-      ).total;
-
-      if (historicoRodadas.length > 0) {
-        historicoRodadas[historicoRodadas.length - 1].acumulado += ptsSurp;
-      }
-
-      const primeiroAcum = historicoRodadas[0]?.acumulado || 0;
-      const ultimoAcum = historicoRodadas[historicoRodadas.length - 1]?.acumulado || 0;
-      const ganhoCampeonato =
-        historicoRodadas.length > 1 ? ultimoAcum - primeiroAcum : ultimoAcum;
-
-      const rodadaRef =
-        filtroRodadaPartidas !== 'TODAS'
-          ? Number(filtroRodadaPartidas)
-          : rodadasEixo[rodadasEixo.length - 1];
-      const dadoRodadaRef =
-        historicoRodadas.find((h) => h.rodada === rodadaRef) ||
-        historicoRodadas[historicoRodadas.length - 1];
-
-      return {
-        competidor: comp,
-        historicoRodadas,
-        ganhoCampeonato,
-        pontosNaRodada: dadoRodadaRef?.pontosRodada || 0,
-        rodadaReferencia: dadoRodadaRef?.rodada || 1,
-        totalFinal: ultimoAcum
-      };
-    });
-
-    const maiorEvolucaoCamp = [...seriesPorCompetidor].sort(
-      (a, b) => b.ganhoCampeonato - a.ganhoCampeonato || b.totalFinal - a.totalFinal
-    )[0];
-
-    const destaqueRodada = [...seriesPorCompetidor].sort(
-      (a, b) => b.pontosNaRodada - a.pontosNaRodada || b.totalFinal - a.totalFinal
-    )[0];
-
-    const maxAcumulado = Math.max(
-      10,
-      ...seriesPorCompetidor.flatMap((s) => s.historicoRodadas.map((h) => h.acumulado))
-    );
-    const maxRodada = Math.max(10, ...seriesPorCompetidor.map((s) => s.pontosNaRodada));
-
-    return {
-      rodadasEixo,
-      seriesPorCompetidor,
-      maiorEvolucaoCamp,
-      destaqueRodada,
-      maxAcumulado,
-      maxRodada
-    };
-  }, [
-    competidores,
-    partidas,
-    divisao,
-    palpitesPartidas,
-    regras,
-    apostasSurpresas,
-    gabaritoOficial,
-    filtroRodadaPartidas
-  ]);
-
-  const handleResetarTudo = () => {
-    localStorage.removeItem(STORAGE_KEY);
-    setCompetidores(COMPETIDORES_INICIAIS);
-    setCompetidorAtivoId(COMPETIDORES_INICIAIS[0].id);
-    setPartidas(PARTIDAS_INICIAIS);
-    setPalpitesPartidas(PALPITES_PARTIDAS_INICIAIS);
-    setDraftPalpitesPartidas(PALPITES_PARTIDAS_INICIAIS);
-    setApostasSurpresas(SURPRESAS_INICIAIS);
-    setDraftApostasSurpresas(SURPRESAS_INICIAIS);
-    setHasUnsavedPartidas(false);
-    setHasUnsavedSurpresas(false);
-    setRegras(REGRAS_INICIAIS);
-    setGabaritoOficial(GABARITO_OFICIAL_INICIAL);
-    setFiltroRodadaPartidas(1);
-    setFiltroDataPartidas('');
-    mostrarToast('Dados 2027 restaurados com placares vazios!');
-  };
-
-  const tabelaClassificacao = useMemo(() => {
-    const palpitesDoComp = draftPalpitesPartidas?.[competidorAtivo?.id] || {};
-    return calcularTabelaClassificacao(
-      clubesAtuais,
-      partidas[divisao] || [],
-      modoClassificacao,
-      palpitesDoComp
-    );
-  }, [clubesAtuais, partidas, divisao, modoClassificacao, draftPalpitesPartidas, competidorAtivo]);
-
-  const partidasFiltradas = useMemo(() => {
-    const lista = partidas[divisao] || [];
-    return lista.filter((p) => {
-      if (filtroDataPartidas && p.dataIso !== filtroDataPartidas) return false;
-      if (filtroRodadaPartidas !== 'TODAS' && Number(p.rodada) !== Number(filtroRodadaPartidas)) {
-        return false;
-      }
-      return true;
-    });
-  }, [partidas, divisao, filtroRodadaPartidas, filtroDataPartidas]);
-
-  const rodadasDisponiveis = useMemo(() => {
-    const lista = partidas[divisao] || [];
-    const maxRodadaPartidas = lista.reduce((acc, p) => Math.max(acc, Number(p.rodada) || 1), 1);
-    const totalRodadas = Math.max(38, maxRodadaPartidas);
-    const fim = Math.min(totalRodadas, blocoRodadasInicio + 7);
-    const arr = [];
-    for (let r = blocoRodadasInicio; r <= fim; r++) {
-      arr.push(r);
+    if (!termo || !nova || !confirmacao) {
+      setErroAuth('Informe seu Nome e Sobrenome e preencha a nova senha.');
+      return;
     }
-    return arr;
-  }, [partidas, divisao, blocoRodadasInicio]);
-
-  useEffect(() => {
-    const lista = partidas[divisao] || [];
-    const fimBlocoAtual = blocoRodadasInicio + 7;
-    const jogosFimBloco = lista.filter((p) => Number(p.rodada) === fimBlocoAtual);
-    if (
-      jogosFimBloco.length > 0 &&
-      jogosFimBloco.every((p) => p.finalizado) &&
-      fimBlocoAtual < 38
-    ) {
-      const proximoInicio = fimBlocoAtual + 1;
-      setBlocoRodadasInicio(proximoInicio);
-      setFiltroRodadaPartidas(proximoInicio);
+    if (nova !== confirmacao) {
+      setErroAuth('A nova senha e a confirmação não conferem.');
+      return;
     }
-  }, [partidas, divisao, blocoRodadasInicio]);
 
-  const formatarCelular = (valor) => {
-    const nums = valor.replace(/\D/g, '').slice(0, 11);
-    if (nums.length <= 2) return nums;
-    if (nums.length <= 7) return `(${nums.slice(0, 2)}) ${nums.slice(2)}`;
-    return `(${nums.slice(0, 2)}) ${nums.slice(2, 7)}-${nums.slice(7)}`;
+    const usuarioAlvo = competidores.find(
+      (c) => normalizarTexto(c.nome) === termo || (c.login && normalizarTexto(c.login) === termo)
+    );
+
+    if (!usuarioAlvo) {
+      setErroAuth('Competidor não encontrado. Verifique se digitou Nome e Sobrenome exatamente como cadastrado.');
+      return;
+    }
+
+    setCompetidores((prev) =>
+      prev.map((c) => (c.id === usuarioAlvo.id ? { ...c, senha: nova } : c))
+    );
+
+    setUsuarioLogadoId(usuarioAlvo.id);
+    setAbaAtiva('partidas');
+    setRecuperarNome('');
+    setRecuperarNovaSenha('');
+    setRecuperarConfirmarSenha('');
+    setModoAuth('login');
+    exibirToast(`Senha redefinida com sucesso! Suas apostas foram mantidas, ${usuarioAlvo.nome}!`);
   };
 
-  const handleSelecionarFotoCompetidor = (e) => {
+  const handleUploadFoto = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      mostrarToast('Selecione um arquivo de imagem válido.', 'erro');
-      return;
-    }
     const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const maxDim = 200;
-        const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        setNovaFoto(canvas.toDataURL('image/jpeg', 0.85));
-      };
-      img.src = ev.target.result;
+    reader.onload = () => {
+      if (typeof reader.result === 'string') setNovaFoto(reader.result);
     };
     reader.readAsDataURL(file);
   };
 
-  const handleCriarCompetidor = (e) => {
-    e.preventDefault();
-    const nomeLimpo = novoNome.trim();
-    if (!nomeLimpo) return;
-    const novoComp = {
-      id: `comp_${Date.now()}`,
-      nome: nomeLimpo,
-      apelido: novoApelido.trim() || nomeLimpo.split(' ')[0],
-      celular: novoCelular.trim(),
-      fotoUrl: novaFoto,
-      corAvatar: novaCor
-    };
-    setCompetidores((prev) => [...prev, novoComp]);
-    setCompetidorAtivoId(novoComp.id);
-    setNovoNome('');
-    setNovoApelido('');
-    setNovoCelular('');
-    setNovaFoto('');
-    setModalNovoCompetidor(false);
-    mostrarToast(`Competidor ${novoComp.nome} cadastrado!`);
+  const handleLogout = () => {
+    setUsuarioLogadoId(null);
+    setLoginInput('');
+    setSenhaInput('');
+    setAbaAtiva('partidas');
   };
 
-  const handleSelecionarClubeArtilheiro = (clubeId) => {
-    atualizarApostaSurpresa('artilheiroClube', clubeId);
-    const elencoNovoClube = ELENCOS_ARTILHEIROS_POR_CLUBE[clubeId] || [];
-    if (
-      apostaSurpresaAtual.artilheiroNome &&
-      !elencoNovoClube.includes(apostaSurpresaAtual.artilheiroNome)
-    ) {
-      atualizarApostaSurpresa('artilheiroNome', '');
+  // ============================================================================
+  // MANIPULAÇÃO DE PALPITES (ABA PARTIDAS - SOMENTE DO USUÁRIO LOGADO)
+  // ============================================================================
+  const atualizarPalpiteUsuario = (jogoId, lado, valor) => {
+    if (!usuarioLogado) return;
+    if (statusPrazoRodadaAtual.travado) {
+      exibirToast('Prazo encerrado! As apostas foram travadas 5 minutos antes da 1ª partida da rodada.');
+      return;
     }
+
+    const limpo = valor === '' ? '' : Math.max(0, Math.min(99, Number(valor)));
+    setPalpitesUsuarios((prev) => {
+      const divAtual = prev[divisao] || {};
+      const userAtual = divAtual[usuarioLogado.id] || {};
+      const jogoAtual = userAtual[jogoId] || { mandante: '', visitante: '' };
+      return {
+        ...prev,
+        [divisao]: {
+          ...divAtual,
+          [usuarioLogado.id]: {
+            ...userAtual,
+            [jogoId]: {
+              ...jogoAtual,
+              [lado]: limpo
+            }
+          }
+        }
+      };
+    });
   };
 
   // ============================================================================
-  // RENDERIZAÇÃO
+  // MANIPULAÇÃO DE APOSTAS SURPRESAS
   // ============================================================================
-  return (
-    <div className="min-h-screen bg-[#060911] text-slate-100 flex flex-col font-sans pb-28 selection:bg-emerald-500 selection:text-slate-950 relative overflow-x-hidden">
-      {/* LUZES AMBIENTAIS MODERNAS & PAPEL DE PAREDE FIXO */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[680px] h-[340px] rounded-full bg-emerald-500/[0.08] blur-[130px]" />
-        <div className="absolute bottom-20 right-[-120px] w-[420px] h-[420px] rounded-full bg-amber-500/[0.06] blur-[130px]" />
-        <div className="w-full h-full flex items-center justify-center opacity-[0.065] scale-110 sm:scale-125">
-          <BrasaoOficial10Anos className="w-[340px] h-[340px] sm:w-[560px] sm:h-[560px]" rounded="rounded-3xl" />
+  const minhaApostaSurpresa = useMemo(() => {
+    if (!usuarioLogado) return { g4: ['', '', '', ''], z4: ['', '', '', ''], artilheiroClube: '', artilheiroNome: '', travado: false };
+    return (
+      surpresasUsuarios?.[divisao]?.[usuarioLogado.id] || {
+        g4: ['', '', '', ''],
+        z4: ['', '', '', ''],
+        artilheiroClube: '',
+        artilheiroNome: '',
+        travado: false
+      }
+    );
+  }, [surpresasUsuarios, divisao, usuarioLogado]);
+
+  const surpresaBloqueadaParaEdicao = Boolean(minhaApostaSurpresa.travado) || statusPrazoSurpresas.travado;
+
+  const atualizarMinhaSurpresa = (campo, valor, indice = null) => {
+    if (!usuarioLogado || surpresaBloqueadaParaEdicao) return;
+    setSurpresasUsuarios((prev) => {
+      const divAtual = prev[divisao] || {};
+      const atual = divAtual[usuarioLogado.id] || {
+        g4: ['', '', '', ''],
+        z4: ['', '', '', ''],
+        artilheiroClube: '',
+        artilheiroNome: '',
+        travado: false
+      };
+
+      if (campo === 'g4' || campo === 'z4') {
+        const copia = [...(atual[campo] || ['', '', '', ''])];
+        copia[indice] = valor;
+        return {
+          ...prev,
+          [divisao]: {
+            ...divAtual,
+            [usuarioLogado.id]: { ...atual, [campo]: copia }
+          }
+        };
+      }
+
+      return {
+        ...prev,
+        [divisao]: {
+          ...divAtual,
+          [usuarioLogado.id]: { ...atual, [campo]: valor }
+        }
+      };
+    });
+  };
+
+  const handleConfirmarETravarSurpresa = () => {
+    if (!usuarioLogado || surpresaBloqueadaParaEdicao) return;
+    const g4Ok = (minhaApostaSurpresa.g4 || []).filter(Boolean).length === 4;
+    const z4Ok = (minhaApostaSurpresa.z4 || []).filter(Boolean).length === 4;
+    const artOk = Boolean(minhaApostaSurpresa.artilheiroNome?.trim());
+
+    if (!g4Ok || !z4Ok || !artOk) {
+      exibirToast('Preencha os 4 clubes do G4, os 4 clubes do Z4 e o Artilheiro antes de enviar!');
+      return;
+    }
+
+    setSurpresasUsuarios((prev) => {
+      const divAtual = prev[divisao] || {};
+      const atual = divAtual[usuarioLogado.id] || minhaApostaSurpresa;
+      return {
+        ...prev,
+        [divisao]: {
+          ...divAtual,
+          [usuarioLogado.id]: { ...atual, travado: true }
+        }
+      };
+    });
+    exibirToast('Apostas Surpresas enviadas e travadas oficialmente conforme regulamento!');
+  };
+
+  // ============================================================================
+  // AÇÕES EXCLUSIVAS DO ADMINISTRADOR (ADM)
+  // ============================================================================
+  const handleIncluirJogoAdiado = (e) => {
+    e.preventDefault();
+    if (!isAdmin) return;
+    if (novoJogoMandante === novoJogoVisitante) {
+      exibirToast('Selecione clubes diferentes para Mandante e Visitante.');
+      return;
+    }
+    const novoJogo = {
+      id: `${divisao}-adiado-${Date.now()}`,
+      rodada: Number(novoJogoRodada),
+      data: novoJogoData,
+      hora: novoJogoHora,
+      mandanteId: novoJogoMandante,
+      visitanteId: novoJogoVisitante,
+      jogoDificil: false,
+      bonusExtra: 0,
+      adiado: true
+    };
+    setPartidas((prev) => ({
+      ...prev,
+      [divisao]: [...(prev[divisao] || []), novoJogo]
+    }));
+    setModalJogoAdiadoAberto(false);
+    exibirToast('Jogo adiado incluído na tabela oficial!');
+  };
+
+  const atualizarPlacarRealAdm = (jogoId, lado, valor) => {
+    if (!isAdmin) return;
+    const limpo = valor === '' ? '' : Math.max(0, Math.min(99, Number(valor)));
+    setPlacaresReais((prev) => {
+      const divAtual = prev[divisao] || {};
+      const jogoAtual = divAtual[jogoId] || { mandante: '', visitante: '' };
+      return {
+        ...prev,
+        [divisao]: {
+          ...divAtual,
+          [jogoId]: { ...jogoAtual, [lado]: limpo }
+        }
+      };
+    });
+  };
+
+  const alternarJogoDificilAdm = (jogoId) => {
+    if (!isAdmin) return;
+    setPartidas((prev) => ({
+      ...prev,
+      [divisao]: (prev[divisao] || []).map((p) => {
+        if (p.id !== jogoId) return p;
+        const proximoStatus = !p.jogoDificil;
+        return {
+          ...p,
+          jogoDificil: proximoStatus,
+          bonusExtra: proximoStatus ? Number(regras.bonusJogoDificil || 3) : 0
+        };
+      })
+    }));
+  };
+
+  // ============================================================================
+  // CÁLCULO DO RANKING OFICIAL (ORDEM NUMÉRICA E ALFABÉTICA + DESEMPATES)
+  // ============================================================================
+  const rankingCalculado = useMemo(() => {
+    const listaJogos = partidas[divisao] || [];
+    const reaisDiv = placaresReais[divisao] || {};
+    const palpitesDiv = palpitesUsuarios[divisao] || {};
+    const surpresasDiv = surpresasUsuarios[divisao] || {};
+    const gabaritoDiv = gabaritoOficial[divisao];
+
+    const lista = competidores.map((comp) => {
+      let pontosPartidas = 0;
+      let exatos = 0;
+      let casadinhas = 0;
+      let certos = 0;
+      let gols = 0;
+
+      const palpitesDoComp = palpitesDiv[comp.id] || {};
+      listaJogos.forEach((jogo) => {
+        const res = calcularPontosPartida(palpitesDoComp[jogo.id], reaisDiv[jogo.id], jogo, regras);
+        pontosPartidas += res.pontos;
+        if (res.tipo === 'exato') exatos += 1;
+        else if (res.tipo === 'casadinha') casadinhas += 1;
+        else if (res.tipo === 'certo') certos += 1;
+        else if (res.tipo === 'gol') gols += 1;
+      });
+
+      const surpresaCalc = calcularPontosSurpresas(surpresasDiv[comp.id], gabaritoDiv, regras);
+      const pontosSurpresaSomados = regras.turnoEncerrado ? surpresaCalc.total : 0;
+      const totalPontos = pontosPartidas + pontosSurpresaSomados;
+
+      return {
+        ...comp,
+        totalPontos,
+        pontosPartidas,
+        pontosSurpresaPrevistos: surpresaCalc.total,
+        pontosSurpresaSomados,
+        exatos,
+        casadinhas,
+        certos,
+        gols
+      };
+    });
+
+    return lista.sort((a, b) => {
+      if (b.totalPontos !== a.totalPontos) return b.totalPontos - a.totalPontos;
+      if (b.exatos !== a.exatos) return b.exatos - a.exatos;
+      if (b.casadinhas !== a.casadinhas) return b.casadinhas - a.casadinhas;
+      if (b.certos !== a.certos) return b.certos - a.certos;
+      if (b.gols !== a.gols) return b.gols - a.gols;
+      if (b.pontosSurpresaSomados !== a.pontosSurpresaSomados) {
+        return b.pontosSurpresaSomados - a.pontosSurpresaSomados;
+      }
+      return a.nome.localeCompare(b.nome, 'pt-BR');
+    });
+  }, [competidores, partidas, divisao, placaresReais, palpitesUsuarios, surpresasUsuarios, gabaritoOficial, regras]);
+
+  const dadosGraficoEvolucao = useMemo(() => {
+    const listaJogos = partidas[divisao] || [];
+    const reaisDiv = placaresReais[divisao] || {};
+    const palpitesDiv = palpitesUsuarios[divisao] || {};
+    const rodadasDisponiveis = [...new Set(listaJogos.map((j) => j.rodada))].sort((a, b) => a - b);
+
+    const acumulados = {};
+    competidores.forEach((c) => {
+      acumulados[c.id] = 0;
+    });
+
+    return rodadasDisponiveis.map((rod) => {
+      const pontoGrafico = { rodada: `Rodada ${rod}` };
+      const jogosRod = listaJogos.filter((j) => j.rodada === rod);
+
+      competidores.forEach((comp) => {
+        let ptsRodada = 0;
+        const palpitesComp = palpitesDiv[comp.id] || {};
+        jogosRod.forEach((jogo) => {
+          ptsRodada += calcularPontosPartida(palpitesComp[jogo.id], reaisDiv[jogo.id], jogo, regras).pontos;
+        });
+        acumulados[comp.id] += ptsRodada;
+        pontoGrafico[obterIniciais(comp.nome)] = acumulados[comp.id];
+      });
+
+      return pontoGrafico;
+    });
+  }, [partidas, divisao, placaresReais, palpitesUsuarios, competidores, regras]);
+
+  const tabelaClassificacao = useMemo(
+    () => calcularTabelaClassificacao(clubesAtuais, partidas[divisao], placaresReais[divisao]),
+    [clubesAtuais, partidas, divisao, placaresReais]
+  );
+
+  // ============================================================================
+  // EXPORTAÇÃO DE RELATÓRIO (IMAGEM PNG E PDF) NA ABA RANKING (SOMENTE ADM)
+  // ============================================================================
+  const handleExportarRelatorioImagem = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+    grad.addColorStop(0, '#020617');
+    grad.addColorStop(0.5, '#064e3b');
+    grad.addColorStop(1, '#020617');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1080, 1350);
+
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText('BOLÃO DO BRASILEIRÃO 2027 • EDIÇÃO ESPECIAL 10 ANOS', 60, 80);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 44px sans-serif';
+    ctx.fillText(`Relatório Oficial & Desempenho • Série ${divisao}`, 60, 135);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '22px sans-serif';
+    ctx.fillText(`Gerado em ${new Date().toLocaleString('pt-BR')} • Rodada ${rodadaSelecionada}`, 60, 175);
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.fillRect(60, 215, 960, 620);
+
+    ctx.fillStyle = '#34d399';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText('CLASSIFICAÇÃO GERAL DOS COMPETIDORES', 90, 265);
+
+    rankingCalculado.forEach((comp, idx) => {
+      const y = 325 + idx * 68;
+      ctx.fillStyle = idx === 0 ? '#fbbf24' : '#e2e8f0';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText(`${idx + 1}º  ${comp.nome} (${obterIniciais(comp.nome)})`, 90, y);
+
+      ctx.fillStyle = '#34d399';
+      ctx.fillText(`${comp.totalPontos} pts`, 700, y);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '20px sans-serif';
+      ctx.fillText(`Exatos: ${comp.exatos} | Casad.: ${comp.casadinhas}`, 820, y);
+    });
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.fillRect(60, 870, 960, 400);
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillText(`EVOLUÇÃO ACUMULADA ATÉ A RODADA ${rodadaSelecionada}`, 90, 920);
+
+    const maxPts = Math.max(10, ...rankingCalculado.map((c) => c.totalPontos));
+    rankingCalculado.slice(0, 6).forEach((comp, idx) => {
+      const y = 975 + idx * 46;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText(obterIniciais(comp.nome), 90, y);
+
+      const largura = Math.max(20, (comp.totalPontos / maxPts) * 680);
+      ctx.fillStyle = idx === 0 ? '#fbbf24' : '#10b981';
+      ctx.fillRect(170, y - 18, largura, 24);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(`${comp.totalPontos} pts`, 170 + largura + 16, y);
+    });
+
+    const link = document.createElement('a');
+    link.download = `relatorio-bolao-2027-serie-${divisao}-rodada-${rodadaSelecionada}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    exibirToast('Imagem PNG do relatório baixada com sucesso!');
+  };
+
+  const handleExportarRelatorioPDF = () => {
+    window.print();
+    exibirToast('Abrindo janela para salvar o relatório em PDF!');
+  };
+
+  // ============================================================================
+  // TELA 1: ABERTURA OFICIAL COM BRASÃO 3D E MENSAGEM DE AMIZADE
+  // ============================================================================
+  if (mostrarAbertura) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+        <div
+          className="absolute inset-0 pointer-events-none opacity-40"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 25%, rgba(16, 185, 129, 0.35), transparent 55%), radial-gradient(circle at 50% 80%, rgba(245, 158, 11, 0.25), transparent 60%)'
+          }}
+        />
+
+        <div className="relative z-10 max-w-lg w-full bg-slate-900/80 backdrop-blur-xl border border-emerald-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-5">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold uppercase tracking-wider">
+            <Sparkles className="w-3.5 h-3.5" />
+            Desde 2017 • Celebrando 10 Anos
+          </div>
+
+          <BrasaoOficial10Anos tamanho="hero" />
+
+          <div className="space-y-2">
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+              Bolão dos Amigos <span className="text-amber-400">2027</span>
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+              “Mais do que cravar placares ou disputar a liderança, este bolão celebra{' '}
+              <span className="text-emerald-400 font-bold">10 anos de amizade, resenha e parceria</span>. Que cada
+              rodada seja motivo de boas risadas, emoção a cada gol e muita diversão entre amigos!”
+            </p>
+          </div>
+
+          <button
+            onClick={() => setMostrarAbertura(false)}
+            className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-400 to-amber-400 text-slate-950 font-black text-sm sm:text-base uppercase tracking-wider shadow-lg shadow-emerald-950/60 hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-2"
+          >
+            <Trophy className="w-5 h-5" />
+            Entrar em Campo
+            <ChevronRight className="w-5 h-5" />
+          </button>
         </div>
       </div>
+    );
+  }
 
-      {/* TELA DE ENTRADA MODERNA COM O BRASÃO OFICIAL (Bolão dos Amigos 2027_3.jpeg) */}
-      {mostrarAbertura && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#030509] px-5 overflow-y-auto">
-          {/* Brilhos sutis de estádio atrás do brasão */}
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <div className="w-80 h-80 sm:w-[440px] sm:h-[440px] rounded-full bg-gradient-to-tr from-emerald-500/20 via-amber-400/15 to-transparent blur-3xl" />
-          </div>
+  // ============================================================================
+  // TELA 2: LOGIN, CADASTRO E RECUPERAÇÃO DE SENHA
+  // ============================================================================
+  if (!usuarioLogado) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-4 relative overflow-hidden">
+        <div
+          className="absolute inset-0 pointer-events-none opacity-30"
+          style={{
+            background:
+              'radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.35), transparent 50%), radial-gradient(circle at 80% 80%, rgba(245, 158, 11, 0.25), transparent 50%)'
+          }}
+        />
 
-          <div className="relative z-10 w-full max-w-md flex flex-col items-center text-center py-6 space-y-6">
-            {/* Emblema Superior */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-amber-400/30 backdrop-blur-md shadow-lg">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-[11px] font-black uppercase tracking-[0.2em] text-amber-300">
-                Temporada Oficial • 2017 — 2027
-              </span>
-            </div>
-            {/* Brasão Oficial com Efeito 3D e Brilho Metálico */}
-            <div className="relative py-2">
-              <BrasaoOficial10Anos
-                className="w-64 h-64 sm:w-76 sm:h-76"
-                rounded="rounded-[1.75rem]"
-                comEfeito3D={true}
-              />
-            </div>
-
-            {/* Bloco de Boas-Vindas & Mensagem de Amizade */}
-            <div className="w-full rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-xl p-5 space-y-3 shadow-2xl">
-              <div className="flex items-center justify-center gap-2.5 text-xs sm:text-sm font-black tracking-wider text-amber-300">
-                <span>SÉRIE A</span>
-                <span className="text-slate-600">•</span>
-                <span>SÉRIE B</span>
-                <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[11px] font-black shadow-sm">
-                  2027
-                </span>
-              </div>
-
-              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-medium">
-                Há 10 anos transformando cada rodada em resenha, risadas e parceria. Aqui o placar é só um detalhe: o maior troféu é a nossa amizade em campo!
-              </p>
-
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={encerrarAbertura}
-                  className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-[0.15em] shadow-[0_10px_30px_rgba(16,185,129,0.35)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <span>Entrar em Campo</span>
-                  <ChevronRight className="w-4 h-4 stroke-[3]" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* TOAST DE FEEDBACK */}
-      {toast && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 animate-bounce">
-          <div
-            className={`px-4 py-2.5 rounded-2xl shadow-2xl border flex items-center gap-2 text-xs sm:text-sm font-bold backdrop-blur-xl ${
-              toast.tipo === 'erro'
-                ? 'bg-red-950/90 border-red-500/60 text-red-200'
-                : 'bg-emerald-950/90 border-emerald-400/50 text-emerald-200'
-            }`}
-          >
-            {toast.tipo === 'erro' ? <AlertCircle className="w-4 h-4 text-red-400" /> : <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
-            <span>{toast.mensagem}</span>
-          </div>
-        </div>
-      )}
-
-      {/* CABEÇALHO SUPERIOR GLASSMORPHISM */}
-      <header className="sticky top-0 z-30 bg-[#090d16]/85 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_10px_30px_rgba(0,0,0,0.45)]">
-        <div className="max-w-4xl mx-auto px-4 py-3">
-          <div className="flex items-center justify-between gap-2">
+        <div className="relative z-10 max-w-md w-full bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
+          {/* Cabeçalho do Cartão de Acesso */}
+          <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
+              <BrasaoOficial10Anos tamanho="mini" />
+              <div>
+                <h2 className="text-lg font-black text-white leading-tight">Acesso ao Bolão 2027</h2>
+                <p className="text-xs text-emerald-400 font-semibold">Edição Especial 10 Anos</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMostrarAbertura(true)}
+              className="text-xs text-slate-400 hover:text-white underline"
+            >
+              Capa
+            </button>
+          </div>
+
+          {/* Seletor Entrar / Novo Cadastro */}
+          {modoAuth !== 'recuperar' && (
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-950 border border-slate-800">
               <button
                 type="button"
-                onClick={() => setMostrarAbertura(true)}
-                title="Ver tela inicial"
-                className="w-11 h-11 rounded-2xl bg-black flex items-center justify-center shadow-lg border border-amber-400/40 ring-2 ring-amber-400/10 overflow-hidden transition active:scale-95 shrink-0"
+                onClick={() => {
+                  setModoAuth('login');
+                  setErroAuth('');
+                }}
+                className={`py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition ${
+                  modoAuth === 'login'
+                    ? 'bg-emerald-500 text-slate-950 shadow'
+                    : 'text-slate-400 hover:text-white'
+                }`}
               >
-                <BrasaoOficial10Anos className="w-10 h-10" rounded="rounded-xl" />
+                <LogIn className="w-3.5 h-3.5" />
+                Entrar
               </button>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="font-black text-base sm:text-lg tracking-tight text-white">
-                    BOLÃO <span className="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">BRASILEIRÃO</span>
-                  </h1>
-                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
-                    10 ANOS
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-400 font-medium">Arena Oficial • Série A & B 2027</p>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setModoAuth('cadastro');
+                  setErroAuth('');
+                }}
+                className={`py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition ${
+                  modoAuth === 'cadastro'
+                    ? 'bg-amber-400 text-slate-950 shadow'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                Novo Cadastro
+              </button>
             </div>
+          )}
 
-            <div className="flex bg-black/50 p-1 rounded-2xl border border-white/10 backdrop-blur-md">
+          {erroAuth && (
+            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
+              <span>{erroAuth}</span>
+            </div>
+          )}
+
+          {modoAuth === 'login' ? (
+            <form onSubmit={handleFazerLogin} className="space-y-3.5">
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1">Nome e Sobrenome</label>
+                <input
+                  type="text"
+                  value={loginInput}
+                  onChange={(e) => setLoginInput(e.target.value)}
+                  placeholder="Ex: Jonathan Nascimento"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-emerald-400 focus:outline-none"
+                  required
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-bold text-slate-300">Senha</label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setErroAuth('');
+                      setRecuperarNome(loginInput);
+                      setModoAuth('recuperar');
+                    }}
+                    className="text-[11px] font-bold text-amber-400 hover:text-amber-300 underline"
+                  >
+                    Esqueci minha senha
+                  </button>
+                </div>
+                <div className="relative">
+                  <input
+                    type={mostrarSenha ? 'text' : 'password'}
+                    value={senhaInput}
+                    onChange={(e) => setSenhaInput(e.target.value)}
+                    placeholder="Digite sua senha"
+                    className="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-emerald-400 focus:outline-none"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setMostrarSenha((s) => !s)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                  >
+                    {mostrarSenha ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
               <button
-                onClick={() => {
-                  setDivisao('A');
-                  setBlocoRodadasInicio(1);
-                  setFiltroRodadaPartidas(1);
-                  setFiltroDataPartidas('');
-                }}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-black tracking-wide transition-all ${
-                  divisao === 'A'
-                    ? 'bg-gradient-to-r from-emerald-400 to-emerald-500 text-slate-950 shadow-md shadow-emerald-500/25'
-                    : 'text-slate-400 hover:text-white'
-                }`}
+                type="submit"
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 text-slate-950 font-black text-sm uppercase tracking-wider hover:brightness-110 transition shadow-lg"
               >
-                Série A
+                Acessar Minhas Apostas
               </button>
+
+              {/* Acesso rápido de demonstração para testes */}
+              <div className="pt-2 border-t border-slate-800 space-y-2">
+                <p className="text-[11px] text-slate-400 text-center">Acesso rápido para testes (senha: 123):</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleAcessoRapidoTeste('Jonathan Nascimento', '123')}
+                    className="px-2.5 py-1.5 rounded-lg bg-amber-400/10 border border-amber-400/30 text-amber-300 text-[11px] font-bold hover:bg-amber-400/20"
+                  >
+                    ADM: Jonathan Nascimento
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleAcessoRapidoTeste('Carlos Eduardo', '123')}
+                    className="px-2.5 py-1.5 rounded-lg bg-emerald-400/10 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold hover:bg-emerald-400/20"
+                  >
+                    Competidor: Carlos Eduardo
+                  </button>
+                </div>
+              </div>
+            </form>
+          ) : modoAuth === 'recuperar' ? (
+            <form onSubmit={handleRedefinirSenha} className="space-y-3.5">
+              <div className="p-3 rounded-xl bg-amber-400/10 border border-amber-400/30 text-[11px] text-amber-200 leading-relaxed">
+                Redefina sua senha sem criar outro cadastro. Todas as suas <strong>apostas das rodadas</strong> e{' '}
+                <strong>apostas surpresas</strong> permanecerão salvas intactas.
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1">Nome e Sobrenome Cadastrado *</label>
+                <input
+                  type="text"
+                  value={recuperarNome}
+                  onChange={(e) => setRecuperarNome(e.target.value)}
+                  placeholder="Digite seu Nome e Sobrenome"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-amber-400 focus:outline-none"
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">Nova Senha *</label>
+                  <input
+                    type="password"
+                    value={recuperarNovaSenha}
+                    onChange={(e) => setRecuperarNovaSenha(e.target.value)}
+                    placeholder="Nova senha"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-amber-400 focus:outline-none"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">Confirmar Senha *</label>
+                  <input
+                    type="password"
+                    value={recuperarConfirmarSenha}
+                    onChange={(e) => setRecuperarConfirmarSenha(e.target.value)}
+                    placeholder="Repita a senha"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-amber-400 focus:outline-none"
+                    required
+                  />
+                </div>
+              </div>
+
               <button
-                onClick={() => {
-                  setDivisao('B');
-                  setBlocoRodadasInicio(1);
-                  setFiltroRodadaPartidas(1);
-                  setFiltroDataPartidas('');
-                }}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-black tracking-wide transition-all ${
-                  divisao === 'B'
-                    ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-md shadow-amber-500/25'
-                    : 'text-slate-400 hover:text-white'
-                }`}
+                type="submit"
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-black text-sm uppercase tracking-wider hover:brightness-110 transition shadow-lg"
               >
-                Série B
+                Salvar Nova Senha e Entrar
               </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setErroAuth('');
+                  setModoAuth('login');
+                }}
+                className="w-full py-2 text-xs font-bold text-slate-400 hover:text-white"
+              >
+                ← Voltar para o Login
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleCadastrarCompetidor} className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1">Nome e Sobrenome *</label>
+                <input
+                  type="text"
+                  value={novoNome}
+                  onChange={(e) => setNovoNome(e.target.value)}
+                  placeholder="Ex: João Silva"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-amber-400 focus:outline-none"
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">Senha *</label>
+                  <input
+                    type="password"
+                    value={novaSenha}
+                    onChange={(e) => setNovaSenha(e.target.value)}
+                    placeholder="Crie sua senha"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-amber-400 focus:outline-none"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">WhatsApp</label>
+                  <input
+                    type="text"
+                    value={novoTelefone}
+                    onChange={(e) => setNovoTelefone(formatarCelular(e.target.value))}
+                    placeholder="(81) 99999-9999"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-300 mb-1">Foto do Perfil (Opcional)</label>
+                <label className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-dashed border-slate-700 text-xs text-slate-300 hover:border-amber-400 cursor-pointer">
+                  <Camera className="w-4 h-4 text-amber-400" />
+                  <span>{novaFoto ? 'Foto anexada com sucesso!' : 'Anexar foto do competidor'}</span>
+                  <input type="file" accept="image/*" onChange={handleUploadFoto} className="hidden" />
+                </label>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-black text-sm uppercase tracking-wider hover:brightness-110 transition shadow-lg"
+              >
+                Concluir Cadastro e Entrar
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // ============================================================================
+  // TELA 3: APLICATIVO PRINCIPAL LOGADO
+  // ============================================================================
+  const jogosFiltradosRodada = (partidas[divisao] || []).filter((p) => {
+    if (p.rodada !== rodadaSelecionada) return false;
+    if (filtroDataPartidas && p.data !== filtroDataPartidas) return false;
+    return true;
+  });
+
+  const meusPalpitesRodada = palpitesUsuarios?.[divisao]?.[usuarioLogado.id] || {};
+  const totalRodadas = Math.max(1, ...((partidas[divisao] || []).map((p) => p.rodada)));
+
+  const abasNavegacao = [
+    { id: 'partidas', label: 'Partidas', icon: Calendar },
+    { id: 'tabela', label: 'Tabela', icon: Trophy },
+    { id: 'surpresas', label: 'Surpresas', icon: Sparkles },
+    { id: 'ranking', label: 'Ranking', icon: BarChart3 },
+    ...(isAdmin ? [{ id: 'pontuacao', label: 'Pontuação', icon: Hash }] : []),
+    { id: 'regras', label: 'Regras', icon: Settings }
+  ];
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 pb-28 relative">
+      {/* Toast de feedback */}
+      {mensagemToast && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-2xl flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span>{mensagemToast}</span>
+        </div>
+      )}
+
+      {/* CABEÇALHO MODERNO GLASSMORPHISM */}
+      <header className="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-xl border-b border-slate-800/80">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <BrasaoOficial10Anos tamanho="mini" />
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="font-black text-sm sm:text-base text-white tracking-tight">Bolão 2027</span>
+                <span className="px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[10px] font-black uppercase">
+                  10 Anos
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                <span className="font-semibold text-emerald-400">{usuarioLogado.nome}</span>
+                {isAdmin && (
+                  <span className="px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 font-black text-[9px] uppercase">
+                    ADM
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 
-          <div className="mt-3 pt-2.5 border-t border-white/[0.06] flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 shrink-0">
-                Competidor:
-              </span>
-              <div className="flex items-center gap-1.5">
-                {competidores.map((comp) => {
-                  const ativo = comp.id === competidorAtivo?.id;
-                  return (
-                    <button
-                      key={comp.id}
-                      onClick={() => setCompetidorAtivoId(comp.id)}
-                      className={`flex items-center gap-1.5 pl-1.5 pr-3 py-1 rounded-full text-xs font-bold transition-all shrink-0 border ${
-                        ativo
-                          ? 'bg-emerald-500/15 border-emerald-400/70 text-white shadow-[0_0_15px_rgba(16,185,129,0.2)]'
-                          : 'bg-white/[0.03] border-white/[0.07] text-slate-400 hover:border-white/20 hover:text-slate-200'
-                      }`}
-                    >
-                      {comp.fotoUrl ? (
-                        <img
-                          src={comp.fotoUrl}
-                          alt={comp.nome}
-                          className="w-5 h-5 rounded-full object-cover border border-white/25 shrink-0"
-                        />
-                      ) : (
-                        <span
-                          className={`w-5 h-5 rounded-full bg-gradient-to-br ${comp.corAvatar} flex items-center justify-center text-[10px] font-black text-white shrink-0`}
-                        >
-                          {comp.nome.charAt(0).toUpperCase()}
-                        </span>
-                      )}
-                      <span>{comp.apelido}</span>
-                    </button>
-                  );
-                })}
-              </div>
+          <div className="flex items-center gap-2">
+            <div className="flex p-1 rounded-xl bg-slate-900 border border-slate-800">
+              {['A', 'B'].map((serie) => (
+                <button
+                  key={serie}
+                  onClick={() => setDivisao(serie)}
+                  className={`px-3 py-1 rounded-lg text-xs font-black transition ${
+                    divisao === serie
+                      ? 'bg-gradient-to-r from-emerald-500 to-amber-400 text-slate-950 shadow'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  Série {serie}
+                </button>
+              ))}
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                onClick={() => setModalNovoCompetidor(true)}
-                className="shrink-0 flex items-center gap-1.5 text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/35 px-3 py-1.5 rounded-full transition"
-                title="Adicionar novo competidor"
-              >
-                <UserPlus className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Novo</span>
-              </button>
-            </div>
+            <button
+              onClick={handleLogout}
+              title="Sair da conta"
+              className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-rose-400 hover:border-rose-500/40 transition"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* BARRA COMPACTA DE COMPETIDORES */}
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 overflow-visible">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
+            Competidores ({competidores.length}):
+          </span>
+          <div className="flex items-center gap-2 flex-wrap">
+            {competidores.map((comp) => {
+              const clubeComp = mapaClubes[comp.clubeCoracao];
+              const rankPos = rankingCalculado.findIndex((r) => r.id === comp.id) + 1;
+              const rankDados = rankingCalculado.find((r) => r.id === comp.id);
+              return (
+                <div key={comp.id} className="relative group">
+                  <div
+                    className={`flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full border text-[11px] font-black cursor-pointer transition ${
+                      comp.id === usuarioLogado.id
+                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
+                        : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-amber-400'
+                    }`}
+                  >
+                    {comp.foto ? (
+                      <img src={comp.foto} alt={comp.nome} className="w-5 h-5 rounded-full object-cover" />
+                    ) : (
+                      <div className="w-5 h-5 rounded-full bg-slate-800 text-[9px] flex items-center justify-center text-amber-300 font-black">
+                        {obterIniciais(comp.nome)}
+                      </div>
+                    )}
+                    <span>{obterIniciais(comp.nome)}</span>
+                  </div>
+
+                  <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute left-0 top-full mt-2 z-50 w-56 p-3 rounded-2xl bg-slate-900 border border-amber-400/50 shadow-2xl text-xs space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      {comp.foto ? (
+                        <img src={comp.foto} alt={comp.nome} className="w-8 h-8 rounded-full object-cover" />
+                      ) : (
+                        <div className="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center font-black text-emerald-300">
+                          {obterIniciais(comp.nome)}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="font-black text-white truncate">{comp.nome}</div>
+                        <div className="text-[10px] text-amber-300 font-bold">
+                          {comp.isAdmin ? 'Administrador (ADM)' : 'Competidor Oficial'}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="pt-1.5 border-t border-slate-800 text-[11px] text-slate-300 space-y-0.5">
+                      <div>
+                        Posição Série {divisao}: <strong className="text-emerald-400">{rankPos}º lugar</strong> (
+                        {rankDados?.totalPontos ?? 0} pts)
+                      </div>
+                      {clubeComp && (
+                        <div>
+                          Clube: <strong className="text-white">{clubeComp.nome}</strong>
+                        </div>
+                      )}
+                      {comp.telefone && <div className="text-slate-400">Tel: {comp.telefone}</div>}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </header>
 
       {/* CONTEÚDO PRINCIPAL */}
-      <main className="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 pt-5">
-        {/* ABA 1: PARTIDAS & JOGOS EXTRAS */}
+      <main className="max-w-5xl mx-auto px-3 sm:px-6 pt-4 space-y-4">
+        {/* ================================================================== */}
+        {/* ABA 1: PARTIDAS                                                    */}
+        {/* ================================================================== */}
         {abaAtiva === 'partidas' && (
           <div className="space-y-4">
-            <div className="bg-slate-900/75 backdrop-blur-xl border border-white/10 rounded-3xl p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-xl">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <div className="w-7 h-7 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center mr-0.5">
-                  <Filter className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <div
+              className={`p-4 rounded-2xl border flex flex-wrap items-center justify-between gap-3 ${
+                statusPrazoRodadaAtual.travado
+                  ? 'bg-rose-950/40 border-rose-500/40 text-rose-100'
+                  : 'bg-slate-900/90 border-emerald-500/30 text-slate-100'
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <div
+                  className={`p-2.5 rounded-xl ${
+                    statusPrazoRodadaAtual.travado ? 'bg-rose-500/20 text-rose-400' : 'bg-emerald-500/20 text-emerald-400'
+                  }`}
+                >
+                  {statusPrazoRodadaAtual.travado ? <Lock className="w-5 h-5" /> : <Clock className="w-5 h-5" />}
                 </div>
-
-                {blocoRodadasInicio > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const anteriorInicio = Math.max(1, blocoRodadasInicio - 8);
-                      setBlocoRodadasInicio(anteriorInicio);
-                      setFiltroRodadaPartidas(anteriorInicio);
-                      setFiltroDataPartidas('');
-                    }}
-                    title="8 rodadas anteriores"
-                    className="p-1.5 rounded-xl bg-black/50 text-slate-300 hover:text-white border border-white/10 shrink-0 transition"
-                  >
-                    <ChevronLeft className="w-3.5 h-3.5" />
-                  </button>
-                )}
-
-                {rodadasDisponiveis.map((rod) => (
-                  <button
-                    key={rod}
-                    type="button"
-                    onClick={() => {
-                      setFiltroRodadaPartidas(rod);
-                      setFiltroDataPartidas('');
-                      const fimBloco = blocoRodadasInicio + 7;
-                      if (rod === fimBloco && rod < 38) {
-                        const jogosRodada = (partidas[divisao] || []).filter(
-                          (p) => Number(p.rodada) === rod
-                        );
-                        if (jogosRodada.length > 0 && jogosRodada.every((p) => p.finalizado)) {
-                          const prox = rod + 1;
-                          setBlocoRodadasInicio(prox);
-                          setFiltroRodadaPartidas(prox);
-                        }
-                      }
-                    }}
-                    className={`px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition-all shrink-0 ${
-                      filtroRodadaPartidas === rod && !filtroDataPartidas
-                        ? 'bg-gradient-to-r from-emerald-400 to-emerald-500 text-slate-950 shadow-md shadow-emerald-500/25'
-                        : 'bg-black/40 text-slate-400 hover:text-white border border-white/[0.07]'
-                    }`}
-                  >
-                    {rod}ª Rodada
-                  </button>
-                ))}
+                <div className="space-y-0.5">
+                  <div className="text-xs sm:text-sm font-black flex items-center gap-2">
+                    <span>
+                      {statusPrazoRodadaAtual.travado
+                        ? `Rodada ${rodadaSelecionada} TRAVADA pelo Horário Oficial CBF`
+                        : `Simulações Abertas • Minhas Apostas (${usuarioLogado.nome})`}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-300">
+                    1º jogo da rodada: <strong>{statusPrazoRodadaAtual.primeiraPartidaTexto}</strong> • Limite para
+                    envio/alteração (5 min antes):{' '}
+                    <strong className="text-amber-300">{statusPrazoRodadaAtual.limiteTexto}</strong>.
+                  </p>
+                </div>
               </div>
 
-              <div className="flex items-center gap-2 ml-auto">
-                {filtroDataPartidas && (
-                  <button
-                    type="button"
-                    onClick={() => setFiltroDataPartidas('')}
-                    className="px-2.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[11px] font-bold"
-                  >
-                    Data: {filtroDataPartidas.split('-').reverse().join('/')} ✕
-                  </button>
-                )}
-
+              <div className="flex items-center gap-2">
                 <button
-                  type="button"
-                  onClick={handleLimparApostasRodada}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/35 text-red-300 text-xs font-bold transition"
-                  title="Limpa os placares desta rodada para o competidor ativo"
+                  onClick={() => setRodadaSelecionada((r) => Math.max(1, r - 1))}
+                  disabled={rodadaSelecionada <= 1}
+                  className="p-2 rounded-xl bg-slate-950 border border-slate-800 disabled:opacity-40"
                 >
-                  <Eraser className="w-3.5 h-3.5" />
-                  <span>Limpar Apostas</span>
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <span className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-black text-amber-300">
+                  Rodada {rodadaSelecionada} / {totalRodadas}
+                </span>
+                <button
+                  onClick={() => setRodadaSelecionada((r) => Math.min(totalRodadas, r + 1))}
+                  disabled={rodadaSelecionada >= totalRodadas}
+                  className="p-2 rounded-xl bg-slate-950 border border-slate-800 disabled:opacity-40"
+                >
+                  <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            {partidasFiltradas.length === 0 ? (
-              <div className="bg-slate-900/75 backdrop-blur-xl border border-white/10 rounded-3xl p-8 text-center space-y-2">
-                <p className="text-sm font-bold text-slate-300">
-                  Nenhuma partida encontrada para este filtro na Série {divisao} 2027.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFiltroRodadaPartidas('TODAS');
-                    setFiltroDataPartidas('');
-                  }}
-                  className="text-xs font-bold text-emerald-400 hover:underline"
-                >
-                  Mostrar todas as partidas
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-3.5">
-                {partidasFiltradas.map((partida) => {
-                  const mandante = mapaClubes[partida.mandante];
-                  const visitante = mapaClubes[partida.visitante];
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {jogosFiltradosRodada.map((jogo) => {
+                const mandante = mapaClubes[jogo.mandanteId];
+                const visitante = mapaClubes[jogo.visitanteId];
+                const meuPalpite = meusPalpitesRodada[jogo.id] || { mandante: '', visitante: '' };
+                const placarReal = placaresReais?.[divisao]?.[jogo.id];
+                const resultadoCalculado = calcularPontosPartida(meuPalpite, placarReal, jogo, regras);
 
-                  const palpiteDraft = draftPalpitesPartidas?.[competidorAtivo?.id]?.[partida.id] || {
-                    mandante: '',
-                    visitante: ''
-                  };
-                  const palpiteGravado = palpitesPartidas?.[competidorAtivo?.id]?.[partida.id];
-
-                  const resultadoPts = calcularPontosPartida(
-                    partida,
-                    palpiteGravado,
-                    regras.partidas
-                  );
-
-                  return (
-                    <div
-                      key={partida.id}
-                      className={`rounded-3xl border backdrop-blur-xl transition-all overflow-hidden ${
-                        partida.ehJogoDificil
-                          ? 'bg-gradient-to-br from-slate-900/90 via-slate-900/85 to-amber-950/35 border-amber-400/50 shadow-[0_12px_35px_rgba(245,158,11,0.12)]'
-                          : 'bg-slate-900/75 border-white/[0.09] hover:border-white/20 shadow-xl'
-                      }`}
-                    >
-                      <div className="px-4 py-2.5 bg-black/35 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                        <div className="flex items-center gap-2 text-slate-400">
-                          <span className="font-black text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
-                            {partida.rodada}ª Rod
+                return (
+                  <div
+                    key={jogo.id}
+                    className={`p-4 rounded-2xl bg-slate-900/90 border transition space-y-3 ${
+                      jogo.jogoDificil ? 'border-amber-400/50 shadow-lg shadow-amber-950/20' : 'border-slate-800'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[11px] text-slate-400">
+                      <span className="font-semibold">
+                        {jogo.data.split('-').reverse().join('/')} • {jogo.hora} (CBF)
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {jogo.adiado && (
+                          <span className="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-bold text-[10px]">
+                            Adiado
                           </span>
-                          <span className="flex items-center gap-1 font-medium">
-                            <Calendar className="w-3 h-3 text-slate-500" />
-                            {partida.data}
+                        )}
+                        {jogo.jogoDificil && (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 font-black text-[10px] flex items-center gap-1">
+                            <Flame className="w-3 h-3" />+{jogo.bonusExtra || regras.bonusJogoDificil} pts Extra
                           </span>
-                          <span className="hidden sm:inline text-slate-600">•</span>
-                          <span className="hidden sm:inline text-slate-400">{partida.estadio}</span>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => alternarJogoDificil(divisao, partida.id)}
-                          title="Clique para marcar/desmarcar como Jogo Extra"
-                          className={`flex items-center gap-1 px-3 py-1 rounded-full font-black uppercase tracking-wider text-[10px] transition ${
-                            partida.ehJogoDificil
-                              ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow-md shadow-amber-500/25'
-                              : 'bg-white/[0.05] text-slate-400 hover:text-amber-300 border border-white/10'
-                          }`}
-                        >
-                          <Flame className="w-3 h-3" />
-                          <span>
-                            {partida.ehJogoDificil
-                              ? `Jogo Extra • +${partida.bonusExtra ?? regras.partidas.pontuacaoExtra ?? 3} pts`
-                              : 'Jogo Normal'}
-                          </span>
-                        </button>
-                      </div>
-
-                      <div className="p-4 sm:p-5 flex items-center justify-between gap-2 sm:gap-4">
-                        <div className="flex-1 flex justify-center">
-                          <EscudoComNome
-                            club={mandante}
-                            size="lg"
-                            textClass="text-xs sm:text-sm font-black text-white"
-                          />
-                        </div>
-
-                        <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 bg-black/35 px-3 py-2.5 rounded-2xl border border-white/[0.07]">
-                          <div className="flex flex-col items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => atualizarPalpitePlacar(partida.id, 'mandante', 1)}
-                              className="w-8 h-6 rounded-lg bg-white/[0.07] hover:bg-emerald-500/25 hover:text-emerald-300 flex items-center justify-center text-slate-300 active:scale-95 transition"
-                            >
-                              <Plus className="w-3.5 h-3.5" />
-                            </button>
-                            <input
-                              type="number"
-                              min="0"
-                              max="20"
-                              placeholder="-"
-                              value={palpiteDraft.mandante ?? ''}
-                              onChange={(e) =>
-                                atualizarPalpitePlacar(partida.id, 'mandante', e.target.value, true)
-                              }
-                              className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#070b14] border-2 border-slate-700/90 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 text-center text-lg sm:text-xl font-black text-white placeholder:text-slate-600 outline-none transition"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => atualizarPalpitePlacar(partida.id, 'mandante', -1)}
-                              className="w-8 h-6 rounded-lg bg-white/[0.07] hover:bg-red-500/25 hover:text-red-300 flex items-center justify-center text-slate-300 active:scale-95 transition"
-                            >
-                              <Minus className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-
-                          <span className="text-slate-500 font-black text-xs px-0.5">VS</span>
-
-                          <div className="flex flex-col items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => atualizarPalpitePlacar(partida.id, 'visitante', 1)}
-                              className="w-8 h-6 rounded-lg bg-white/[0.07] hover:bg-emerald-500/25 hover:text-emerald-300 flex items-center justify-center text-slate-300 active:scale-95 transition"
-                            >
-                              <Plus className="w-3.5 h-3.5" />
-                            </button>
-                            <input
-                              type="number"
-                              min="0"
-                              max="20"
-                              placeholder="-"
-                              value={palpiteDraft.visitante ?? ''}
-                              onChange={(e) =>
-                                atualizarPalpitePlacar(partida.id, 'visitante', e.target.value, true)
-                              }
-                              className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#070b14] border-2 border-slate-700/90 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 text-center text-lg sm:text-xl font-black text-white placeholder:text-slate-600 outline-none transition"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => atualizarPalpitePlacar(partida.id, 'visitante', -1)}
-                              className="w-8 h-6 rounded-lg bg-white/[0.07] hover:bg-red-500/25 hover:text-red-300 flex items-center justify-center text-slate-300 active:scale-95 transition"
-                            >
-                              <Minus className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="flex-1 flex justify-center">
-                          <EscudoComNome
-                            club={visitante}
-                            size="lg"
-                            textClass="text-xs sm:text-sm font-black text-white"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="px-4 py-2.5 bg-black/45 border-t border-white/[0.06] flex items-center justify-between text-xs">
-                        {partida.finalizado ? (
-                          <>
-                            <div className="flex items-center gap-2">
-                              <span className="text-slate-400 font-medium">Oficial:</span>
-                              <span className="font-black text-white bg-white/10 px-2.5 py-0.5 rounded-lg">
-                                {partida.golsMandanteReal} x {partida.golsVisitanteReal}
-                              </span>
-                              <span
-                                className={`font-bold ${
-                                  resultadoPts.total > 0 ? 'text-emerald-400' : 'text-slate-500'
-                                }`}
-                              >
-                                ({resultadoPts.tipoAcerto})
-                              </span>
-                            </div>
-
-                            <div className="flex items-center gap-1.5">
-                              {resultadoPts.pontosBonus > 0 && (
-                                <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-extrabold text-[11px]">
-                                  +{resultadoPts.pontosBonus} 🔥
-                                </span>
-                              )}
-                              <span
-                                className={`font-black px-3 py-0.5 rounded-full ${
-                                  resultadoPts.total > 0
-                                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35'
-                                    : 'bg-white/[0.06] text-slate-400'
-                                }`}
-                              >
-                                {resultadoPts.total} pts
-                              </span>
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            <span className="text-slate-400 flex items-center gap-1.5 font-medium">
-                              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                              Aguardando realização em 2027
-                            </span>
-                            <span className="text-slate-400 font-semibold">
-                              Vale até{' '}
-                              <strong className="text-amber-300">
-                                {(regras.partidas.placarExato ?? 11) +
-                                  (partida.ehJogoDificil
-                                    ? Number(partida.bonusExtra ?? regras.partidas.pontuacaoExtra ?? 3)
-                                    : 0)}{' '}
-                                pts
-                              </strong>
-                            </span>
-                          </>
                         )}
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-            )}
 
-            <div className="sticky bottom-20 z-20 pt-2">
-              <div className="bg-[#0b101d]/95 backdrop-blur-xl border border-white/15 rounded-2xl p-3.5 shadow-[0_15px_40px_rgba(0,0,0,0.75)] flex flex-wrap items-center justify-between gap-3">
-                <div className="text-xs">
-                  {hasUnsavedPartidas ? (
-                    <span className="flex items-center gap-2 font-bold text-amber-300">
-                      <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-                      Alterações pendentes nos placares de {competidorAtivo?.apelido}
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-1.5 font-semibold text-slate-400">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                      Todos os palpites de partidas estão gravados
-                    </span>
-                  )}
-                </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        <EscudoComNome clube={mandante} />
+                      </div>
 
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <input
+                          type="number"
+                          min="0"
+                          max="99"
+                          disabled={statusPrazoRodadaAtual.travado}
+                          value={meuPalpite.mandante}
+                          onChange={(e) => atualizarPalpiteUsuario(jogo.id, 'mandante', e.target.value)}
+                          placeholder="-"
+                          className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700 text-center text-base font-black text-white focus:border-emerald-400 focus:outline-none disabled:opacity-60"
+                        />
+                        <span className="text-xs font-black text-slate-500">X</span>
+                        <input
+                          type="number"
+                          min="0"
+                          max="99"
+                          disabled={statusPrazoRodadaAtual.travado}
+                          value={meuPalpite.visitante}
+                          onChange={(e) => atualizarPalpiteUsuario(jogo.id, 'visitante', e.target.value)}
+                          placeholder="-"
+                          className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700 text-center text-base font-black text-white focus:border-emerald-400 focus:outline-none disabled:opacity-60"
+                        />
+                      </div>
+
+                      <div className="flex-1 min-w-0 flex justify-end">
+                        <EscudoComNome clube={visitante} invertido />
+                      </div>
+                    </div>
+
+                    {placarReal && ehPlacarPreenchido(placarReal.mandante) && ehPlacarPreenchido(placarReal.visitante) && (
+                      <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                        <span className="text-slate-400">
+                          Oficial:{' '}
+                          <strong className="text-white">
+                            {placarReal.mandante} x {placarReal.visitante}
+                          </strong>
+                        </span>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full font-black text-[11px] ${
+                            resultadoCalculado.pontos > 0
+                              ? 'bg-emerald-500/20 text-emerald-300'
+                              : 'bg-slate-800 text-slate-400'
+                          }`}
+                        >
+                          +{resultadoCalculado.pontos} pts ({resultadoCalculado.tipo.toUpperCase()})
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {!statusPrazoRodadaAtual.travado && (
+              <div className="flex justify-end">
                 <button
-                  type="button"
-                  disabled={!hasUnsavedPartidas}
-                  onClick={handleGravarPalpitesPartidas}
-                  className={`flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-black text-xs sm:text-sm transition-all ${
-                    hasUnsavedPartidas
-                      ? 'bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 shadow-lg shadow-emerald-500/30 active:scale-95 cursor-pointer'
-                      : 'bg-white/[0.06] text-slate-500 border border-white/10 cursor-not-allowed opacity-75'
-                  }`}
+                  onClick={() => exibirToast('Suas apostas desta rodada foram salvas com sucesso!')}
+                  className="px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg flex items-center gap-2 hover:brightness-110 transition"
                 >
                   <Save className="w-4 h-4" />
-                  <span>{hasUnsavedPartidas ? 'Gravar Palpite' : 'Palpite Gravado'}</span>
+                  Confirmar Minhas Apostas da Rodada {rodadaSelecionada}
                 </button>
               </div>
-            </div>
+            )}
           </div>
         )}
 
-        {/* ABA 2: CLASSIFICAÇÃO */}
-        {abaAtiva === 'classificacao' && (
+        {/* ================================================================== */}
+        {/* ABA 2: TABELA                                                      */}
+        {/* ================================================================== */}
+        {abaAtiva === 'tabela' && (
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/80 border border-slate-800 rounded-xl px-3.5 py-2.5 text-[11px] text-slate-300">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="flex items-center gap-1.5 font-semibold">
-                  <span className="w-3 h-3 rounded-sm bg-amber-400" /> 1º ao 3º: Pódio
-                </span>
-                <span className="flex items-center gap-1.5 font-semibold">
-                  <span className="w-3 h-3 rounded-sm bg-emerald-400" /> 4º: G4 ({divisao === 'A' ? 'Libertadores' : 'Acesso Série A'})
-                </span>
-                <span className="flex items-center gap-1.5 font-semibold">
-                  <span className="w-3 h-3 rounded-sm bg-red-500" /> 17º ao 20º: Rebaixamento (Z4)
-                </span>
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base sm:text-lg font-black text-white">
+                  Classificação Oficial • Série {divisao} 2027
+                </h2>
+                <p className="text-xs text-slate-400">
+                  G4 classifica para a elite / Libertadores • Z4 rebaixamento
+                </p>
               </div>
+
+              {isAdmin ? (
+                <button
+                  onClick={() => setModalJogoAdiadoAberto(true)}
+                  className="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-1.5 hover:brightness-110 transition shadow"
+                >
+                  <Plus className="w-4 h-4" />
+                  Incluir Jogo Adiado (Série {divisao} 2027)
+                </button>
+              ) : (
+                <div
+                  title="Apenas o Administrador (ADM) pode incluir jogos adiados"
+                  className="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-500 font-bold text-xs flex items-center gap-1.5 cursor-not-allowed select-none"
+                >
+                  <Lock className="w-3.5 h-3.5" />
+                  Incluir Jogo Adiado (Somente ADM)
+                </div>
+              )}
             </div>
 
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
+                <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-slate-950/90 border-b border-slate-800 text-[11px] uppercase text-slate-400">
-                      <th className="py-3 px-2.5 text-center w-10">#</th>
+                    <tr className="bg-slate-950 text-slate-400 border-b border-slate-800 uppercase text-[10px]">
+                      <th className="py-3 px-3">Pos</th>
                       <th className="py-3 px-3">Clube</th>
-                      <th className="py-3 px-2 text-center font-black text-white">P</th>
-                      <th className="py-3 px-2 text-center">J</th>
-                      <th className="py-3 px-2 text-center">V</th>
-                      <th className="py-3 px-2 text-center">E</th>
-                      <th className="py-3 px-2 text-center">D</th>
-                      <th className="py-3 px-2 text-center hidden sm:table-cell">GP</th>
-                      <th className="py-3 px-2 text-center hidden sm:table-cell">GC</th>
+                      <th className="py-3 px-2 text-center">PTS</th>
+                      <th className="py-3 px-2 text-center">PJ</th>
+                      <th className="py-3 px-2 text-center">VIT</th>
+                      <th className="py-3 px-2 text-center">EMP</th>
+                      <th className="py-3 px-2 text-center">DER</th>
                       <th className="py-3 px-2 text-center">SG</th>
-                      <th className="py-3 px-2.5 text-right">%</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/70 text-xs sm:text-sm">
-                    {tabelaClassificacao.map((row, idx) => {
+                  <tbody className="divide-y divide-slate-800/70">
+                    {tabelaClassificacao.map((clube, idx) => {
                       const pos = idx + 1;
-                      const ehPodio = pos <= 3;
-                      const ehQuarto = pos === 4;
-                      const ehZ4 = pos >= 17;
-
-                      let faixaClass = 'border-l-4 border-l-transparent';
-                      let posBadgeClass = 'text-slate-400';
-
-                      if (ehPodio) {
-                        faixaClass = 'border-l-4 border-l-amber-400 bg-amber-500/[0.04]';
-                        posBadgeClass = 'text-amber-400 font-black';
-                      } else if (ehQuarto) {
-                        faixaClass = 'border-l-4 border-l-emerald-400 bg-emerald-500/[0.04]';
-                        posBadgeClass = 'text-emerald-400 font-black';
-                      } else if (ehZ4) {
-                        faixaClass = 'border-l-4 border-l-red-500 bg-red-500/[0.05]';
-                        posBadgeClass = 'text-red-400 font-black';
-                      }
-
+                      const isG4 = pos <= 4;
+                      const isZ4 = pos >= 17;
                       return (
-                        <tr key={row.clube.id} className={`hover:bg-slate-800/50 transition ${faixaClass}`}>
-                          <td className={`py-2.5 px-2.5 text-center font-bold ${posBadgeClass}`}>
-                            {pos}º
+                        <tr key={clube.id} className="hover:bg-slate-800/40">
+                          <td className="py-2.5 px-3 font-black">
+                            <span
+                              className={`inline-flex items-center justify-center w-6 h-6 rounded-lg text-[11px] ${
+                                isG4
+                                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                                  : isZ4
+                                  ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                                  : 'text-slate-300'
+                              }`}
+                            >
+                              {pos}º
+                            </span>
                           </td>
                           <td className="py-2.5 px-3">
-                            <div className="flex items-center gap-2.5">
-                              <ClubCrest club={row.clube} size="sm" />
-                              <div className="min-w-0">
-                                <div className="font-bold text-white truncate">{row.clube.nome}</div>
-                                <div className="text-[10px] text-slate-500 font-semibold">
-                                  {row.clube.sigla}
-                                </div>
-                              </div>
-                            </div>
+                            <EscudoComNome clube={clube} compacto />
                           </td>
-                          <td className="py-2.5 px-2 text-center font-black text-white bg-slate-950/40">
-                            {row.pontos}
-                          </td>
-                          <td className="py-2.5 px-2 text-center text-slate-300">{row.jogos}</td>
-                          <td className="py-2.5 px-2 text-center text-slate-300">{row.vitorias}</td>
-                          <td className="py-2.5 px-2 text-center text-slate-400">{row.empates}</td>
-                          <td className="py-2.5 px-2 text-center text-slate-400">{row.derrotas}</td>
-                          <td className="py-2.5 px-2 text-center text-slate-400 hidden sm:table-cell">
-                            {row.golsPro}
-                          </td>
-                          <td className="py-2.5 px-2 text-center text-slate-400 hidden sm:table-cell">
-                            {row.golsContra}
-                          </td>
-                          <td
-                            className={`py-2.5 px-2 text-center font-bold ${
-                              row.saldoGols > 0
-                                ? 'text-emerald-400'
-                                : row.saldoGols < 0
-                                ? 'text-red-400'
-                                : 'text-slate-400'
-                            }`}
-                          >
-                            {row.saldoGols > 0 ? `+${row.saldoGols}` : row.saldoGols}
-                          </td>
-                          <td className="py-2.5 px-2.5 text-right text-slate-400 font-semibold">
-                            {row.aproveitamento}%
-                          </td>
+                          <td className="py-2.5 px-2 text-center font-black text-white">{clube.pts}</td>
+                          <td className="py-2.5 px-2 text-center text-slate-300">{clube.pj}</td>
+                          <td className="py-2.5 px-2 text-center text-slate-300">{clube.vit}</td>
+                          <td className="py-2.5 px-2 text-center text-slate-300">{clube.emp}</td>
+                          <td className="py-2.5 px-2 text-center text-slate-300">{clube.der}</td>
+                          <td className="py-2.5 px-2 text-center text-slate-300">{clube.sg}</td>
                         </tr>
                       );
                     })}
@@ -2579,1232 +1976,475 @@ export default function App() {
                 </table>
               </div>
             </div>
-
-            <div className="pt-1 pb-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setNovaPartidaForm({
-                    mandante: clubesAtuais[0].id,
-                    visitante: clubesAtuais[1].id,
-                    rodada: 1,
-                    dataIso: divisao === 'A' ? '2027-02-17' : '2027-04-07',
-                    hora: '21:30',
-                    estadio: 'Jogo Adiado • Estádio Oficial',
-                    ehJogoDificil: false,
-                    bonusExtra: 3
-                  });
-                  setModalNovaPartida(true);
-                }}
-                className="w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-400 font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 transition active:scale-95"
-              >
-                <Plus className="w-4 h-4 text-emerald-400" />
-                <span>Incluir Jogo Adiado (Série {divisao} 2027)</span>
-              </button>
-            </div>
           </div>
         )}
 
-        {/* ABA 3: CALENDÁRIO 2027 */}
-        {abaAtiva === 'calendario' && (
-          <div className="space-y-5">
-            <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-sky-950/40 border border-sky-500/30 rounded-2xl p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <CalendarDays className="w-4 h-4 text-sky-400" />
-                    <span className="text-xs font-black uppercase tracking-wider text-sky-400">
-                      Calendário Oficial CBF • Temporada 2027
-                    </span>
-                  </div>
-                  <h2 className="text-lg sm:text-xl font-black text-white mt-1">
-                    Cronograma Brasileirão Série A & B 2027
+        {/* ================================================================== */}
+        {/* ABA 3: APOSTAS SURPRESAS                                           */}
+        {/* ================================================================== */}
+        {abaAtiva === 'surpresas' && (
+          <div className="space-y-4">
+            <div className="bg-slate-900 border border-purple-500/30 rounded-2xl p-4 sm:p-5 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-purple-400" />
+                  <h2 className="text-base sm:text-lg font-black text-white">
+                    Minhas Apostas Surpresas • Série {divisao}
                   </h2>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    Clique em qualquer dia de 2027 para ver os jogos agendados, marcos da temporada ou incluir confrontos.
-                  </p>
                 </div>
-
-                <div className="flex flex-col gap-1 text-[11px] bg-slate-950/80 border border-slate-800 px-3 py-2 rounded-xl">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                    <span className="text-slate-300">
-                      <strong>Série A:</strong> 27/01 a 01/12/2027 (38 rod.)
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-amber-400" />
-                    <span className="text-slate-300">
-                      <strong>Série B:</strong> 20/03 a 27/11/2027 (38 rod.)
-                    </span>
-                  </div>
-                </div>
+                <span
+                  className={`px-3 py-1 rounded-full text-[11px] font-black flex items-center gap-1.5 ${
+                    surpresaBloqueadaParaEdicao
+                      ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                      : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                  }`}
+                >
+                  {surpresaBloqueadaParaEdicao ? (
+                    <>
+                      <Lock className="w-3.5 h-3.5" />
+                      Enviada e Travada (Inalterável)
+                    </>
+                  ) : (
+                    <>
+                      <Unlock className="w-3.5 h-3.5" />
+                      Aberta até {statusPrazoSurpresas.limiteTexto}
+                    </>
+                  )}
+                </span>
               </div>
+              <p className="text-xs text-slate-300">
+                Acerto no Alvo: <strong className="text-amber-300">{regras.surpresaAlvo} pts</strong> • Acerto Aleatório
+                (G4/Z4): <strong className="text-emerald-300">{regras.surpresaAleatorio} pts</strong>. Os pontos são
+                somados ao Ranking após o término do turno.
+              </p>
             </div>
 
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <button
-                  onClick={() => setMesCalendario2027((m) => (m === 0 ? 11 : m - 1))}
-                  className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
-                  title="Mês anterior"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-
-                <div className="text-center">
-                  <h3 className="text-base sm:text-lg font-black text-white">
-                    {MESES_2027[mesCalendario2027].nome} de 2027
-                  </h3>
-                  <div className="flex items-center justify-center gap-1 mt-1 flex-wrap">
-                    {MESES_2027.map((m) => (
-                      <button
-                        key={m.indice}
-                        onClick={() => setMesCalendario2027(m.indice)}
-                        className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition ${
-                          mesCalendario2027 === m.indice
-                            ? 'bg-emerald-500 text-slate-950'
-                            : 'text-slate-400 hover:text-white'
-                        }`}
-                      >
-                        {m.nome.slice(0, 3)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => setMesCalendario2027((m) => (m === 11 ? 0 : m + 1))}
-                  className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
-                  title="Próximo mês"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 pt-2 border-t border-slate-800">
-                {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((d) => (
-                  <div key={d} className="py-1">
-                    {d}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 space-y-3">
+                <h3 className="text-xs font-black uppercase tracking-wider text-emerald-400">
+                  Os 4 Primeiros (G4) • Ordem Exata
+                </h3>
+                {[0, 1, 2, 3].map((idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <span className="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 font-black text-xs flex items-center justify-center">
+                      {idx + 1}º
+                    </span>
+                    <select
+                      disabled={surpresaBloqueadaParaEdicao}
+                      value={minhaApostaSurpresa.g4?.[idx] || ''}
+                      onChange={(e) => atualizarMinhaSurpresa('g4', e.target.value, idx)}
+                      className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white disabled:opacity-60"
+                    >
+                      <option value="">Selecione o {idx + 1}º colocado...</option>
+                      {clubesAtuais.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.nome}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 ))}
               </div>
 
-              {(() => {
-                const mesObj = MESES_2027[mesCalendario2027];
-                const celulas = [];
-                for (let i = 0; i < mesObj.inicioSemana; i++) {
-                  celulas.push(null);
-                }
-                for (let d = 1; d <= mesObj.dias; d++) {
-                  celulas.push(d);
-                }
+              <div className="bg-slate-900 border border-rose-500/30 rounded-2xl p-4 space-y-3">
+                <h3 className="text-xs font-black uppercase tracking-wider text-rose-400">
+                  Os 4 Rebaixados (Z4) • Ordem Exata
+                </h3>
+                {[0, 1, 2, 3].map((idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <span className="w-8 h-7 rounded-lg bg-rose-500/20 text-rose-300 font-black text-xs flex items-center justify-center">
+                      {17 + idx}º
+                    </span>
+                    <select
+                      disabled={surpresaBloqueadaParaEdicao}
+                      value={minhaApostaSurpresa.z4?.[idx] || ''}
+                      onChange={(e) => atualizarMinhaSurpresa('z4', e.target.value, idx)}
+                      className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white disabled:opacity-60"
+                    >
+                      <option value="">Selecione o {17 + idx}º colocado...</option>
+                      {clubesAtuais.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.nome}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ))}
+              </div>
+            </div>
 
-                return (
-                  <div className="grid grid-cols-7 gap-1.5">
-                    {celulas.map((dia, idx) => {
-                      if (!dia) {
-                        return <div key={`empty-${idx}`} className="h-12 sm:h-14 rounded-xl bg-slate-950/30" />;
-                      }
-                      const mesStr = String(mesObj.indice + 1).padStart(2, '0');
-                      const diaStr = String(dia).padStart(2, '0');
-                      const iso = `2027-${mesStr}-${diaStr}`;
+            <div className="bg-slate-900 border border-amber-400/30 rounded-2xl p-4 sm:p-5 space-y-3">
+              <h3 className="text-xs font-black uppercase tracking-wider text-amber-400">
+                Artilheiro do Campeonato (Clube + Jogador)
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-300 mb-1">1. Escolha o Clube</label>
+                  <select
+                    disabled={surpresaBloqueadaParaEdicao}
+                    value={minhaApostaSurpresa.artilheiroClube || ''}
+                    onChange={(e) => {
+                      atualizarMinhaSurpresa('artilheiroClube', e.target.value);
+                      atualizarMinhaSurpresa('artilheiroNome', '');
+                    }}
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white disabled:opacity-60"
+                  >
+                    <option value="">Selecione o clube do artilheiro...</option>
+                    {clubesAtuais.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nome}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-                      const jogosA = (partidas.A || []).filter((p) => p.dataIso === iso);
-                      const jogosB = (partidas.B || []).filter((p) => p.dataIso === iso);
-                      const marco = MARCOS_CALENDARIO_2027.find((m) => m.iso === iso);
-                      const selecionado = dataSelecionadaCalendario === iso;
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-300 mb-1">2. Jogador Selecionado</label>
+                  <input
+                    type="text"
+                    disabled={surpresaBloqueadaParaEdicao}
+                    value={minhaApostaSurpresa.artilheiroNome || ''}
+                    onChange={(e) => atualizarMinhaSurpresa('artilheiroNome', e.target.value)}
+                    placeholder="Clique num jogador abaixo ou digite..."
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white disabled:opacity-60"
+                  />
+                </div>
+              </div>
 
+              {minhaApostaSurpresa.artilheiroClube && (
+                <div className="pt-2">
+                  <div className="text-[11px] text-slate-400 mb-2">
+                    Relação de jogadores do{' '}
+                    <strong className="text-white">{mapaClubes[minhaApostaSurpresa.artilheiroClube]?.nome}</strong>:
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {(ELENCOS_ARTILHEIROS_POR_CLUBE[minhaApostaSurpresa.artilheiroClube] || []).map((jogador) => {
+                      const selecionado = minhaApostaSurpresa.artilheiroNome === jogador;
                       return (
                         <button
-                          key={iso}
-                          onClick={() => setDataSelecionadaCalendario(iso)}
-                          className={`h-12 sm:h-14 rounded-xl border p-1.5 flex flex-col items-center justify-between transition relative ${
+                          key={jogador}
+                          type="button"
+                          disabled={surpresaBloqueadaParaEdicao}
+                          onClick={() => atualizarMinhaSurpresa('artilheiroNome', jogador)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
                             selecionado
-                              ? 'bg-emerald-500/20 border-emerald-400 ring-1 ring-emerald-400'
-                              : marco
-                              ? 'bg-slate-800/90 border-sky-500/50 hover:border-sky-400'
-                              : jogosA.length > 0 || jogosB.length > 0
-                              ? 'bg-slate-950 border-slate-700 hover:border-emerald-500/50'
-                              : 'bg-slate-950/70 border-slate-800/80 hover:border-slate-700'
-                          }`}
+                              ? 'bg-amber-400 text-slate-950 border-amber-300 shadow'
+                              : 'bg-slate-950 text-slate-200 border-slate-700 hover:border-amber-400/50'
+                          } disabled:opacity-60`}
                         >
-                          <span
-                            className={`text-xs font-black ${
-                              selecionado ? 'text-emerald-300' : 'text-slate-200'
-                            }`}
-                          >
-                            {dia}
-                          </span>
-
-                          <div className="flex items-center gap-1">
-                            {jogosA.length > 0 && (
-                              <span
-                                className="w-2 h-2 rounded-full bg-emerald-400"
-                                title={`${jogosA.length} jogo(s) Série A`}
-                              />
-                            )}
-                            {jogosB.length > 0 && (
-                              <span
-                                className="w-2 h-2 rounded-full bg-amber-400"
-                                title={`${jogosB.length} jogo(s) Série B`}
-                              />
-                            )}
-                            {marco && (
-                              <span
-                                className={`w-2 h-2 rounded-full ${
-                                  marco.tipo === 'fifa'
-                                    ? 'bg-purple-400'
-                                    : marco.tipo === 'trava'
-                                    ? 'bg-red-400'
-                                    : 'bg-sky-400'
-                                }`}
-                                title={marco.titulo}
-                              />
-                            )}
-                          </div>
+                          {selecionado && <Check className="w-3.5 h-3.5" />}
+                          {jogador}
                         </button>
                       );
                     })}
                   </div>
-                );
-              })()}
+                </div>
+              )}
 
-              <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-800 text-[11px] text-slate-400">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" /> Jogos Série A
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400" /> Jogos Série B
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-sky-400" /> Abertura / Final
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-red-400" /> Trava Apostas Surpresas
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-purple-400" /> Data FIFA
-                </span>
-              </div>
+              {!surpresaBloqueadaParaEdicao && (
+                <div className="pt-3 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={handleConfirmarETravarSurpresa}
+                    className="px-5 py-3 rounded-2xl bg-gradient-to-r from-purple-500 to-amber-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg hover:brightness-110 transition flex items-center gap-2"
+                  >
+                    <Lock className="w-4 h-4" />
+                    Enviar e Travar Apostas Surpresas
+                  </button>
+                </div>
+              )}
             </div>
 
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
-              <h3 className="font-extrabold text-sm sm:text-base text-white flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-amber-400" />
-                <span>Datas-Chave da Temporada 2027 (Série A & B)</span>
-              </h3>
+            {isAdmin && (
+              <div className="bg-slate-900 border border-amber-400/40 rounded-2xl p-4 sm:p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Eye className="w-4 h-4 text-amber-400" />
+                    <h3 className="text-sm font-black text-white">
+                      Painel de Consulta ADM • Apostas Surpresas (Somente Visualização)
+                    </h3>
+                  </div>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Alteração Bloqueada</span>
+                </div>
 
-              <div className="space-y-2.5">
-                {MARCOS_CALENDARIO_2027.map((marco) => {
-                  const mesIdx = Number(marco.iso.split('-')[1]) - 1;
-                  return (
-                    <button
-                      key={marco.iso + marco.titulo}
-                      onClick={() => {
-                        setMesCalendario2027(mesIdx);
-                        setDataSelecionadaCalendario(marco.iso);
-                      }}
-                      className="w-full text-left p-3 rounded-xl bg-slate-950/90 hover:bg-slate-800/80 border border-slate-800 transition flex items-start justify-between gap-3"
-                    >
-                      <div className="space-y-0.5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-200 text-[11px] font-black">
-                            {marco.dataFormatada}
-                          </span>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {competidores.map((comp) => {
+                    const ap = surpresasUsuarios?.[divisao]?.[comp.id];
+                    return (
+                      <div key={comp.id} className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
+                        <div className="flex items-center justify-between">
+                          <span className="font-black text-white">{comp.nome}</span>
                           <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${
-                              marco.divisao === 'A'
-                                ? 'bg-emerald-500/20 text-emerald-300'
-                                : marco.divisao === 'B'
-                                ? 'bg-amber-500/20 text-amber-300'
-                                : 'bg-purple-500/20 text-purple-300'
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              ap?.travado ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'
                             }`}
                           >
-                            {marco.divisao === 'AMBAS' ? 'Série A & B' : `Série ${marco.divisao}`}
+                            {ap?.travado ? 'Enviada' : 'Pendente'}
                           </span>
                         </div>
-                        <div className="text-xs sm:text-sm font-bold text-white pt-1">
-                          {marco.titulo}
-                        </div>
-                        <p className="text-[11px] text-slate-400">{marco.descricao}</p>
+                        {ap ? (
+                          <div className="space-y-1 text-[11px] text-slate-300">
+                            <div>
+                              <strong className="text-emerald-400">G4:</strong>{' '}
+                              {(ap.g4 || []).map((id) => mapaClubes[id]?.sigla || '-').join(', ')}
+                            </div>
+                            <div>
+                              <strong className="text-rose-400">Z4:</strong>{' '}
+                              {(ap.z4 || []).map((id) => mapaClubes[id]?.sigla || '-').join(', ')}
+                            </div>
+                            <div>
+                              <strong className="text-amber-300">Artilheiro:</strong>{' '}
+                              {ap.artilheiroNome || 'Não definido'}{' '}
+                              {ap.artilheiroClube ? `(${mapaClubes[ap.artilheiroClube]?.sigla})` : ''}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="text-[11px] text-slate-500">Nenhuma aposta registrada ainda.</div>
+                        )}
                       </div>
-                      <ChevronRight className="w-4 h-4 text-slate-500 shrink-0 mt-1" />
-                    </button>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         )}
 
-        {/* ABA 4: APOSTAS SURPRESAS */}
-        {abaAtiva === 'surpresas' && (
-          <div className="space-y-5">
-            <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-purple-950/40 border border-purple-500/30 rounded-2xl p-4 sm:p-5">
-              <div className="flex items-start justify-between gap-3">
+        {/* ================================================================== */}
+        {/* ABA 4: RANKING OFICIAL                                             */}
+        {/* ================================================================== */}
+        {abaAtiva === 'ranking' && (
+          <div ref={relatorioRankingRef} className="space-y-4">
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-amber-400" />
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-amber-400">
-                      Apostas Surpresas • Série {divisao} 2027
-                    </span>
-                  </div>
-                  <h2 className="text-lg sm:text-xl font-black text-white mt-1">
-                    Projeção Final de {competidorAtivo?.nome}
+                  <h2 className="text-base sm:text-lg font-black text-white">
+                    Ranking Oficial dos Competidores • Série {divisao}
                   </h2>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    Pesos especiais definidos pelo administrador. Os pontos são somados após o término do turno.
+                  <p className="text-xs text-slate-400">
+                    Critérios: Pontos $\rightarrow$ Placar Exato $\rightarrow$ Casadinhas $\rightarrow$ Ordem Alfabética
                   </p>
                 </div>
-
-                {regras.surpresas[divisao]?.bloqueado && (
-                  <span className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-500/20 border border-red-500/40 text-red-300 text-xs font-bold">
-                    <Lock className="w-3.5 h-3.5" />
-                    Travado
-                  </span>
-                )}
-              </div>
-
-              {clubesSelecionadosSurpresa.duplicados.length > 0 && (
-                <div className="mt-3 p-3 rounded-xl bg-red-950/60 border border-red-500/50 flex items-center gap-2 text-xs text-red-200">
-                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
-                  <span>
-                    Atenção: Você selecionou o mesmo clube mais de uma vez entre o G4 e o Z4 (
-                    {clubesSelecionadosSurpresa.duplicados.map((id) => mapaClubes[id]?.nome).join(', ')}).
-                  </span>
-                </div>
-              )}
-            </div>
-
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-extrabold text-sm sm:text-base text-white flex items-center gap-2">
-                  <Crown className="w-5 h-5 text-amber-400" />
-                  <span>Top 4 (Pódio + 4º Colocado)</span>
-                </h3>
-                <span className="text-[11px] text-slate-400">
-                  {divisao === 'A' ? 'Libertadores / Título 2027' : 'Acesso à Série A 2028'}
+                <span className="px-3 py-1 rounded-full bg-slate-950 border border-slate-800 text-[11px] font-bold text-amber-300">
+                  Surpresas: {regras.turnoEncerrado ? 'Somadas no Turno' : 'Aguardando fim do Turno'}
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-3.5 rounded-xl bg-gradient-to-b from-amber-500/20 to-slate-950 border border-amber-500/50 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-xs font-black text-amber-400 uppercase">
-                      <Trophy className="w-4 h-4" /> 1º Campeão
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-extrabold">
-                      +{regras.surpresas[divisao]?.acertoAlvo ?? 10} pts alvo
-                    </span>
-                  </div>
+              <div className="space-y-2.5">
+                {rankingCalculado.map((comp, idx) => {
+                  const podeVerFicha = isAdmin;
+                  const fichaAberta = fichaCompetidorId === comp.id;
 
-                  <div className="flex flex-col items-center gap-2.5">
-                    <EscudoComNome
-                      club={mapaClubes[apostaSurpresaAtual.primeiro]}
-                      size="md"
-                      textClass="text-xs font-extrabold text-amber-200"
-                    />
-                    <select
-                      disabled={regras.surpresas[divisao]?.bloqueado}
-                      value={apostaSurpresaAtual.primeiro}
-                      onChange={(e) => atualizarApostaSurpresa('primeiro', e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-lg px-2.5 py-2 text-xs font-bold text-white outline-none"
-                    >
-                      <option value="">Selecione o Campeão...</option>
-                      {clubesAtuais.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.nome}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-gradient-to-b from-slate-400/15 to-slate-950 border border-slate-500/40 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-xs font-black text-slate-300 uppercase">
-                      <Medal className="w-4 h-4 text-slate-300" /> 2º Vice
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full bg-slate-700/60 text-slate-200 text-[11px] font-extrabold">
-                      +{regras.surpresas[divisao]?.acertoAlvo ?? 10} pts alvo
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col items-center gap-2.5">
-                    <EscudoComNome
-                      club={mapaClubes[apostaSurpresaAtual.segundo]}
-                      size="md"
-                      textClass="text-xs font-extrabold text-slate-200"
-                    />
-                    <select
-                      disabled={regras.surpresas[divisao]?.bloqueado}
-                      value={apostaSurpresaAtual.segundo}
-                      onChange={(e) => atualizarApostaSurpresa('segundo', e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-700 focus:border-slate-300 rounded-lg px-2.5 py-2 text-xs font-bold text-white outline-none"
-                    >
-                      <option value="">Selecione o 2º...</option>
-                      {clubesAtuais.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.nome}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-gradient-to-b from-orange-700/20 to-slate-950 border border-orange-600/40 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-xs font-black text-orange-400 uppercase">
-                      <Medal className="w-4 h-4 text-orange-400" /> 3º Lugar
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 text-[11px] font-extrabold">
-                      +{regras.surpresas[divisao]?.acertoAlvo ?? 10} pts alvo
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col items-center gap-2.5">
-                    <EscudoComNome
-                      club={mapaClubes[apostaSurpresaAtual.terceiro]}
-                      size="md"
-                      textClass="text-xs font-extrabold text-orange-200"
-                    />
-                    <select
-                      disabled={regras.surpresas[divisao]?.bloqueado}
-                      value={apostaSurpresaAtual.terceiro}
-                      onChange={(e) => atualizarApostaSurpresa('terceiro', e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-700 focus:border-orange-400 rounded-lg px-2.5 py-2 text-xs font-bold text-white outline-none"
-                    >
-                      <option value="">Selecione o 3º...</option>
-                      {clubesAtuais.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.nome}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center font-black text-emerald-400 text-xs shrink-0">
-                    4º
-                  </div>
-                  <EscudoComNome
-                    club={mapaClubes[apostaSurpresaAtual.quarto]}
-                    size="sm"
-                    textClass="text-[11px] font-bold text-emerald-300"
-                  />
-                  <div>
-                    <div className="text-xs font-extrabold text-white">4º Colocado (Fecha o G4)</div>
-                    <div className="text-[11px] text-slate-400">
-                      <strong className="text-emerald-400">+{regras.surpresas[divisao]?.acertoAlvo ?? 10} pts</strong> no alvo ou{' '}
-                      <strong className="text-sky-400">+{regras.surpresas[divisao]?.acertoAleatorio ?? 5} pts</strong> aleatório no G4
-                    </div>
-                  </div>
-                </div>
-
-                <div className="sm:w-64">
-                  <select
-                    disabled={regras.surpresas[divisao]?.bloqueado}
-                    value={apostaSurpresaAtual.quarto}
-                    onChange={(e) => atualizarApostaSurpresa('quarto', e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-lg px-3 py-2 text-xs font-bold text-white outline-none"
-                  >
-                    <option value="">Selecione o 4º colocado...</option>
-                    {clubesAtuais.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.nome}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-extrabold text-sm sm:text-base text-white flex items-center gap-2">
-                  <TrendingDown className="w-5 h-5 text-red-400" />
-                  <span>
-                    4 Rebaixados (Z4 • {divisao === 'A' ? 'Caem p/ Série B 2028' : 'Caem p/ Série C 2028'})
-                  </span>
-                </h3>
-                <div className="flex items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded-full bg-red-500/15 border border-red-500/30 text-red-300 text-[11px] font-bold">
-                    +{regras.surpresas[divisao]?.acertoAlvo ?? 10} pts no alvo
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold">
-                    +{regras.surpresas[divisao]?.acertoAleatorio ?? 5} pts aleatório
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {[0, 1, 2, 3].map((idx) => {
-                  const clubeId = apostaSurpresaAtual.rebaixados?.[idx] || '';
                   return (
                     <div
-                      key={idx}
-                      className="p-3 rounded-xl bg-slate-950/80 border border-red-900/40 flex items-center gap-3"
+                      key={comp.id}
+                      className="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-2.5"
                     >
-                      <span className="w-7 h-7 rounded-lg bg-red-500/15 text-red-400 font-black text-xs flex items-center justify-center shrink-0">
-                        {17 + idx}º
-                      </span>
-                      <EscudoComNome
-                        club={mapaClubes[clubeId]}
-                        size="sm"
-                        textClass="text-[11px] font-bold text-red-200"
-                      />
-                      <select
-                        disabled={regras.surpresas[divisao]?.bloqueado}
-                        value={clubeId}
-                        onChange={(e) => atualizarApostaSurpresa('rebaixados', e.target.value, idx)}
-                        className="w-full bg-slate-900 border border-slate-700 focus:border-red-400 rounded-lg px-2.5 py-2 text-xs font-bold text-white outline-none"
-                      >
-                        <option value="">Rebaixado #{idx + 1}...</option>
-                        {clubesAtuais.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.nome}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`w-8 h-8 rounded-xl font-black text-xs flex items-center justify-center ${
+                              idx === 0
+                                ? 'bg-amber-400 text-slate-950'
+                                : idx === 1
+                                ? 'bg-slate-300 text-slate-950'
+                                : idx === 2
+                                ? 'bg-amber-700 text-white'
+                                : 'bg-slate-800 text-slate-300'
+                            }`}
+                          >
+                            {idx + 1}º
+                          </div>
+                          <div>
+                            <div className="font-black text-sm text-white flex items-center gap-2">
+                              <span>{comp.nome}</span>
+                              <span className="text-[10px] font-bold text-slate-400">({obterIniciais(comp.nome)})</span>
+                            </div>
+                            <div className="text-[11px] text-slate-400">
+                              Exatos: <strong className="text-emerald-400">{comp.exatos}</strong> • Casadinhas:{' '}
+                              <strong className="text-amber-300">{comp.casadinhas}</strong> • Certos:{' '}
+                              <strong>{comp.certos}</strong> • Gols: <strong>{comp.gols}</strong>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2.5">
+                          <div className="text-right">
+                            <div className="text-lg font-black text-emerald-400 leading-none">
+                              {comp.totalPontos} <span className="text-xs">pts</span>
+                            </div>
+                            <div className="text-[10px] text-slate-500">Partidas: {comp.pontosPartidas} pts</div>
+                          </div>
+
+                          <button
+                            type="button"
+                            disabled={!podeVerFicha}
+                            onClick={() => setFichaCompetidorId(fichaAberta ? null : comp.id)}
+                            title={
+                              podeVerFicha
+                                ? 'Visualizar ficha detalhada do competidor'
+                                : 'Ver Ficha habilitado apenas para o ADM'
+                            }
+                            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border transition ${
+                              podeVerFicha
+                                ? 'bg-slate-900 border-amber-400/50 text-amber-300 hover:bg-amber-400/10'
+                                : 'bg-slate-900/50 border-slate-800 text-slate-600 cursor-not-allowed'
+                            }`}
+                          >
+                            {podeVerFicha ? <Eye className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+                            Ver Ficha
+                          </button>
+                        </div>
+                      </div>
+
+                      {podeVerFicha && fichaAberta && (
+                        <div className="pt-2.5 border-t border-slate-800 text-xs text-slate-300 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          <div className="p-2 rounded-xl bg-slate-900">
+                            <div className="text-[10px] text-slate-400">Placar Exato</div>
+                            <div className="font-black text-emerald-400">{comp.exatos}x</div>
+                          </div>
+                          <div className="p-2 rounded-xl bg-slate-900">
+                            <div className="text-[10px] text-slate-400">Casadinhas</div>
+                            <div className="font-black text-amber-300">{comp.casadinhas}x</div>
+                          </div>
+                          <div className="p-2 rounded-xl bg-slate-900">
+                            <div className="text-[10px] text-slate-400">Placar Certo</div>
+                            <div className="font-black text-white">{comp.certos}x</div>
+                          </div>
+                          <div className="p-2 rounded-xl bg-slate-900">
+                            <div className="text-[10px] text-slate-400">Surpresas (Turno)</div>
+                            <div className="font-black text-purple-300">{comp.pontosSurpresaPrevistos} pts</div>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
               </div>
             </div>
 
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-extrabold text-sm sm:text-base text-white flex items-center gap-2">
-                  <Target className="w-5 h-5 text-emerald-400" />
-                  <span>Artilheiro da Série {divisao} 2027</span>
-                </h3>
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold">
-                  +{regras.surpresas[divisao]?.artilheiro ?? 10} pts
-                </span>
-              </div>
-
-              <div className="space-y-2">
-                <label className="block text-xs font-bold text-slate-300">
-                  1º Passo: Escolha o Clube do Artilheiro
-                </label>
-                <div className="flex items-center gap-3">
-                  <EscudoComNome
-                    club={mapaClubes[apostaSurpresaAtual.artilheiroClube]}
-                    size="sm"
-                    textClass="text-[10px] font-bold text-emerald-300"
-                  />
-                  <select
-                    disabled={regras.surpresas[divisao]?.bloqueado}
-                    value={apostaSurpresaAtual.artilheiroClube || ''}
-                    onChange={(e) => handleSelecionarClubeArtilheiro(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none"
-                  >
-                    <option value="">Selecione o clube para abrir a relação de jogadores...</option>
-                    {clubesAtuais.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.nome}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {apostaSurpresaAtual.artilheiroClube ? (
-                <div className="p-3.5 rounded-xl bg-slate-950/90 border border-emerald-500/30 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-extrabold text-emerald-400">
-                      2º Passo: Marque o jogador do {mapaClubes[apostaSurpresaAtual.artilheiroClube]?.nome}
-                    </span>
-                    {apostaSurpresaAtual.artilheiroNome && (
-                      <span className="text-[11px] font-bold text-white bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-0.5 rounded-full">
-                        Selecionado: {apostaSurpresaAtual.artilheiroNome} ({mapaClubes[apostaSurpresaAtual.artilheiroClube]?.nome})
-                      </span>
-                    )}
+            {isAdmin && (
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-sm sm:text-base font-black text-white">
+                      Desempenho & Crescimento • Série {divisao} 2027
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Evolução ao Longo do Campeonato e na Rodada (Relatório Compartilhável)
+                    </p>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {(ELENCOS_ARTILHEIROS_POR_CLUBE[apostaSurpresaAtual.artilheiroClube] || []).map(
-                      (jogador) => {
-                        const marcado = apostaSurpresaAtual.artilheiroNome === jogador;
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleExportarRelatorioImagem}
+                      className="px-3 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs flex items-center gap-1.5 hover:brightness-110 transition shadow"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Enviar Imagem (PNG)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleExportarRelatorioPDF}
+                      className="px-3 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-1.5 hover:brightness-110 transition shadow"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      Relatório PDF
+                    </button>
+                  </div>
+                </div>
+
+                <div className="h-64 w-full bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={dadosGraficoEvolucao}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                      <XAxis dataKey="rodada" stroke="#94a3b8" fontSize={11} />
+                      <YAxis stroke="#94a3b8" fontSize={11} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: '#0f172a',
+                          borderColor: '#334155',
+                          borderRadius: '12px',
+                          fontSize: '12px'
+                        }}
+                      />
+                      <Legend wrapperStyle={{ fontSize: '11px' }} />
+                      {competidores.map((comp, idx) => {
+                        const cores = ['#10b981', '#fbbf24', '#38bdf8', '#a855f7', '#f43f5e', '#fb923c'];
+                        const cor = cores[idx % cores.length];
+                        const siglaComp = obterIniciais(comp.nome);
                         return (
-                          <button
-                            key={jogador}
-                            type="button"
-                            disabled={regras.surpresas[divisao]?.bloqueado}
-                            onClick={() => atualizarApostaSurpresa('artilheiroNome', jogador)}
-                            className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-left text-xs font-bold transition ${
-                              marcado
-                                ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-md shadow-emerald-950/60'
-                                : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700/80'
-                            }`}
-                          >
-                            <span
-                              className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 border ${
-                                marcado
-                                  ? 'border-slate-950 bg-slate-950 text-emerald-400'
-                                  : 'border-slate-500 bg-slate-950'
-                              }`}
-                            >
-                              {marcado && <span className="w-2 h-2 rounded-full bg-emerald-400" />}
-                            </span>
-                            <span className="truncate">{jogador}</span>
-                          </button>
+                          <Area
+                            key={comp.id}
+                            type="monotone"
+                            dataKey={siglaComp}
+                            stroke={cor}
+                            fill={cor}
+                            fillOpacity={0.18}
+                            strokeWidth={2.5}
+                          />
                         );
-                      }
-                    )}
-                  </div>
-
-                  <div className="pt-2 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center gap-2">
-                    <span className="text-[11px] text-slate-400 shrink-0">
-                      Outro jogador do clube:
-                    </span>
-                    <input
-                      type="text"
-                      disabled={regras.surpresas[divisao]?.bloqueado}
-                      placeholder="Digite caso não esteja na lista..."
-                      value={apostaSurpresaAtual.artilheiroNome || ''}
-                      onChange={(e) => atualizarApostaSurpresa('artilheiroNome', e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-lg px-3 py-1.5 text-xs font-bold text-white outline-none"
-                    />
-                  </div>
+                      })}
+                    </AreaChart>
+                  </ResponsiveContainer>
                 </div>
-              ) : (
-                <div className="p-3 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-center text-xs text-slate-400">
-                  Selecione acima um clube da Série {divisao} para exibir a relação de jogadores disponíveis.
-                </div>
-              )}
+              </div>
+            )}
+          </div>
+        )}
 
-              <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-                <div className="text-xs">
-                  {hasUnsavedSurpresas ? (
-                    <span className="flex items-center gap-1.5 font-bold text-amber-300">
-                      <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-                      Alterações pendentes nas Apostas Surpresas
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-1.5 font-semibold text-slate-400">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                      Apostas Surpresas gravadas no perfil de {competidorAtivo?.apelido}
-                    </span>
-                  )}
+        {/* ================================================================== */}
+        {/* ABA 5: PONTUAÇÃO (EXCLUSIVA DO ADM)                                */}
+        {/* ================================================================== */}
+        {abaAtiva === 'pontuacao' && isAdmin && (
+          <div className="space-y-4">
+            <div className="bg-slate-900 border border-amber-400/40 rounded-2xl p-4 sm:p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-400">
+                    Área Exclusiva do Administrador (ADM)
+                  </span>
+                  <h2 className="text-base sm:text-lg font-black text-white">
+                    Critérios de Pontuação & Lançamento de Resultados
+                  </h2>
                 </div>
 
                 <button
                   type="button"
-                  disabled={!hasUnsavedSurpresas}
-                  onClick={handleGravarApostasSurpresas}
-                  className={`w-full sm:w-auto flex items-center justify-center gap-2 font-black text-sm px-6 py-3 rounded-xl transition ${
-                    hasUnsavedSurpresas
-                      ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-950/60 active:scale-95 cursor-pointer'
-                      : 'bg-slate-800 text-slate-500 border border-slate-700/80 cursor-not-allowed opacity-75'
+                  onClick={() =>
+                    setRegras((prev) => ({ ...prev, turnoEncerrado: !prev.turnoEncerrado }))
+                  }
+                  className={`px-3.5 py-2 rounded-xl text-xs font-black border transition ${
+                    regras.turnoEncerrado
+                      ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                      : 'bg-slate-950 text-amber-300 border-amber-400/40'
                   }`}
                 >
-                  <Save className="w-4 h-4 stroke-[2.5]" />
-                  <span>{hasUnsavedSurpresas ? 'Gravar Palpite' : 'Palpite Gravado'}</span>
+                  {regras.turnoEncerrado
+                    ? 'Turno Encerrado: Surpresas Somadas'
+                    : 'Liberar Soma das Apostas Surpresas (Fim do Turno)'}
                 </button>
               </div>
-            </div>
 
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
-              <h3 className="font-extrabold text-sm sm:text-base text-white flex items-center gap-2">
-                <Eye className="w-4 h-4 text-sky-400" />
-                <span>Palpites Gravados da Galera (Série {divisao} 2027)</span>
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {competidores.map((comp) => {
-                  const dados = apostasSurpresas?.[comp.id]?.[divisao];
-                  return (
-                    <div
-                      key={comp.id}
-                      className="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-3"
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          {comp.fotoUrl ? (
-                            <img
-                              src={comp.fotoUrl}
-                              alt={comp.nome}
-                              className="w-6 h-6 rounded-full object-cover border border-white/20 shrink-0"
-                            />
-                          ) : (
-                            <span
-                              className={`w-6 h-6 rounded-full bg-gradient-to-br ${comp.corAvatar} flex items-center justify-center text-[11px] font-black text-white`}
-                            >
-                              {comp.nome.charAt(0)}
-                            </span>
-                          )}
-                          <span className="font-bold text-sm text-white">{comp.nome}</span>
-                        </div>
-                        <span className="text-[11px] text-slate-400">
-                          Artilheiro:{' '}
-                          <strong className="text-emerald-400">
-                            {dados?.artilheiroNome
-                              ? `${dados.artilheiroNome}${
-                                  dados.artilheiroClube && mapaClubes[dados.artilheiroClube]
-                                    ? ` (${mapaClubes[dados.artilheiroClube].nome})`
-                                    : ''
-                                }`
-                              : '—'}
-                          </strong>
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-4 gap-1.5 text-center">
-                        {[
-                          { pos: '1º', id: dados?.primeiro, cor: 'text-amber-400' },
-                          { pos: '2º', id: dados?.segundo, cor: 'text-slate-300' },
-                          { pos: '3º', id: dados?.terceiro, cor: 'text-orange-400' },
-                          { pos: '4º', id: dados?.quarto, cor: 'text-emerald-400' }
-                        ].map((item) => (
-                          <div
-                            key={item.pos}
-                            className="bg-slate-900 border border-slate-800 rounded-lg py-2 px-1 flex flex-col items-center gap-1"
-                          >
-                            <span className={`text-[10px] font-black ${item.cor}`}>{item.pos}</span>
-                            <EscudoComNome
-                              club={mapaClubes[item.id]}
-                              size="sm"
-                              textClass="text-[10px] font-bold text-slate-200"
-                            />
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
-                        <span className="block text-[10px] font-bold uppercase text-red-400">
-                          Rebaixados (Z4):
-                        </span>
-                        <div className="grid grid-cols-4 gap-1.5">
-                          {(dados?.rebaixados || []).map((rebId, i) => (
-                            <div
-                              key={i}
-                              className="bg-red-950/30 border border-red-900/40 rounded-lg py-1.5 px-1 flex flex-col items-center"
-                            >
-                              <EscudoComNome
-                                club={mapaClubes[rebId]}
-                                size="sm"
-                                textClass="text-[9px] font-bold text-red-200"
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ABA 5: RANKING CONSOLIDADO DOS COMPETIDORES */}
-        {abaAtiva === 'ranking' && (
-          <div className="space-y-4">
-            <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/30 border border-amber-500/30 rounded-2xl p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Trophy className="w-5 h-5 text-amber-400" />
-                  <span className="text-xs font-black uppercase tracking-wider text-amber-400">
-                    Classificação Geral do Bolão • Série {divisao} 2027
-                  </span>
-                </div>
-                <span
-                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border ${
-                    regras.surpresas[divisao]?.turnoEncerrado
-                      ? 'bg-purple-500/20 border-purple-500/40 text-purple-300'
-                      : 'bg-slate-800 border-slate-700 text-slate-300'
-                  }`}
-                >
-                  {regras.surpresas[divisao]?.turnoEncerrado
-                    ? '✓ Apostas Surpresa Somadas'
-                    : '⏳ Surpresas somam após o Turno'}
-                </span>
-              </div>
-              <h2 className="text-lg sm:text-xl font-black text-white mt-1">
-                Ranking Oficial dos Competidores
-              </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Desempate: 1º Placar Exato • 2º Casadinhas • 3º Placar Certo • 4º Gol Certo. Empate total divide o prêmio!
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              {rankingCalculado.map((comp) => {
-                const pos = comp.posicaoOficial;
-                return (
-                  <div
-                    key={comp.id}
-                    className={`rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${
-                      pos === 1
-                        ? 'bg-gradient-to-r from-amber-500/15 via-slate-900 to-slate-900 border-amber-500/50'
-                        : 'bg-slate-900 border-slate-800'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${
-                          pos === 1
-                            ? 'bg-amber-400 text-slate-950'
-                            : pos === 2
-                            ? 'bg-slate-300 text-slate-950'
-                            : pos === 3
-                            ? 'bg-orange-500 text-slate-950'
-                            : 'bg-slate-800 text-slate-300'
-                        }`}
-                      >
-                        {pos}º
-                      </div>
-                      {comp.fotoUrl ? (
-                        <img
-                          src={comp.fotoUrl}
-                          alt={comp.nome}
-                          className="w-10 h-10 rounded-full object-cover border-2 border-slate-700 shrink-0"
-                        />
-                      ) : (
-                        <span
-                          className={`w-10 h-10 rounded-full bg-gradient-to-br ${comp.corAvatar} flex items-center justify-center font-black text-sm text-white shrink-0`}
-                        >
-                          {comp.nome.charAt(0).toUpperCase()}
-                        </span>
-                      )}
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-black text-sm sm:text-base text-white">{comp.nome}</span>
-                          {comp.empatadoTotal && (
-                            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-black uppercase">
-                              Empate • Prêmio Dividido ({comp.qtdEmpatados}x)
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400 mt-0.5">
-                          <span>
-                            Exatos: <strong className="text-emerald-400">{comp.acertosExatos}</strong>
-                          </span>
-                          <span>•</span>
-                          <span>
-                            Casadinhas: <strong className="text-sky-400">{comp.acertosCasadinha}</strong>
-                          </span>
-                          <span>•</span>
-                          <span>
-                            Placar Certo: <strong className="text-slate-200">{comp.acertosPlacarCerto}</strong>
-                          </span>
-                          <span>•</span>
-                          <span>
-                            Gols: <strong className="text-slate-300">{comp.acertosGolCerto}</strong>
-                          </span>
-                          <span>•</span>
-                          <span>
-                            Extra: <strong className="text-amber-400">+{comp.ptsBonusDificeis}</strong>
-                          </span>
-                          <span>•</span>
-                          <span>
-                            Surpresas:{' '}
-                            <strong className="text-purple-400">
-                              {comp.aguardandoTurnoSurpresas
-                                ? 'Após Turno'
-                                : `+${comp.ptsSurpresas}`}
-                            </strong>
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800">
-                      <button
-                        type="button"
-                        onClick={() => setCompetidorInspecionado(comp)}
-                        className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition"
-                      >
-                        <Eye className="w-3.5 h-3.5 text-sky-400" />
-                        <span>Ver Ficha</span>
-                      </button>
-                      <div className="text-right">
-                        <div className="text-xl font-black text-emerald-400">{comp.totalGeral}</div>
-                        <div className="text-[10px] font-bold uppercase text-slate-500">Pontos</div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* GRÁFICOS DE EVOLUÇÃO: CAMPEONATO E RODADA */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-5 shadow-xl">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-sky-400" />
-                    <span className="text-xs font-black uppercase tracking-wider text-sky-400">
-                      Desempenho & Crescimento • Série {divisao} 2027
-                    </span>
-                  </div>
-                  <h3 className="text-base font-black text-white mt-0.5">
-                    Evolução ao Longo do Campeonato e na Rodada
-                  </h3>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3.5 rounded-xl bg-gradient-to-br from-sky-950/50 to-slate-950 border border-sky-500/40 flex items-center justify-between gap-3">
-                  <div>
-                    <span className="text-[10px] font-black uppercase text-sky-400">
-                      🚀 Maior Evolução no Campeonato
-                    </span>
-                    <div className="text-sm font-black text-white mt-0.5">
-                      {evolucaoCompetidores.maiorEvolucaoCamp?.competidor?.nome || '—'}
-                    </div>
-                    <p className="text-[11px] text-slate-400">
-                      Crescimento acumulado na temporada
-                    </p>
-                  </div>
-                  <div className="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 font-black text-sm">
-                    +{evolucaoCompetidores.maiorEvolucaoCamp?.ganhoCampeonato || 0} pts
-                  </div>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-gradient-to-br from-emerald-950/50 to-slate-950 border border-emerald-500/40 flex items-center justify-between gap-3">
-                  <div>
-                    <span className="text-[10px] font-black uppercase text-emerald-400">
-                      ⚡ Destaque da {evolucaoCompetidores.destaqueRodada?.rodadaReferencia || 1}ª Rodada
-                    </span>
-                    <div className="text-sm font-black text-white mt-0.5">
-                      {evolucaoCompetidores.destaqueRodada?.competidor?.nome || '—'}
-                    </div>
-                    <p className="text-[11px] text-slate-400">
-                      Maior pontuador na rodada analisada
-                    </p>
-                  </div>
-                  <div className="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black text-sm">
-                    +{evolucaoCompetidores.destaqueRodada?.pontosNaRodada || 0} pts
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold text-white flex items-center gap-1.5">
-                    <BarChart3 className="w-4 h-4 text-sky-400" />
-                    Evolução Acumulada por Rodada (Campeonato)
-                  </span>
-                  <span className="text-[10px] text-slate-400">Pts acumulados</span>
-                </div>
-
-                {(() => {
-                  const coresLinhas = ['#10b981', '#f59e0b', '#a855f7', '#38bdf8', '#f43f5e', '#84cc16'];
-                  const rodadas = evolucaoCompetidores.rodadasEixo;
-                  const maxVal = evolucaoCompetidores.maxAcumulado;
-                  const width = 520;
-                  const height = 180;
-                  const padX = 36;
-                  const padY = 22;
-                  const usableW = width - padX * 2;
-                  const usableH = height - padY * 2;
-
-                  return (
-                    <div className="space-y-3">
-                      <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-44 overflow-visible">
-                        {[0, 0.5, 1].map((f, idx) => {
-                          const y = padY + usableH * (1 - f);
-                          const valLabel = Math.round(maxVal * f);
-                          return (
-                            <g key={idx}>
-                              <line
-                                x1={padX}
-                                y1={y}
-                                x2={width - padX}
-                                y2={y}
-                                stroke="#1e293b"
-                                strokeDasharray="4 4"
-                              />
-                              <text
-                                x={padX - 8}
-                                y={y + 3}
-                                textAnchor="end"
-                                className="fill-slate-500 text-[10px] font-bold"
-                              >
-                                {valLabel}
-                              </text>
-                            </g>
-                          );
-                        })}
-
-                        {rodadas.map((r, idx) => {
-                          const x =
-                            rodadas.length === 1
-                              ? padX + usableW / 2
-                              : padX + (idx / (rodadas.length - 1)) * usableW;
-                          return (
-                            <text
-                              key={r}
-                              x={x}
-                              y={height - 3}
-                              textAnchor="middle"
-                              className="fill-slate-400 text-[10px] font-bold"
-                            >
-                              {r}ª Rod
-                            </text>
-                          );
-                        })}
-
-                        {evolucaoCompetidores.seriesPorCompetidor.map((serie, sIdx) => {
-                          const cor = coresLinhas[sIdx % coresLinhas.length];
-                          const pontos = serie.historicoRodadas.map((h, idx) => {
-                            const x =
-                              rodadas.length === 1
-                                ? padX + usableW / 2
-                                : padX + (idx / (rodadas.length - 1)) * usableW;
-                            const y = padY + usableH * (1 - h.acumulado / maxVal);
-                            return { x, y, val: h.acumulado };
-                          });
-
-                          const pathD = pontos
-                            .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`)
-                            .join(' ');
-
-                          return (
-                            <g key={serie.competidor.id}>
-                              {pontos.length > 1 && (
-                                <path
-                                  d={pathD}
-                                  fill="none"
-                                  stroke={cor}
-                                  strokeWidth="3"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                              )}
-                              {pontos.map((pt, i) => (
-                                <circle
-                                  key={i}
-                                  cx={pt.x}
-                                  cy={pt.y}
-                                  r="4.5"
-                                  fill={cor}
-                                  stroke="#020617"
-                                  strokeWidth="1.5"
-                                />
-                              ))}
-                            </g>
-                          );
-                        })}
-                      </svg>
-
-                      <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-slate-800/80">
-                        {evolucaoCompetidores.seriesPorCompetidor.map((serie, sIdx) => {
-                          const cor = coresLinhas[sIdx % coresLinhas.length];
-                          return (
-                            <div key={serie.competidor.id} className="flex items-center gap-1.5 text-xs">
-                              <span
-                                className="w-2.5 h-2.5 rounded-full shrink-0"
-                                style={{ backgroundColor: cor }}
-                              />
-                              <span className="font-bold text-slate-200">{serie.competidor.apelido}</span>
-                              <span className="text-[11px] text-slate-400">({serie.totalFinal} pts)</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })()}
-              </div>
-
-              <div className="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold text-white">
-                    Pontuação Conquistada na {evolucaoCompetidores.destaqueRodada?.rodadaReferencia || 1}ª Rodada
-                  </span>
-                  <span className="text-[10px] text-slate-400">Comparativo da rodada</span>
-                </div>
-
-                <div className="space-y-2.5">
-                  {[...evolucaoCompetidores.seriesPorCompetidor]
-                    .sort((a, b) => b.pontosNaRodada - a.pontosNaRodada)
-                    .map((serie) => {
-                      const pct = Math.min(
-                        100,
-                        Math.round((serie.pontosNaRodada / evolucaoCompetidores.maxRodada) * 100)
-                      );
-                      return (
-                        <div key={serie.competidor.id} className="space-y-1">
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="font-bold text-slate-200">{serie.competidor.nome}</span>
-                            <span className="font-black text-emerald-400">
-                              +{serie.pontosNaRodada} pts
-                            </span>
-                          </div>
-                          <div className="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
-                            <div
-                              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all duration-500"
-                              style={{ width: `${Math.max(pct, serie.pontosNaRodada > 0 ? 8 : 2)}%` }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ABA 6: PONTUAÇÃO */}
-        {abaAtiva === 'pontuacao' && (
-          <div className="space-y-5">
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
-                  <Hash className="w-5 h-5 text-emerald-400" />
-                  <span>Pontuação & Resultados Oficiais (Série {divisao} 2027)</span>
-                </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Configure os valores de pontos das partidas, bônus extras, apostas surpresa e lance os placares.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleResetarTudo}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-950/70 hover:bg-red-900/70 border border-red-500/40 text-red-200 text-xs font-bold transition"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Restaurar Padrão 2027</span>
-              </button>
-            </div>
-
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
-              <h3 className="font-extrabold text-sm text-white">
-                Pontuação das Partidas (Valores Numéricos)
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {[
-                  { key: 'placarExato', label: 'Placar Exato' },
-                  { key: 'casadinha', label: 'Casadinha' },
-                  { key: 'placarCerto', label: 'Placar Certo' },
-                  { key: 'golCerto', label: 'Gol Certo' },
-                  { key: 'pontuacaoExtra', label: 'Pontuação Extra' }
+                  { chave: 'placarExato', label: 'Placar Exato (pts)' },
+                  { chave: 'casadinha', label: 'Casadinha (pts)' },
+                  { chave: 'placarCerto', label: 'Placar Certo (pts)' },
+                  { chave: 'golCerto', label: 'Gol Certo (pt)' },
+                  { chave: 'placarErrado', label: 'Placar Errado (pt)' },
+                  { chave: 'bonusJogoDificil', label: 'Pontuação Extra (pts)' }
                 ].map((item) => (
-                  <div key={item.key} className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                    <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-                      {item.label}
-                    </label>
+                  <div key={item.chave} className="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                    <label className="block text-[11px] font-bold text-slate-400 mb-1">{item.label}</label>
                     <input
                       type="number"
-                      value={regras.partidas?.[item.key] ?? 0}
-                      onChange={(e) => {
-                        const val = parseInt(e.target.value, 10) || 0;
-                        setRegras((prev) => ({
-                          ...prev,
-                          partidas: {
-                            ...prev.partidas,
-                            [item.key]: val
-                          }
-                        }));
-                      }}
-                      className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-black text-emerald-400 outline-none"
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-extrabold text-sm text-white">
-                  Pesos das Apostas Surpresa (Série {divisao})
-                </h3>
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setRegras((prev) => ({
-                        ...prev,
-                        surpresas: {
-                          ...prev.surpresas,
-                          [divisao]: {
-                            ...prev.surpresas[divisao],
-                            turnoEncerrado: !prev.surpresas[divisao].turnoEncerrado
-                          }
-                        }
-                      }))
-                    }
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
-                      regras.surpresas[divisao]?.turnoEncerrado
-                        ? 'bg-purple-500/20 border-purple-500/40 text-purple-300'
-                        : 'bg-slate-800 border-slate-700 text-slate-300'
-                    }`}
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>
-                      {regras.surpresas[divisao]?.turnoEncerrado
-                        ? 'Turno Encerrado (Somando no Ranking)'
-                        : 'Liberar Soma Pós-Turno'}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setRegras((prev) => ({
-                        ...prev,
-                        surpresas: {
-                          ...prev.surpresas,
-                          [divisao]: {
-                            ...prev.surpresas[divisao],
-                            bloqueado: !prev.surpresas[divisao].bloqueado
-                          }
-                        }
-                      }))
-                    }
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
-                      regras.surpresas[divisao]?.bloqueado
-                        ? 'bg-red-500/20 border-red-500/40 text-red-300'
-                        : 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
-                    }`}
-                  >
-                    {regras.surpresas[divisao]?.bloqueado ? (
-                      <>
-                        <Lock className="w-3.5 h-3.5" /> Destravar Apostas
-                      </>
-                    ) : (
-                      <>
-                        <Unlock className="w-3.5 h-3.5" /> Apostas Abertas
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {[
-                  { key: 'acertoAlvo', label: 'Cada Acerto no Alvo (G4 / Z4)' },
-                  { key: 'acertoAleatorio', label: 'Cada Acerto Aleatório (G4 / Z4)' },
-                  { key: 'artilheiro', label: 'Artilheiro (No Alvo)' }
-                ].map((campo) => (
-                  <div key={campo.key} className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                    <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-                      {campo.label}
-                    </label>
-                    <input
-                      type="number"
-                      value={regras.surpresas[divisao]?.[campo.key] ?? 0}
-                      onChange={(e) => {
-                        const val = parseInt(e.target.value, 10) || 0;
-                        setRegras((prev) => ({
-                          ...prev,
-                          surpresas: {
-                            ...prev.surpresas,
-                            [divisao]: {
-                              ...prev.surpresas[divisao],
-                              [campo.key]: val
-                            }
-                          }
-                        }));
-                      }}
-                      className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-black text-amber-400 outline-none"
+                      value={regras[item.chave]}
+                      onChange={(e) =>
+                        setRegras((prev) => ({ ...prev, [item.chave]: Number(e.target.value) }))
+                      }
+                      className="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-sm font-black text-white"
                     />
                   </div>
                 ))}
@@ -3812,763 +2452,320 @@ export default function App() {
             </div>
 
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
-              <h3 className="font-extrabold text-sm text-white">
-                Placares Oficiais & Jogos com Pontuação Extra (5 por rodada • Série {divisao})
+              <h3 className="text-sm font-black text-white">
+                Resultados Oficiais & Seleção de Jogos Difíceis (Rodada {rodadaSelecionada} • Série {divisao})
               </h3>
               <div className="space-y-2.5">
-                {(partidas[divisao] || []).map((p) => {
-                  const mandante = mapaClubes[p.mandante];
-                  const visitante = mapaClubes[p.visitante];
+                {jogosFiltradosRodada.map((jogo) => {
+                  const mandante = mapaClubes[jogo.mandanteId];
+                  const visitante = mapaClubes[jogo.visitanteId];
+                  const real = placaresReais?.[divisao]?.[jogo.id] || { mandante: '', visitante: '' };
+
                   return (
                     <div
-                      key={p.id}
-                      className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-3"
+                      key={jogo.id}
+                      className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2"
                     >
-                      <div className="flex items-center gap-2 text-xs font-bold text-white">
-                        <span>{mandante?.nome}</span>
-                        <input
-                          type="number"
-                          min="0"
-                          placeholder="-"
-                          value={p.golsMandanteReal ?? ''}
-                          onChange={(e) =>
-                            atualizarPlacarReal(divisao, p.id, 'golsMandanteReal', e.target.value)
-                          }
-                          className="w-10 h-8 bg-slate-900 border border-slate-700 rounded text-center font-black text-white"
-                        />
-                        <span className="text-slate-500">x</span>
-                        <input
-                          type="number"
-                          min="0"
-                          placeholder="-"
-                          value={p.golsVisitanteReal ?? ''}
-                          onChange={(e) =>
-                            atualizarPlacarReal(divisao, p.id, 'golsVisitanteReal', e.target.value)
-                          }
-                          className="w-10 h-8 bg-slate-900 border border-slate-700 rounded text-center font-black text-white"
-                        />
-                        <span>{visitante?.nome}</span>
+                      <div className="text-xs font-bold text-white">
+                        {mandante?.sigla} x {visitante?.sigla}{' '}
+                        <span className="text-[11px] text-slate-400">({jogo.hora})</span>
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <label className="flex items-center gap-1.5 text-xs text-amber-300 font-bold cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={p.ehJogoDificil}
-                            onChange={() => alternarJogoDificil(divisao, p.id)}
-                            className="accent-amber-500"
-                          />
-                          <span>Extra +</span>
-                        </label>
+                        <button
+                          type="button"
+                          onClick={() => alternarJogoDificilAdm(jogo.id)}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-black border ${
+                            jogo.jogoDificil
+                              ? 'bg-amber-400/20 border-amber-400 text-amber-300'
+                              : 'bg-slate-900 border-slate-700 text-slate-400'
+                          }`}
+                        >
+                          {jogo.jogoDificil ? '★ Jogo Difícil (+3)' : '☆ Normal'}
+                        </button>
+
                         <input
                           type="number"
-                          min="1"
-                          value={p.bonusExtra ?? 3}
-                          onChange={(e) => atualizarBonusPartida(divisao, p.id, e.target.value)}
-                          className="w-14 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs font-black text-amber-400 text-center"
+                          min="0"
+                          value={real.mandante}
+                          onChange={(e) => atualizarPlacarRealAdm(jogo.id, 'mandante', e.target.value)}
+                          placeholder="-"
+                          className="w-10 h-9 rounded-lg bg-slate-900 border border-slate-700 text-center text-xs font-black text-emerald-300"
                         />
-                        <span className="text-xs text-slate-400">pts</span>
+                        <span className="text-xs text-slate-500">x</span>
+                        <input
+                          type="number"
+                          min="0"
+                          value={real.visitante}
+                          onChange={(e) => atualizarPlacarRealAdm(jogo.id, 'visitante', e.target.value)}
+                          placeholder="-"
+                          className="w-10 h-9 rounded-lg bg-slate-900 border border-slate-700 text-center text-xs font-black text-emerald-300"
+                        />
                       </div>
                     </div>
                   );
                 })}
               </div>
             </div>
-
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
-              <h3 className="font-extrabold text-sm text-white">
-                Gabarito Oficial Final • Apostas Surpresa (Série {divisao})
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                {[
-                  { key: 'primeiro', label: '1º Campeão Oficial' },
-                  { key: 'segundo', label: '2º Vice Oficial' },
-                  { key: 'terceiro', label: '3º Lugar Oficial' },
-                  { key: 'quarto', label: '4º Lugar Oficial' }
-                ].map((pos) => (
-                  <div key={pos.key}>
-                    <label className="block text-slate-400 mb-1">{pos.label}</label>
-                    <select
-                      value={gabaritoOficial[divisao]?.[pos.key] || ''}
-                      onChange={(e) =>
-                        setGabaritoOficial((prev) => ({
-                          ...prev,
-                          [divisao]: {
-                            ...prev[divisao],
-                            [pos.key]: e.target.value
-                          }
-                        }))
-                      }
-                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-bold text-white"
-                    >
-                      <option value="">Em aberto...</option>
-                      {clubesAtuais.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.nome}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
-                {[0, 1, 2, 3].map((idx) => (
-                  <div key={idx}>
-                    <label className="block text-[11px] text-red-400 mb-1">
-                      {17 + idx}º Rebaixado Oficial
-                    </label>
-                    <select
-                      value={gabaritoOficial[divisao]?.rebaixados?.[idx] || ''}
-                      onChange={(e) => {
-                        const novos = [...(gabaritoOficial[divisao]?.rebaixados || ['', '', '', ''])];
-                        novos[idx] = e.target.value;
-                        setGabaritoOficial((prev) => ({
-                          ...prev,
-                          [divisao]: {
-                            ...prev[divisao],
-                            rebaixados: novos
-                          }
-                        }));
-                      }}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-white"
-                    >
-                      <option value="">Em aberto...</option>
-                      {clubesAtuais.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.nome}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ))}
-              </div>
-
-              <div className="pt-2">
-                <label className="block text-xs text-slate-400 mb-1">
-                  Artilheiro Oficial (Série {divisao})
-                </label>
-                <input
-                  type="text"
-                  placeholder="Nome oficial do artilheiro..."
-                  value={gabaritoOficial[divisao]?.artilheiroNome || ''}
-                  onChange={(e) =>
-                    setGabaritoOficial((prev) => ({
-                      ...prev,
-                      [divisao]: {
-                        ...prev[divisao],
-                        artilheiroNome: e.target.value
-                      }
-                    }))
-                  }
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white"
-                />
-              </div>
-            </div>
           </div>
         )}
 
-        {/* ABA 7: REGRAS DO BOLÃO (REGULAMENTO OFICIAL COM ENGRENAGEM) */}
+        {/* ================================================================== */}
+        {/* ABA 6: REGRAS                                                      */}
+        {/* ================================================================== */}
         {abaAtiva === 'regras' && (
           <div className="space-y-4">
-            <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950/30 border border-emerald-500/30 rounded-2xl p-4 sm:p-5">
-              <div className="flex items-center gap-2">
-                <Settings className="w-5 h-5 text-emerald-400" />
-                <span className="text-xs font-black uppercase tracking-wider text-emerald-400">
-                  Regulamento Oficial • Bolão do Brasileirão 2027
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base sm:text-lg font-black text-white">Regulamento Oficial do Bolão 2027</h2>
+                <p className="text-xs text-slate-400">
+                  Transparência total para todos os participantes • Horários oficiais da CBF
+                </p>
+              </div>
+
+              {isAdmin ? (
+                <button
+                  type="button"
+                  onClick={() => setEditandoRegrasAdm((e) => !e)}
+                  className="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-1.5"
+                >
+                  <Settings className="w-3.5 h-3.5" />
+                  {editandoRegrasAdm ? 'Concluir Edição' : 'Editar Regras (ADM)'}
+                </button>
+              ) : (
+                <span className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-bold text-slate-400">
+                  Somente Visualização
                 </span>
+              )}
+            </div>
+
+            <div className="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 space-y-3 text-xs sm:text-sm text-slate-200">
+              <h3 className="text-xs font-black uppercase tracking-wider text-emerald-400">
+                Regras
+              </h3>
+              <div className="space-y-2.5">
+                {(regras.regulamentoExtra || []).map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-start justify-between gap-2"
+                  >
+                    <p className="text-xs leading-relaxed text-slate-200">
+                      <strong className="text-amber-300">• </strong>
+                      {item}
+                    </p>
+                    {isAdmin && editandoRegrasAdm && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRegras((prev) => ({
+                            ...prev,
+                            regulamentoExtra: prev.regulamentoExtra.filter((_, i) => i !== idx)
+                          }))
+                        }
+                        className="text-rose-400 hover:text-rose-300 shrink-0"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+
+                {isAdmin && editandoRegrasAdm && (
+                  <div className="flex gap-2 pt-2">
+                    <input
+                      type="text"
+                      value={novaClausulaRegra}
+                      onChange={(e) => setNovaClausulaRegra(e.target.value)}
+                      placeholder="Adicionar nova cláusula ao regulamento..."
+                      className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!novaClausulaRegra.trim()) return;
+                        setRegras((prev) => ({
+                          ...prev,
+                          regulamentoExtra: [...(prev.regulamentoExtra || []), novaClausulaRegra.trim()]
+                        }));
+                        setNovaClausulaRegra('');
+                      }}
+                      className="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs"
+                    >
+                      Incluir
+                    </button>
+                  </div>
+                )}
               </div>
-              <h2 className="text-lg sm:text-xl font-black text-white mt-1">
-                Regras do Bolão
-              </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Confira todos os critérios de pontuação, exemplos práticos, apostas surpresa e critérios de desempate.
+            </div>
+
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 text-xs text-slate-200">
+              <h3 className="text-xs font-black uppercase tracking-wider text-amber-400">
+                Tabela Oficial de Pontuação
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                  <strong className="text-emerald-400">Placar Exato — {regras.placarExato} pontos:</strong> Cravou o
+                  placar exato da partida.
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                  <strong className="text-amber-300">Casadinha — {regras.casadinha} pontos:</strong> Acertou o
+                  vencedor/empate + os gols exatos de um dos times (Ex: apostou 1x0 e acabou 2x0).
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                  <strong className="text-white">Placar Certo — {regras.placarCerto} pontos:</strong> Acertou apenas o
+                  vencedor ou empate sem cravar gols.
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                  <strong className="text-sky-300">Gol Certo — {regras.golCerto} ponto:</strong> Errou o resultado, mas
+                  acertou os gols de um dos times (Ex: apostou Santos 2x2 Vasco e acabou 2x0).
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                  <strong className="text-rose-400">Placar Errado — {regras.placarErrado} Ponto:</strong> Não acertou
+                  resultado nem gols de nenhuma equipe.
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                  <strong className="text-amber-400">Pontuação Extra — +{regras.bonusJogoDificil} pontos:</strong>{' '}
+                  Aplicada nos 5 jogos escolhidos pelo ADM em cada rodada.
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2.5 text-xs text-slate-200">
+              <h3 className="text-xs font-black uppercase tracking-wider text-purple-400">
+                Apostas Surpresa & Critérios de Desempate
+              </h3>
+              <p>
+                • <strong>Apostas Surpresa:</strong> 4 primeiros (G4) + 4 rebaixados (Z4) + Artilheiro. Cada acerto no
+                alvo vale <strong>{regras.surpresaAlvo} pontos</strong>; acerto aleatório no G4/Z4 vale{' '}
+                <strong>{regras.surpresaAleatorio} pontos</strong>. Somados ao Ranking apenas após o término do turno.
               </p>
-            </div>
-
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 text-xs sm:text-sm text-slate-200">
-              <h3 className="font-black text-base text-amber-400 uppercase tracking-wide flex items-center gap-2">
-                <Hash className="w-4 h-4" />
-                <span>• PONTUAÇÃO</span>
-              </h3>
-
-              <div className="space-y-3">
-                <div className="p-3 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between">
-                  <span className="font-extrabold text-white">* Placar exato</span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-black text-xs">
-                    11 pontos
-                  </span>
-                </div>
-
-                <div className="p-3 rounded-xl bg-slate-950/90 border border-slate-800 flex items-center justify-between">
-                  <span className="font-extrabold text-white">* Placar certo</span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-200 font-black text-xs">
-                    6 pontos
-                  </span>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-slate-950/90 border border-sky-500/30 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-extrabold text-white">
-                      * Casadinha (placar certo + gol certo)
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-500/40 text-sky-300 font-black text-xs">
-                      7 pontos
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    <strong className="text-slate-200">Exemplo:</strong> S.Paulo 1x0 Fla (sua aposta). O jogo terminou 2x0 (acertou o resultado + o &quot;0&quot; do Flamengo).
-                  </p>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-extrabold text-white">* Gol certo</span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-slate-800 text-emerald-300 font-black text-xs">
-                      1 ponto
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    <strong className="text-slate-200">Exemplo:</strong> Santos 2x2 Vasco (sua aposta). O jogo terminou 2x0, os gols do Santos valem 1 ponto (independente se foi 2x1, 3x2, 2x0).
-                  </p>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-slate-950/90 border border-amber-500/30 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-extrabold text-amber-300">* Pontuação extra</span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-black text-xs">
-                      3 pontos
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    Essa pontuação acontecerá quando o administrador do app escolher os jogos para que tenha essa pontuação. Dos 10 jogos, 5 serão escolhidos.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 text-xs sm:text-sm text-slate-200">
-              <h3 className="font-black text-base text-purple-400 uppercase tracking-wide flex items-center gap-2">
-                <Sparkles className="w-4 h-4" />
-                <span>• APOSTAS SURPRESA</span>
-              </h3>
-
-              <div className="p-3.5 rounded-xl bg-slate-950/90 border border-purple-500/30 space-y-2.5">
-                <p className="text-xs sm:text-sm text-slate-200 font-semibold">
-                  Cada apostador escolhe os 4 primeiros e os 4 rebaixados + o artilheiro.
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                  <div className="p-3 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between">
-                    <span className="font-bold text-white">Cada acerto no alvo</span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 font-black text-xs">
-                      10 pontos
-                    </span>
-                  </div>
-
-                  <div className="p-3 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between">
-                    <span className="font-bold text-white">Se acertar aleatório</span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-slate-800 text-sky-300 font-black text-xs">
-                      5 pontos
-                    </span>
-                  </div>
-                </div>
-
-                <p className="text-xs text-amber-300 font-semibold pt-1">
-                  * Os pontos das Apostas Surpresa só serão somados após o término do turno.
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 text-xs sm:text-sm text-slate-200">
-              <h3 className="font-black text-base text-emerald-400 uppercase tracking-wide flex items-center gap-2">
-                <Trophy className="w-4 h-4" />
-                <span>• CRITÉRIOS DE DESEMPATE</span>
-              </h3>
-
-              <div className="p-3.5 rounded-xl bg-slate-950/90 border border-emerald-500/30 space-y-2 text-xs leading-relaxed text-slate-300">
-                <p>
-                  Se houver empate na pontuação final, o desempate segue esta ordem:
-                </p>
-                <ol className="list-decimal list-inside space-y-1 font-bold text-white">
-                  <li>Quantidade de Placar Exato (11 pts)</li>
-                  <li>Quantidade de Casadinhas (7 pts)</li>
-                  <li>Quantidade de Placar Certo (6 pts)</li>
-                  <li>Quantidade de Gol Certo (1 pt)</li>
-                  <li>Pontos nas Apostas Surpresa (somados após o turno)</li>
-                </ol>
-                <div className="mt-2 p-2.5 rounded-lg bg-amber-950/40 border border-amber-500/30 text-amber-200">
-                  <strong>Persistindo o empate em tudo:</strong> os valores da premiação serão somados e divididos igualmente entre os empatados (Ex.: 1º João 789 / 2º Paulo 789).
-                </div>
-              </div>
+              <p>
+                • <strong>Desempate Oficial:</strong> Maior quantidade de <strong>Placar Exato</strong>, seguido de{' '}
+                <strong>Casadinhas</strong>, Placar Certo e Gol Certo. Persistindo empate total ao final do campeonato,
+                a premiação é somada e dividida entre os empatados.
+              </p>
             </div>
           </div>
         )}
       </main>
 
-      {/* BARRA DE NAVEGAÇÃO INFERIOR FLUTUANTE MODERNA (7 BOTÕES MANTIDOS) */}
-      <nav className="fixed bottom-3 inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-4xl z-30 bg-[#0c1220]/90 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_18px_45px_rgba(0,0,0,0.85)]">
-        <div className="grid grid-cols-7 h-16 px-1">
-          {[
-            { id: 'partidas', label: 'Partidas', icon: Shield, badge: hasUnsavedPartidas },
-            { id: 'classificacao', label: 'Tabela', icon: ListOrdered },
-            { id: 'calendario', label: 'Cal. 2027', icon: CalendarDays },
-            { id: 'surpresas', label: 'Surpresas', icon: Sparkles, badge: hasUnsavedSurpresas },
-            { id: 'ranking', label: 'Ranking', icon: Trophy },
-            { id: 'pontuacao', label: 'Pontuação', icon: Hash },
-            { id: 'regras', label: 'Regras', icon: Settings }
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const ativa = abaAtiva === tab.id;
+      {/* MODAL INCLUIR JOGO ADIADO (SOMENTE ADM) */}
+      {modalJogoAdiadoAberto && isAdmin && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <form
+            onSubmit={handleIncluirJogoAdiado}
+            className="max-w-md w-full bg-slate-900 border border-amber-400/40 rounded-3xl p-5 space-y-4 shadow-2xl"
+          >
+            <h3 className="text-base font-black text-white">Incluir Jogo Adiado • Série {divisao} 2027</h3>
+
+            <div className="grid grid-cols-3 gap-2">
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">Rodada</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="38"
+                  value={novoJogoRodada}
+                  onChange={(e) => setNovoJogoRodada(e.target.value)}
+                  className="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">Data CBF</label>
+                <input
+                  type="date"
+                  value={novoJogoData}
+                  onChange={(e) => setNovoJogoData(e.target.value)}
+                  className="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">Hora CBF</label>
+                <input
+                  type="time"
+                  value={novoJogoHora}
+                  onChange={(e) => setNovoJogoHora(e.target.value)}
+                  className="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">Mandante</label>
+                <select
+                  value={novoJogoMandante}
+                  onChange={(e) => setNovoJogoMandante(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                >
+                  {clubesAtuais.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.nome}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] text-slate-400 mb-1">Visitante</label>
+                <select
+                  value={novoJogoVisitante}
+                  onChange={(e) => setNovoJogoVisitante(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"
+                >
+                  {clubesAtuais.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.nome}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setModalJogoAdiadoAberto(false)}
+                className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-black"
+              >
+                Salvar Jogo
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* BARRA DE NAVEGAÇÃO INFERIOR FLUTUANTE MODERNA */}
+      <nav className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-2xl bg-slate-900/90 backdrop-blur-xl border border-slate-700/80 rounded-2xl p-1.5 shadow-2xl">
+        <div className={`grid ${isAdmin ? 'grid-cols-6' : 'grid-cols-5'} gap-1`}>
+          {abasNavegacao.map((aba) => {
+            const Icone = aba.icon;
+            const ativa = abaAtiva === aba.id;
             return (
               <button
-                key={tab.id}
-                onClick={() => setAbaAtiva(tab.id)}
-                className={`flex flex-col items-center justify-center gap-1 rounded-2xl my-1 transition-all relative ${
+                key={aba.id}
+                onClick={() => setAbaAtiva(aba.id)}
+                className={`py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 transition ${
                   ativa
-                    ? 'bg-emerald-500/15 text-emerald-300 shadow-inner'
-                    : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                    ? 'bg-gradient-to-r from-emerald-500 to-amber-400 text-slate-950 font-black shadow'
+                    : 'text-slate-400 hover:text-white hover:bg-slate-800/60 font-semibold'
                 }`}
               >
-                {ativa && (
-                  <span className="absolute top-0.5 w-6 h-1 rounded-full bg-gradient-to-r from-emerald-400 to-teal-300" />
-                )}
-                <div className="relative">
-                  <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${ativa ? 'stroke-[2.5] text-emerald-400' : ''}`} />
-                  {tab.badge && (
-                    <span className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                  )}
-                </div>
-                <span className="text-[9px] sm:text-[11px] font-extrabold truncate max-w-full px-0.5">
-                  {tab.label}
-                </span>
+                <Icone className="w-4 h-4" />
+                <span className="text-[10px] leading-none truncate max-w-full">{aba.label}</span>
               </button>
             );
           })}
         </div>
       </nav>
-
-      {/* MODAL: NOVO COMPETIDOR */}
-      {modalNovoCompetidor && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base text-white flex items-center gap-2">
-                <UserPlus className="w-5 h-5 text-emerald-400" />
-                <span>Cadastrar Competidor</span>
-              </h3>
-              <button
-                onClick={() => setModalNovoCompetidor(false)}
-                className="text-slate-400 hover:text-white text-sm font-bold"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleCriarCompetidor} className="space-y-3.5">
-              <div className="flex items-center gap-3.5 p-3 rounded-xl bg-slate-950/90 border border-slate-800">
-                <div className="relative shrink-0">
-                  {novaFoto ? (
-                    <img
-                      src={novaFoto}
-                      alt="Prévia do competidor"
-                      className="w-16 h-16 rounded-full object-cover border-2 border-emerald-500"
-                    />
-                  ) : (
-                    <div
-                      className={`w-16 h-16 rounded-full bg-gradient-to-br ${novaCor} flex items-center justify-center text-xl font-black text-white border-2 border-slate-700`}
-                    >
-                      {novoNome ? novoNome.trim().charAt(0).toUpperCase() : <Camera className="w-6 h-6 opacity-80" />}
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex-1 min-w-0 space-y-1.5">
-                  <div className="text-xs font-bold text-white">Foto do Perfil</div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-400 cursor-pointer transition">
-                      <Camera className="w-3.5 h-3.5" />
-                      <span>{novaFoto ? 'Trocar Foto' : 'Escolher Foto'}</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleSelecionarFotoCompetidor}
-                        className="hidden"
-                      />
-                    </label>
-                    {novaFoto && (
-                      <button
-                        type="button"
-                        onClick={() => setNovaFoto('')}
-                        className="text-[11px] font-bold text-red-400 hover:underline"
-                      >
-                        Remover
-                      </button>
-                    )}
-                  </div>
-                  <p className="text-[10px] text-slate-500">JPG, PNG ou foto da câmera</p>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">
-                  Nome Completo *
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Ex: Rafael Silva"
-                  value={novoNome}
-                  onChange={(e) => setNovoNome(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1">
-                    Apelido (exibido na barra)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Ex: Rafa"
-                    value={novoApelido}
-                    onChange={(e) => setNovoApelido(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1">
-                    Número do Celular
-                  </label>
-                  <div className="relative">
-                    <Phone className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="tel"
-                      placeholder="(81) 99999-9999"
-                      value={novoCelular}
-                      onChange={(e) => setNovoCelular(formatarCelular(e.target.value))}
-                      className="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl pl-8 pr-3 py-2.5 text-sm text-white outline-none"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1.5">
-                  Cor do Avatar (se não usar foto)
-                </label>
-                <div className="flex gap-2">
-                  {[
-                    'from-emerald-500 to-teal-700',
-                    'from-amber-500 to-orange-700',
-                    'from-purple-500 to-indigo-700',
-                    'from-sky-500 to-blue-700',
-                    'from-rose-500 to-red-700'
-                  ].map((grad) => (
-                    <button
-                      type="button"
-                      key={grad}
-                      onClick={() => setNovaCor(grad)}
-                      className={`w-8 h-8 rounded-full bg-gradient-to-br ${grad} ${
-                        novaCor === grad ? 'ring-2 ring-white scale-110' : 'opacity-70'
-                      } transition`}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <div className="pt-2 flex gap-2 justify-end">
-                <button
-                  type="button"
-                  onClick={() => setModalNovoCompetidor(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black"
-                >
-                  Salvar Competidor
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL: NOVA PARTIDA NA TABELA 2027 */}
-      {modalNovaPartida && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <h3 className="font-black text-base text-white">
-                Incluir Partida • Série {divisao} 2027
-              </h3>
-              <button
-                onClick={() => setModalNovaPartida(false)}
-                className="text-slate-400 hover:text-white text-sm font-bold"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleAdicionarPartida} className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1">Mandante</label>
-                  <select
-                    value={novaPartidaForm.mandante}
-                    onChange={(e) =>
-                      setNovaPartidaForm((p) => ({ ...p, mandante: e.target.value }))
-                    }
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-white"
-                  >
-                    {clubesAtuais.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.nome}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1">Visitante</label>
-                  <select
-                    value={novaPartidaForm.visitante}
-                    onChange={(e) =>
-                      setNovaPartidaForm((p) => ({ ...p, visitante: e.target.value }))
-                    }
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-white"
-                  >
-                    {clubesAtuais.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.nome}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2">
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1">Rodada</label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="38"
-                    value={novaPartidaForm.rodada}
-                    onChange={(e) => setNovaPartidaForm((p) => ({ ...p, rodada: e.target.value }))}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1">Data (2027)</label>
-                  <input
-                    type="date"
-                    min="2027-01-01"
-                    max="2027-12-31"
-                    value={novaPartidaForm.dataIso}
-                    onChange={(e) => setNovaPartidaForm((p) => ({ ...p, dataIso: e.target.value }))}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1">Horário</label>
-                  <input
-                    type="time"
-                    value={novaPartidaForm.hora}
-                    onChange={(e) => setNovaPartidaForm((p) => ({ ...p, hora: e.target.value }))}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs text-slate-400 mb-1">Estádio</label>
-                <input
-                  type="text"
-                  value={novaPartidaForm.estadio}
-                  onChange={(e) =>
-                    setNovaPartidaForm((p) => ({ ...p, estadio: e.target.value }))
-                  }
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
-                />
-              </div>
-
-              <div className="p-3 rounded-xl bg-amber-950/30 border border-amber-500/40 flex items-center justify-between gap-2">
-                <label className="flex items-center gap-2 text-xs font-bold text-amber-300 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={novaPartidaForm.ehJogoDificil}
-                    onChange={(e) =>
-                      setNovaPartidaForm((p) => ({ ...p, ehJogoDificil: e.target.checked }))
-                    }
-                    className="accent-amber-500 w-4 h-4"
-                  />
-                  <span>🔥 Marcar como Jogo Extra</span>
-                </label>
-
-                {novaPartidaForm.ehJogoDificil && (
-                  <div className="flex items-center gap-1">
-                    <span className="text-xs text-amber-200">+</span>
-                    <input
-                      type="number"
-                      min="1"
-                      value={novaPartidaForm.bonusExtra}
-                      onChange={(e) =>
-                        setNovaPartidaForm((p) => ({ ...p, bonusExtra: e.target.value }))
-                      }
-                      className="w-14 bg-slate-950 border border-amber-500/50 rounded-lg px-2 py-1 text-xs font-black text-amber-300 text-center"
-                    />
-                    <span className="text-xs text-amber-200">pts</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="pt-2 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setModalNovaPartida(false)}
-                  className="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black"
-                >
-                  Adicionar Partida
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL: INSPECIONAR APOSTAS SURPRESAS DE UM COMPETIDOR */}
-      {competidorInspecionado && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                {competidorInspecionado.fotoUrl ? (
-                  <img
-                    src={competidorInspecionado.fotoUrl}
-                    alt={competidorInspecionado.nome}
-                    className="w-10 h-10 rounded-full object-cover border-2 border-emerald-500 shrink-0"
-                  />
-                ) : (
-                  <span
-                    className={`w-10 h-10 rounded-full bg-gradient-to-br ${competidorInspecionado.corAvatar} flex items-center justify-center font-black text-sm text-white shrink-0`}
-                  >
-                    {competidorInspecionado.nome.charAt(0)}
-                  </span>
-                )}
-                <div>
-                  <h3 className="font-black text-base text-white">
-                    Ficha de {competidorInspecionado.nome}
-                  </h3>
-                  <p className="text-xs text-slate-400">
-                    Série {divisao} 2027 {competidorInspecionado.celular ? `• ${competidorInspecionado.celular}` : ''}
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setCompetidorInspecionado(null)}
-                className="text-slate-400 hover:text-white text-sm font-bold"
-              >
-                ✕
-              </button>
-            </div>
-
-            {(() => {
-              const dados = apostasSurpresas?.[competidorInspecionado.id]?.[divisao];
-              return (
-                <div className="space-y-3 text-xs">
-                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
-                    <div className="font-bold text-amber-400 uppercase">Pódio & G4</div>
-                    <div className="grid grid-cols-4 gap-2 pt-1">
-                      {[
-                        { pos: '1º', id: dados?.primeiro },
-                        { pos: '2º', id: dados?.segundo },
-                        { pos: '3º', id: dados?.terceiro },
-                        { pos: '4º', id: dados?.quarto }
-                      ].map((item) => (
-                        <div key={item.pos} className="flex flex-col items-center gap-1 bg-slate-900 p-2 rounded-lg">
-                          <span className="text-[10px] font-black text-amber-400">{item.pos}</span>
-                          <EscudoComNome
-                            club={mapaClubes[item.id]}
-                            size="sm"
-                            textClass="text-[10px] font-bold text-white"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
-                    <div className="font-bold text-red-400 uppercase">4 Rebaixados (Z4)</div>
-                    <div className="grid grid-cols-4 gap-2">
-                      {(dados?.rebaixados || []).map((id, idx) => (
-                        <div
-                          key={idx}
-                          className="flex flex-col items-center bg-red-950/40 border border-red-800/40 p-2 rounded-lg"
-                        >
-                          <EscudoComNome
-                            club={mapaClubes[id]}
-                            size="sm"
-                            textClass="text-[10px] font-bold text-red-200"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
-                    <span className="font-bold text-emerald-400 uppercase">Artilheiro:</span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-black text-white text-sm">
-                        {dados?.artilheiroNome
-                          ? `${dados.artilheiroNome}${
-                              dados.artilheiroClube && mapaClubes[dados.artilheiroClube]
-                                ? ` (${mapaClubes[dados.artilheiroClube].nome})`
-                                : ''
-                            }`
-                          : '—'}
-                      </span>
-                      {dados?.artilheiroClube && (
-                        <ClubCrest club={mapaClubes[dados.artilheiroClube]} size="sm" />
-                      )}
-                    </div>
-                  </div>
-
-                  {competidorInspecionado.detalhesSurpresas?.length > 0 && (
-                    <div className="bg-purple-950/30 p-3 rounded-xl border border-purple-500/30 space-y-1">
-                      <div className="font-bold text-purple-300">Pontos Surpresas Já Conquistados:</div>
-                      {competidorInspecionado.detalhesSurpresas.map((d, i) => (
-                        <div key={i} className="flex justify-between text-purple-200">
-                          <span>✓ {d.label}</span>
-                          <span className="font-bold">+{d.pts} pts</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
-
-            <button
-              onClick={() => setCompetidorInspecionado(null)}
-              className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white"
-            >
-              Fechar
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
