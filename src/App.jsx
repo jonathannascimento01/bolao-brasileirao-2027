@@ -143,46 +143,13 @@ const ELENCOS_ARTILHEIROS_POR_CLUBE = {
   rem: ['Ytalo', 'Pedro Vitor', 'Ribamar', 'Jaderson', 'Kelvin', 'Marco Antônio']
 };
 
-const COMPETIDORES_INICIAIS = [
+const USUARIOS_INICIAIS = [
   {
-    id: 'adm-jonathan',
-    nome: 'Jonathan Nascimento',
-    login: 'jonathan',
-    senha: '123',
-    isAdmin: true,
-    clubeCoracao: 'fla',
-    telefone: '(81) 99999-2017',
-    foto: ''
-  },
-  {
-    id: 'comp-carlos',
-    nome: 'Carlos Eduardo',
-    login: 'carlos',
-    senha: '123',
-    isAdmin: false,
-    clubeCoracao: 'pal',
-    telefone: '(11) 98888-1001',
-    foto: ''
-  },
-  {
-    id: 'comp-rafael',
-    nome: 'Rafael Mendes',
-    login: 'rafael',
-    senha: '123',
-    isAdmin: false,
-    clubeCoracao: 'sao',
-    telefone: '(11) 97777-2002',
-    foto: ''
-  },
-  {
-    id: 'comp-lucas',
-    nome: 'Lucas Almeida',
-    login: 'lucas',
-    senha: '123',
-    isAdmin: false,
-    clubeCoracao: 'cru',
-    telefone: '(31) 96666-3003',
-    foto: ''
+    id: 'adm-bolao-2027',
+    nome: 'ADM Bolão',
+    senha: 'Jonath@n1989',
+    role: 'admin',
+    whatsapp: ''
   }
 ];
 
