@@ -638,6 +638,8 @@ function EscudoComNome({ clube, invertido = false, compacto = false }) {
 // ============================================================================
 export default function App() {
   const relatorioRankingRef = useRef(null);
+  const [fichaCompetidorId, setFichaCompetidorId] = useState(null);
+
   const carregarEstadoInicial = () => {
     try {
       const salvo = localStorage.getItem(STORAGE_KEY);
@@ -647,7 +649,6 @@ export default function App() {
     }
     return null;
   };
-
   const estadoSalvo = useMemo(() => carregarEstadoInicial(), []);
 
   // Estados principais
