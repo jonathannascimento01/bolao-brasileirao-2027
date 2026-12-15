@@ -637,6 +637,7 @@ function EscudoComNome({ clube, invertido = false, compacto = false }) {
 // COMPONENTE PRINCIPAL DO APLICATIVO
 // ============================================================================
 export default function App() {
+  const relatorioRankingRef = useRef(null);
   const carregarEstadoInicial = () => {
     try {
       const salvo = localStorage.getItem(STORAGE_KEY);
@@ -1257,13 +1258,14 @@ const handleCriarNovaRodadaAdm = (e) => {
   // CÁLCULO DO RANKING OFICIAL
   // ============================================================================
   const rankingCalculado = useMemo(() => {
-    const listaJogos = partidas[divisao] || [];
-    const reaisDiv = placaresReais[divisao] || {};
-    const palpitesDiv = palpitesUsuarios[divisao] || {};
-    const surpresasDiv = surpresasUsuarios[divisao] || {};
-    const gabaritoDiv = gabaritoOficial[divisao];
+    const listaJogos = Array.isArray(partidas?.[divisao]) ? partidas[divisao] : [];
+    const reaisDiv = placaresReais?.[divisao] || {};
+    const palpitesDiv = palpitesUsuarios?.[divisao] || {};
+    const surpresasDiv = surpresasUsuarios?.[divisao] || {};
+    const gabaritoDiv = gabaritoOficial?.[divisao];
+    const listaComps = Array.isArray(competidores) ? competidores : [];
 
-    const lista = competidores.map((comp) => {
+    const lista = listaComps.map((comp) => {
       let pontosPartidas = 0;
       let exatos = 0;
       let casadinhas = 0;
@@ -1272,23 +1274,25 @@ const handleCriarNovaRodadaAdm = (e) => {
 
       const palpitesDoComp = palpitesDiv[comp.id] || {};
       listaJogos.forEach((jogo) => {
+        if (!jogo?.id) return;
         const res = calcularPontosPartida(palpitesDoComp[jogo.id], reaisDiv[jogo.id], jogo, regras);
-        pontosPartidas += res.pontos;
-        if (res.tipo === 'exato') exatos += 1;
-        else if (res.tipo === 'casadinha') casadinhas += 1;
-        else if (res.tipo === 'certo') certos += 1;
-        else if (res.tipo === 'gol') gols += 1;
+        pontosPartidas += Number(res?.pontos || 0);
+        if (res?.tipo === 'exato') exatos += 1;
+        else if (res?.tipo === 'casadinha') casadinhas += 1;
+        else if (res?.tipo === 'certo') certos += 1;
+        else if (res?.tipo === 'gol') gols += 1;
       });
 
       const surpresaCalc = calcularPontosSurpresas(surpresasDiv[comp.id], gabaritoDiv, regras);
-      const pontosSurpresaSomados = regras.turnoEncerrado ? surpresaCalc.total : 0;
+      const pontosSurpresaSomados = regras?.turnoEncerrado ? Number(surpresaCalc?.total || 0) : 0;
       const totalPontos = pontosPartidas + pontosSurpresaSomados;
 
       return {
         ...comp,
+        nome: comp?.nome || 'Competidor',
         totalPontos,
         pontosPartidas,
-        pontosSurpresaPrevistos: surpresaCalc.total,
+        pontosSurpresaPrevistos: Number(surpresaCalc?.total || 0),
         pontosSurpresaSomados,
         exatos,
         casadinhas,
@@ -1306,32 +1310,39 @@ const handleCriarNovaRodadaAdm = (e) => {
       if (b.pontosSurpresaSomados !== a.pontosSurpresaSomados) {
         return b.pontosSurpresaSomados - a.pontosSurpresaSomados;
       }
-      return a.nome.localeCompare(b.nome, 'pt-BR');
+      return String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR');
     });
   }, [competidores, partidas, divisao, placaresReais, palpitesUsuarios, surpresasUsuarios, gabaritoOficial, regras]);
 
   const dadosGraficoEvolucao = useMemo(() => {
-    const listaJogos = partidas[divisao] || [];
-    const reaisDiv = placaresReais[divisao] || {};
-    const palpitesDiv = palpitesUsuarios[divisao] || {};
-    const rodadasDisponiveis = [...new Set(listaJogos.map((j) => j.rodada))].sort((a, b) => a - b);
+    const listaJogos = Array.isArray(partidas?.[divisao]) ? partidas[divisao] : [];
+    const reaisDiv = placaresReais?.[divisao] || {};
+    const palpitesDiv = palpitesUsuarios?.[divisao] || {};
+    const listaComps = Array.isArray(competidores) ? competidores : [];
+
+    const rodadasDisponiveis = [...new Set(listaJogos.map((j) => Number(j?.rodada || 1)))].sort(
+      (a, b) => a - b
+    );
 
     const acumulados = {};
-    competidores.forEach((c) => {
-      acumulados[c.id] = 0;
+    listaComps.forEach((c) => {
+      if (c?.id) acumulados[c.id] = 0;
     });
 
     return rodadasDisponiveis.map((rod) => {
       const pontoGrafico = { rodada: `Rodada ${rod}` };
-      const jogosRod = listaJogos.filter((j) => j.rodada === rod);
+      const jogosRod = listaJogos.filter((j) => Number(j?.rodada) === rod);
 
-      competidores.forEach((comp) => {
+      listaComps.forEach((comp) => {
+        if (!comp?.id) return;
         let ptsRodada = 0;
         const palpitesComp = palpitesDiv[comp.id] || {};
         jogosRod.forEach((jogo) => {
-          ptsRodada += calcularPontosPartida(palpitesComp[jogo.id], reaisDiv[jogo.id], jogo, regras).pontos;
+          ptsRodada += Number(
+            calcularPontosPartida(palpitesComp[jogo.id], reaisDiv[jogo.id], jogo, regras)?.pontos || 0
+          );
         });
-        acumulados[comp.id] += ptsRodada;
+        acumulados[comp.id] = (acumulados[comp.id] || 0) + ptsRodada;
         pontoGrafico[obterIniciais(comp.nome)] = acumulados[comp.id];
       });
 
@@ -2359,8 +2370,8 @@ const handleCriarNovaRodadaAdm = (e) => {
                     Ranking Oficial dos Competidores • Série {divisao}
                   </h2>
                   <p className="text-xs text-slate-400">
-                    Critérios: Pontos $\rightarrow$ Placar Exato $\rightarrow$ Casadinhas $\rightarrow$ Ordem Alfabética
-                  </p>
+  Critérios: Pontos -&gt; Placar Exato -&gt; Casadinhas -&gt; Ordem Alfabética
+</p>
                 </div>
                 <span className="px-3 py-1 rounded-full bg-slate-950 border border-slate-800 text-[11px] font-bold text-amber-300">
                   Surpresas: {regras.turnoEncerrado ? 'Somadas no Turno' : 'Aguardando fim do Turno'}
