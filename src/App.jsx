@@ -3,9 +3,7 @@ import {
   Trophy,
   Calendar,
   Flame,
-  Star,
   Users,
-  Shield,
   CheckCircle2,
   Lock,
   Unlock,
@@ -16,7 +14,6 @@ import {
   UserPlus,
   Eye,
   EyeOff,
-  Award,
   Sparkles,
   Hash,
   Settings,
@@ -28,12 +25,9 @@ import {
   ChevronRight,
   ChevronLeft,
   Save,
-  RotateCcw,
-  Crown,
-  Target,
-  Zap,
   Camera,
-  Check
+  Check,
+  Cloud
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -49,10 +43,15 @@ import {
 // ============================================================================
 // CONSTANTES E CONFIGURAÇÕES GLOBAIS DO BOLÃO BRASILEIRÃO 2027
 // ============================================================================
-const STORAGE_KEY = 'bolao_brasileirao_2027_v5_oficial';
+const STORAGE_KEY = 'bolao_brasileirao_2027_oficial_v6';
+const SUPABASE_ROW_ID = 'oficial';
 
-const LOGO_OFICIAL_SRC = '/Bolão dos Amigos 2027_5.jpeg';
-const LOGO_FALLBACK_SRC = '/Bolão dos Amigos 2027_3.jpeg';
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const SUPABASE_CONFIGURADO = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+const LOGO_OFICIAL_SRC = '/Ícone Bolão dos Amigos.jpeg';
+const LOGO_FALLBACK_SRC = '/Bolão dos Amigos 2027.jpeg';
 
 const CLUBES_SERIE_A = [
   { id: 'fla', nome: 'Flamengo', sigla: 'FLA', cor: '#C52613', cor2: '#000000' },
@@ -147,9 +146,14 @@ const USUARIOS_INICIAIS = [
   {
     id: 'adm-bolao-2027',
     nome: 'ADM Bolão',
+    login: 'adm bolao',
     senha: 'Jonath@n1989',
     role: 'admin',
-    whatsapp: ''
+    isAdmin: true,
+    whatsapp: '',
+    telefone: '',
+    clubeCoracao: '',
+    foto: ''
   }
 ];
 
@@ -169,7 +173,6 @@ const REGRAS_INICIAIS = {
   ]
 };
 
-// Gera rodadas iniciais com datas futuras para permitir testes imediatos e também simulações de horário CBF
 function gerarPartidasIniciais() {
   const criarJogosDivisao = (clubes, prefixo) => {
     const lista = [];
@@ -253,17 +256,49 @@ const GABARITO_OFICIAL_INICIAL = {
 };
 
 const SURPRESAS_INICIAIS = {
-  A: {
-    'adm-jonathan': {
-      g4: ['fla', 'pal', 'for', 'sao'],
-      z4: ['nov', 'juv', 'vil', 'vit'],
-      artilheiroClube: 'fla',
-      artilheiroNome: 'Pedro',
-      travado: false
-    }
-  },
+  A: {},
   B: {}
 };
+
+// ============================================================================
+// FUNÇÕES DE SINCRONIZAÇÃO COM SUPABASE (REST API)
+// ============================================================================
+async function buscarEstadoSupabase() {
+  if (!SUPABASE_CONFIGURADO) return null;
+  const url = `${SUPABASE_URL}/rest/v1/bolao_estado_2027?id=eq.${encodeURIComponent(SUPABASE_ROW_ID)}&select=dados,updated_at`;
+  const resp = await fetch(url, {
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+    }
+  });
+  if (!resp.ok) return null;
+  const rows = await resp.json();
+  if (!Array.isArray(rows) || rows.length === 0) return null;
+  return rows[0]?.dados || null;
+}
+
+async function salvarEstadoSupabase(payloadDados) {
+  if (!SUPABASE_CONFIGURADO) return false;
+  const url = `${SUPABASE_URL}/rest/v1/bolao_estado_2027?on_conflict=id`;
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'resolution=merge-duplicates,return=minimal'
+    },
+    body: JSON.stringify([
+      {
+        id: SUPABASE_ROW_ID,
+        dados: payloadDados,
+        updated_at: new Date().toISOString()
+      }
+    ])
+  });
+  return resp.ok;
+}
 
 // ============================================================================
 // FUNÇÕES UTILITÁRIAS DE CÁLCULO, HORÁRIO CBF E FORMATAÇÃO
@@ -616,17 +651,21 @@ export default function App() {
 
   // Estados principais
   const [mostrarAbertura, setMostrarAbertura] = useState(true);
-  const [competidores, setCompetidores] = useState(estadoSalvo?.competidores || COMPETIDORES_INICIAIS);
+  const [competidores, setCompetidores] = useState(
+    Array.isArray(estadoSalvo?.competidores) && estadoSalvo.competidores.length > 0
+      ? estadoSalvo.competidores
+      : USUARIOS_INICIAIS
+  );
   const [usuarioLogadoId, setUsuarioLogadoId] = useState(estadoSalvo?.usuarioLogadoId || null);
 
   // Tela de Login / Cadastro / Recuperação de Senha
-  const [modoAuth, setModoAuth] = useState('login'); // 'login' | 'cadastro' | 'recuperar'
+  const [modoAuth, setModoAuth] = useState('login');
   const [loginInput, setLoginInput] = useState('');
   const [senhaInput, setSenhaInput] = useState('');
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [erroAuth, setErroAuth] = useState('');
 
-  // Recuperação de Senha (mantendo apostas e histórico do usuário)
+  // Recuperação de Senha
   const [recuperarNome, setRecuperarNome] = useState('');
   const [recuperarNovaSenha, setRecuperarNovaSenha] = useState('');
   const [recuperarConfirmarSenha, setRecuperarConfirmarSenha] = useState('');
@@ -649,9 +688,13 @@ export default function App() {
   const [gabaritoOficial, setGabaritoOficial] = useState(estadoSalvo?.gabaritoOficial || GABARITO_OFICIAL_INICIAL);
   const [regras, setRegras] = useState(estadoSalvo?.regras || REGRAS_INICIAIS);
 
+  // Status da Nuvem Supabase
+  const [nuvemAtiva, setNuvemAtiva] = useState(false);
+  const sincronizouNuvemRef = useRef(false);
+
   // Filtros e Modais
   const [rodadaSelecionada, setRodadaSelecionada] = useState(1);
-  const [filtroDataPartidas, setFiltroDataPartidas] = useState('');
+  const [filtroDataPartidas] = useState('');
   const [agoraTimestamp, setAgoraTimestamp] = useState(Date.now());
   const [mensagemToast, setMensagemToast] = useState('');
 
@@ -676,23 +719,90 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
+  // Busca estado inicial no Supabase quando configurado
   useEffect(() => {
+    let ativo = true;
+    async function carregarNuvem() {
+      if (!SUPABASE_CONFIGURADO) return;
+      try {
+        const dadosRemotos = await buscarEstadoSupabase();
+        if (!ativo) return;
+        setNuvemAtiva(true);
+
+        if (dadosRemotos && typeof dadosRemotos === 'object' && Object.keys(dadosRemotos).length > 0) {
+          if (Array.isArray(dadosRemotos.usuarios) && dadosRemotos.usuarios.length > 0) {
+            setCompetidores(dadosRemotos.usuarios);
+          } else if (Array.isArray(dadosRemotos.competidores) && dadosRemotos.competidores.length > 0) {
+            setCompetidores(dadosRemotos.competidores);
+          }
+          if (dadosRemotos.partidas) setPartidas(dadosRemotos.partidas);
+          if (dadosRemotos.placaresReais) setPlacaresReais(dadosRemotos.placaresReais);
+          if (dadosRemotos.palpitesUsuarios || dadosRemotos.palpitesRodadas) {
+            setPalpitesUsuarios(dadosRemotos.palpitesUsuarios || dadosRemotos.palpitesRodadas);
+          }
+          if (dadosRemotos.surpresasUsuarios || dadosRemotos.apostasSurpresas) {
+            setSurpresasUsuarios(dadosRemotos.surpresasUsuarios || dadosRemotos.apostasSurpresas);
+          }
+          if (dadosRemotos.gabaritoOficial || dadosRemotos.resultadosOficiais) {
+            setGabaritoOficial(dadosRemotos.gabaritoOficial || dadosRemotos.resultadosOficiais);
+          }
+          if (dadosRemotos.regras && Object.keys(dadosRemotos.regras).length > 0) {
+            setRegras((prev) => ({ ...prev, ...dadosRemotos.regras }));
+          }
+        }
+      } catch (e) {
+        console.error('Falha ao buscar dados no Supabase:', e);
+      } finally {
+        sincronizouNuvemRef.current = true;
+      }
+    }
+    carregarNuvem();
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
+  // Salva localStorage e sincroniza com Supabase
+  useEffect(() => {
+    const payload = {
+      competidores,
+      usuarios: competidores,
+      usuarioLogadoId,
+      partidas,
+      placaresReais,
+      palpitesUsuarios,
+      palpitesRodadas: palpitesUsuarios,
+      surpresasUsuarios,
+      apostasSurpresas: surpresasUsuarios,
+      gabaritoOficial,
+      resultadosOficiais: gabaritoOficial,
+      regras
+    };
+
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({
-          competidores,
-          usuarioLogadoId,
-          partidas,
-          placaresReais,
-          palpitesUsuarios,
-          surpresasUsuarios,
-          gabaritoOficial,
-          regras
-        })
-      );
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch (e) {
-      console.error('Erro ao salvar estado:', e);
+      console.error('Erro ao salvar estado local:', e);
+    }
+
+    if (SUPABASE_CONFIGURADO && sincronizouNuvemRef.current) {
+      salvarEstadoSupabase({
+        usuarios: competidores,
+        competidores,
+        partidas,
+        placaresReais,
+        palpitesUsuarios,
+        palpitesRodadas: palpitesUsuarios,
+        surpresasUsuarios,
+        apostasSurpresas: surpresasUsuarios,
+        gabaritoOficial,
+        resultadosOficiais: gabaritoOficial,
+        regras
+      })
+        .then((ok) => {
+          if (ok) setNuvemAtiva(true);
+        })
+        .catch((err) => console.error('Erro ao sincronizar Supabase:', err));
     }
   }, [competidores, usuarioLogadoId, partidas, placaresReais, palpitesUsuarios, surpresasUsuarios, gabaritoOficial, regras]);
 
@@ -705,7 +815,7 @@ export default function App() {
     () => competidores.find((c) => c.id === usuarioLogadoId) || null,
     [competidores, usuarioLogadoId]
   );
-  const isAdmin = Boolean(usuarioLogado?.isAdmin);
+  const isAdmin = Boolean(usuarioLogado?.isAdmin || usuarioLogado?.role === 'admin');
 
   const clubesAtuais = divisao === 'A' ? CLUBES_SERIE_A : CLUBES_SERIE_B;
   const mapaClubes = useMemo(() => {
@@ -727,7 +837,7 @@ export default function App() {
   );
 
   // ============================================================================
-  // AUTENTICAÇÃO (LOGIN POR NOME E SOBRENOME + SENHA, CADASTRO E RECUPERAÇÃO)
+  // AUTENTICAÇÃO
   // ============================================================================
   const normalizarTexto = (txt = '') =>
     txt
@@ -750,7 +860,7 @@ export default function App() {
     }
 
     const listaBusca =
-      Array.isArray(competidores) && competidores.length > 0 ? competidores : COMPETIDORES_INICIAIS;
+      Array.isArray(competidores) && competidores.length > 0 ? competidores : USUARIOS_INICIAIS;
 
     const encontrado = listaBusca.find(
       (c) =>
@@ -770,25 +880,6 @@ export default function App() {
     setUsuarioLogadoId(encontrado.id);
     setAbaAtiva('partidas');
     exibirToast(`Bem-vindo(a), ${encontrado.nome}!`);
-  };
-
-  const handleAcessoRapidoTeste = (nomeDemo, senhaDemo) => {
-    setErroAuth('');
-    setLoginInput(nomeDemo);
-    setSenhaInput(senhaDemo);
-    const termo = normalizarTexto(nomeDemo);
-    const listaBusca =
-      Array.isArray(competidores) && competidores.length > 0 ? competidores : COMPETIDORES_INICIAIS;
-    const encontrado = listaBusca.find(
-      (c) =>
-        (normalizarTexto(c.nome) === termo || (c.login && normalizarTexto(c.login) === termo)) &&
-        String(c.senha || '').trim() === senhaDemo
-    );
-    if (encontrado) {
-      setUsuarioLogadoId(encontrado.id);
-      setAbaAtiva('partidas');
-      exibirToast(`Bem-vindo(a), ${encontrado.nome}!`);
-    }
   };
 
   const handleCadastrarCompetidor = (e) => {
@@ -814,8 +905,10 @@ export default function App() {
       nome: nomeLimpo,
       login: normalizarTexto(nomeLimpo),
       senha: senhaLimpa,
+      role: 'competidor',
       isAdmin: false,
       clubeCoracao: '',
+      whatsapp: novoTelefone,
       telefone: novoTelefone,
       foto: novaFoto
     };
@@ -886,7 +979,7 @@ export default function App() {
   };
 
   // ============================================================================
-  // MANIPULAÇÃO DE PALPITES (ABA PARTIDAS - SOMENTE DO USUÁRIO LOGADO)
+  // MANIPULAÇÃO DE PALPITES
   // ============================================================================
   const atualizarPalpiteUsuario = (jogoId, lado, valor) => {
     if (!usuarioLogado) return;
@@ -1055,7 +1148,7 @@ export default function App() {
   };
 
   // ============================================================================
-  // CÁLCULO DO RANKING OFICIAL (ORDEM NUMÉRICA E ALFABÉTICA + DESEMPATES)
+  // CÁLCULO DO RANKING OFICIAL
   // ============================================================================
   const rankingCalculado = useMemo(() => {
     const listaJogos = partidas[divisao] || [];
@@ -1229,7 +1322,7 @@ export default function App() {
   };
 
   // ============================================================================
-  // TELA 1: ABERTURA OFICIAL COM BRASÃO 3D E MENSAGEM DE AMIZADE
+  // TELA 1: ABERTURA OFICIAL COM BRASÃO 3D E MENSAGEM DE UNIÃO
   // ============================================================================
   if (mostrarAbertura) {
     return (
@@ -1255,9 +1348,11 @@ export default function App() {
               Bolão dos Amigos <span className="text-amber-400">2027</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
-              “Mais do que cravar placares ou disputar a liderança, este bolão celebra{' '}
-              <span className="text-emerald-400 font-bold">10 anos de amizade, resenha e parceria</span>. Que cada
-              rodada seja motivo de boas risadas, emoção a cada gol e muita diversão entre amigos!”
+              “Uma década de história em campo! Este bolão celebra{' '}
+              <span className="text-emerald-400 font-bold">10 anos de amizade, resenha e parceria</span> — onde cada
+              palpite virou memória e cada rodada fortalece nossa{' '}
+              <span className="text-amber-300 font-bold">união</span>. Que 2027 seja épico: muita disputa sadia, boas
+              risadas e emoção a cada gol!”
             </p>
           </div>
 
@@ -1289,7 +1384,6 @@ export default function App() {
         />
 
         <div className="relative z-10 max-w-md w-full bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
-          {/* Cabeçalho do Cartão de Acesso */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <BrasaoOficial10Anos tamanho="mini" />
@@ -1307,7 +1401,6 @@ export default function App() {
             </button>
           </div>
 
-          {/* Seletor Entrar / Novo Cadastro */}
           {modoAuth !== 'recuperar' && (
             <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-950 border border-slate-800">
               <button
@@ -1358,7 +1451,7 @@ export default function App() {
                   type="text"
                   value={loginInput}
                   onChange={(e) => setLoginInput(e.target.value)}
-                  placeholder="Ex: Jonathan Nascimento"
+                  placeholder="Ex: ADM Bolão"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:border-emerald-400 focus:outline-none"
                   required
                 />
@@ -1404,27 +1497,6 @@ export default function App() {
               >
                 Acessar Minhas Apostas
               </button>
-
-              {/* Acesso rápido de demonstração para testes */}
-              <div className="pt-2 border-t border-slate-800 space-y-2">
-                <p className="text-[11px] text-slate-400 text-center">Acesso rápido para testes (senha: 123):</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleAcessoRapidoTeste('Jonathan Nascimento', '123')}
-                    className="px-2.5 py-1.5 rounded-lg bg-amber-400/10 border border-amber-400/30 text-amber-300 text-[11px] font-bold hover:bg-amber-400/20"
-                  >
-                    ADM: Jonathan Nascimento
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleAcessoRapidoTeste('Carlos Eduardo', '123')}
-                    className="px-2.5 py-1.5 rounded-lg bg-emerald-400/10 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold hover:bg-emerald-400/20"
-                  >
-                    Competidor: Carlos Eduardo
-                  </button>
-                </div>
-              </div>
             </form>
           ) : modoAuth === 'recuperar' ? (
             <form onSubmit={handleRedefinirSenha} className="space-y-3.5">
@@ -1571,7 +1643,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 pb-28 relative">
-      {/* Toast de feedback */}
       {mensagemToast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-2xl flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -1579,7 +1650,6 @@ export default function App() {
         </div>
       )}
 
-      {/* CABEÇALHO MODERNO GLASSMORPHISM */}
       <header className="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-xl border-b border-slate-800/80">
         <div className="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
@@ -1590,6 +1660,12 @@ export default function App() {
                 <span className="px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[10px] font-black uppercase">
                   10 Anos
                 </span>
+                {nuvemAtiva && (
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold flex items-center gap-1">
+                    <Cloud className="w-3 h-3" />
+                    Nuvem Ativa
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
                 <span className="font-semibold text-emerald-400">{usuarioLogado.nome}</span>
@@ -1629,7 +1705,6 @@ export default function App() {
           </div>
         </div>
 
-        {/* BARRA COMPACTA DE COMPETIDORES */}
         <div className="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 overflow-visible">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
             Competidores ({competidores.length}):
@@ -1670,7 +1745,7 @@ export default function App() {
                       <div className="min-w-0">
                         <div className="font-black text-white truncate">{comp.nome}</div>
                         <div className="text-[10px] text-amber-300 font-bold">
-                          {comp.isAdmin ? 'Administrador (ADM)' : 'Competidor Oficial'}
+                          {comp.isAdmin || comp.role === 'admin' ? 'Administrador (ADM)' : 'Competidor Oficial'}
                         </div>
                       </div>
                     </div>
@@ -1684,7 +1759,9 @@ export default function App() {
                           Clube: <strong className="text-white">{clubeComp.nome}</strong>
                         </div>
                       )}
-                      {comp.telefone && <div className="text-slate-400">Tel: {comp.telefone}</div>}
+                      {(comp.telefone || comp.whatsapp) && (
+                        <div className="text-slate-400">Tel: {comp.telefone || comp.whatsapp}</div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1694,11 +1771,7 @@ export default function App() {
         </div>
       </header>
 
-      {/* CONTEÚDO PRINCIPAL */}
       <main className="max-w-5xl mx-auto px-3 sm:px-6 pt-4 space-y-4">
-        {/* ================================================================== */}
-        {/* ABA 1: PARTIDAS                                                    */}
-        {/* ================================================================== */}
         {abaAtiva === 'partidas' && (
           <div className="space-y-4">
             <div
@@ -1858,9 +1931,6 @@ export default function App() {
           </div>
         )}
 
-        {/* ================================================================== */}
-        {/* ABA 2: TABELA                                                      */}
-        {/* ================================================================== */}
         {abaAtiva === 'tabela' && (
           <div className="space-y-4">
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
@@ -1946,9 +2016,6 @@ export default function App() {
           </div>
         )}
 
-        {/* ================================================================== */}
-        {/* ABA 3: APOSTAS SURPRESAS                                           */}
-        {/* ================================================================== */}
         {abaAtiva === 'surpresas' && (
           <div className="space-y-4">
             <div className="bg-slate-900 border border-purple-500/30 rounded-2xl p-4 sm:p-5 space-y-2">
@@ -2177,9 +2244,6 @@ export default function App() {
           </div>
         )}
 
-        {/* ================================================================== */}
-        {/* ABA 4: RANKING OFICIAL                                             */}
-        {/* ================================================================== */}
         {abaAtiva === 'ranking' && (
           <div ref={relatorioRankingRef} className="space-y-4">
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
@@ -2361,9 +2425,6 @@ export default function App() {
           </div>
         )}
 
-        {/* ================================================================== */}
-        {/* ABA 5: PONTUAÇÃO (EXCLUSIVA DO ADM)                                */}
-        {/* ================================================================== */}
         {abaAtiva === 'pontuacao' && isAdmin && (
           <div className="space-y-4">
             <div className="bg-slate-900 border border-amber-400/40 rounded-2xl p-4 sm:p-5 space-y-4">
@@ -2477,9 +2538,6 @@ export default function App() {
           </div>
         )}
 
-        {/* ================================================================== */}
-        {/* ABA 6: REGRAS                                                      */}
-        {/* ================================================================== */}
         {abaAtiva === 'regras' && (
           <div className="space-y-4">
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
@@ -2507,9 +2565,7 @@ export default function App() {
             </div>
 
             <div className="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 space-y-3 text-xs sm:text-sm text-slate-200">
-              <h3 className="text-xs font-black uppercase tracking-wider text-emerald-400">
-                Regras
-              </h3>
+              <h3 className="text-xs font-black uppercase tracking-wider text-emerald-400">Regras</h3>
               <div className="space-y-2.5">
                 {(regras.regulamentoExtra || []).map((item, idx) => (
                   <div
@@ -2602,12 +2658,12 @@ export default function App() {
                 Apostas Surpresa & Critérios de Desempate
               </h3>
               <p>
-                • <strong>Apostas Surpresa:</strong> 4 primeiros (G4) + 4 rebaixados (Z4) + Artilheiro. Cada acerto no
+                - <strong>Apostas Surpresa:</strong> 4 primeiros (G4) + 4 rebaixados (Z4) + Artilheiro. Cada acerto no
                 alvo vale <strong>{regras.surpresaAlvo} pontos</strong>; acerto aleatório no G4/Z4 vale{' '}
                 <strong>{regras.surpresaAleatorio} pontos</strong>. Somados ao Ranking apenas após o término do turno.
               </p>
               <p>
-                • <strong>Desempate Oficial:</strong> Maior quantidade de <strong>Placar Exato</strong>, seguido de{' '}
+                - <strong>Desempate Oficial:</strong> Maior quantidade de <strong>Placar Exato</strong>, seguido de{' '}
                 <strong>Casadinhas</strong>, Placar Certo e Gol Certo. Persistindo empate total ao final do campeonato,
                 a premiação é somada e dividida entre os empatados.
               </p>
@@ -2616,7 +2672,6 @@ export default function App() {
         )}
       </main>
 
-      {/* MODAL INCLUIR JOGO ADIADO (SOMENTE ADM) */}
       {modalJogoAdiadoAberto && isAdmin && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
           <form
@@ -2710,7 +2765,6 @@ export default function App() {
         </div>
       )}
 
-      {/* BARRA DE NAVEGAÇÃO INFERIOR FLUTUANTE MODERNA */}
       <nav className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-2xl bg-slate-900/90 backdrop-blur-xl border border-slate-700/80 rounded-2xl p-1.5 shadow-2xl">
         <div className={`grid ${isAdmin ? 'grid-cols-6' : 'grid-cols-5'} gap-1`}>
           {abasNavegacao.map((aba) => {
