@@ -766,8 +766,8 @@ function EscudoComNome({ clube, invertido = false, compacto = false }) {
       </div>
       <div className="min-w-0">
         <div className={`font-bold text-slate-100 truncate ${compacto ? 'text-xs' : 'text-xs sm:text-sm'}`}>
-          {clube.nome}
-        </div>
+  {formatTeamName(clube.nome)}
+</div>
         {!compacto && <div className="text-[10px] font-semibold text-slate-400">{clube.sigla}</div>}
       </div>
     </div>
@@ -1122,10 +1122,10 @@ export default function App() {
       Array.isArray(competidores) && competidores.length > 0 ? competidores : USUARIOS_INICIAIS;
 
     const encontrado = listaBusca.find(
-      (c) =>
-        (normalizarTexto(c.nome) === termo || (c.login && normalizarTexto(c.login) === termo)) &&
-        String(c.senha || '').trim() === senhaLimpa
-    );
+  (c) =>
+    (normalizarTexto(c.nome) === termo || (c.login && normalizarTexto(c.login) === termo)) &&
+    String(c.senha || '').trim() === senhaLimpa
+);
 
     if (!encontrado) {
       setErroAuth(
