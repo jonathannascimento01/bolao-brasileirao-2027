@@ -619,8 +619,26 @@ function calcularTabelaClassificacao(clubes, partidasDivisao, placaresReaisDivis
 }
 
 // ============================================================================
-// COMPONENTES VISUAIS: BRASÃO 3D INTERATIVO E ESCUDOS DOS CLUBES
+// COMPONENTES VISUAIS: BRASÃO 3D INTERATIVO, CARTÃO VERMELHO E ESCUDOS
 // ============================================================================
+function CartaoVermelhoBadge({ compact = false }) {
+  return (
+    <span
+      title="Usuário suspenso pelo ADM"
+      className={`inline-flex items-center gap-1 rounded-md bg-rose-600/25 border border-rose-500 text-rose-200 font-black uppercase tracking-wider shrink-0 ${
+        compact ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-0.5 text-[10px]'
+      }`}
+    >
+      <span
+        className={`inline-block rounded-[2px] bg-rose-600 border border-rose-300/70 shadow-sm ${
+          compact ? 'w-2 h-3' : 'w-2.5 h-3.5'
+        }`}
+      />
+      <span>Suspenso</span>
+    </span>
+  );
+}
+
 function BrasaoOficial10Anos({ tamanho = 'hero' }) {
   const [rotacao, setRotacao] = useState({ x: 0, y: 0 });
   const [imgSrc, setImgSrc] = useState(LOGO_OFICIAL_SRC);
@@ -1614,7 +1632,7 @@ export default function App() {
 
     exibirToast(
       proximoEstadoSuspenso
-        ? `${alvo.nome} foi suspenso pelo ADM.`
+        ? `${alvo.nome} recebeu cartão vermelho (suspenso pelo ADM).`
         : `${alvo.nome} foi reativado pelo ADM.`
     );
   };
@@ -2289,11 +2307,11 @@ export default function App() {
                     agoraTimestamp - Number(comp.ultimoAcesso) < 120000));
 
               return (
-                <div key={comp.id} className="relative group">
+                <div key={comp.id} className="relative group flex items-center gap-1">
                   <div
                     className={`relative flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full border text-[11px] font-black cursor-pointer transition ${
                       comp.suspenso
-                        ? 'bg-rose-950/50 border-rose-500/40 text-rose-300 opacity-75'
+                        ? 'bg-rose-950/60 border-rose-500/60 text-rose-200'
                         : comp.id === usuarioLogado.id
                         ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
                         : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-amber-400'
@@ -2319,10 +2337,9 @@ export default function App() {
                       )}
                     </div>
                     <span>{obterIniciais(comp.nome)}</span>
-                    {comp.suspenso && (
-                      <span className="text-[9px] uppercase text-rose-300">Susp.</span>
-                    )}
                   </div>
+
+                  {comp.suspenso && <CartaoVermelhoBadge compact />}
 
                   <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute left-0 top-full mt-2 z-50 w-56 p-3 rounded-2xl bg-slate-900 border border-amber-400/50 shadow-2xl text-xs space-y-1.5">
                     <div className="flex items-center gap-2">
@@ -2914,10 +2931,12 @@ export default function App() {
                     return (
                       <div
                         key={comp.id}
-                        className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs"
+                        className={`p-3.5 rounded-xl bg-slate-950 border space-y-2 text-xs ${
+                          comp.suspenso ? 'border-rose-500/60' : 'border-slate-800'
+                        }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-1.5 flex-wrap">
                             {estaOnline && (
                               <span
                                 title="Online agora"
@@ -2925,17 +2944,16 @@ export default function App() {
                               />
                             )}
                             <span className="font-black text-white">{comp.nome}</span>
+                            {comp.suspenso && <CartaoVermelhoBadge />}
                           </div>
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              comp.suspenso
-                                ? 'bg-rose-500/20 text-rose-300'
-                                : ap?.travado
+                              ap?.travado
                                 ? 'bg-emerald-500/20 text-emerald-300'
                                 : 'bg-slate-800 text-slate-400'
                             }`}
                           >
-                            {comp.suspenso ? 'Suspenso' : ap?.travado ? 'Enviada' : 'Pendente'}
+                            {ap?.travado ? 'Enviada' : 'Pendente'}
                           </span>
                         </div>
                         {ap ? (
@@ -3023,7 +3041,9 @@ export default function App() {
                   return (
                     <div
                       key={comp.id}
-                      className="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-2.5"
+                      className={`p-3.5 rounded-2xl bg-slate-950/90 border space-y-2.5 ${
+                        comp.suspenso ? 'border-rose-500/50' : 'border-slate-800'
+                      }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-3">
@@ -3041,16 +3061,12 @@ export default function App() {
                             {idx + 1}º
                           </div>
                           <div>
-                            <div className="font-black text-sm text-white flex items-center gap-2">
+                            <div className="font-black text-sm text-white flex items-center gap-2 flex-wrap">
                               <span>{comp.nome}</span>
                               <span className="text-[10px] font-bold text-slate-400">
                                 ({obterIniciais(comp.nome)})
                               </span>
-                              {comp.suspenso && (
-                                <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-bold">
-                                  Suspenso
-                                </span>
-                              )}
+                              {comp.suspenso && <CartaoVermelhoBadge />}
                             </div>
                             <div className="text-[11px] text-slate-400">
                               Exatos: <strong className="text-emerald-400">{comp.exatos}</strong> •
