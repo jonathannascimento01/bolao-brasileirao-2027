@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
-import {
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import { formatTeamName } from "./teamNames";
+import { 
   Trophy,
   Calendar,
   Flame,

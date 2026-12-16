@@ -1,0 +1,16 @@
+const TEAM_SHORT_NAMES = {
+  "Manchester United": "Man. Und",
+  "Manchester United FC": "Man. Und", // Garantia caso a API mande o sufixo FC
+  // Você pode aproveitar para incluir outros nomes longos se precisar:
+  // "Nottingham Forest": "Nott'm Forest",
+  // "Wolverhampton Wanderers": "Wolves",
+};
+
+/**
+ * Retorna o nome abreviado do time caso exista no mapa,
+ * ou mantém o nome original como fallback.
+ */
+export function formatTeamName(teamName) {
+  if (!teamName) return "";
+  return TEAM_SHORT_NAMES[teamName.trim()] || teamName;
+}
