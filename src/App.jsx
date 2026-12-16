@@ -198,7 +198,9 @@ const USUARIOS_INICIAIS = [
     whatsapp: '',
     telefone: '',
     clubeCoracao: '',
-    foto: ''
+    foto: '',
+    online: false,
+    ultimoAcesso: 0
   }
 ];
 
@@ -277,7 +279,46 @@ function gerarPartidasIniciais() {
     return lista;
   };
 
-  // Rodadas de teste da Premier League 2026-27 (horários convertidos para BRT -03)
+  const criarRodadasRestantesPL = () => {
+    const extras = [];
+    const horariosBase = ['09:30', '12:00', '12:00', '14:30', '17:00', '11:00', '13:30', '13:30', '16:00', '16:00'];
+    const inicioR18 = new Date(2027, 0, 2);
+
+    for (let rodada = 18; rodada <= 38; rodada++) {
+      const base = new Date(
+        inicioR18.getFullYear(),
+        inicioR18.getMonth(),
+        inicioR18.getDate() + (rodada - 18) * 7
+      );
+      const desloc = ((rodada - 18) * 3) % CLUBES_PREMIER_LEAGUE.length;
+
+      for (let i = 0; i < 10; i++) {
+        const idxM = (i * 2 + desloc) % CLUBES_PREMIER_LEAGUE.length;
+        let idxV = (i * 2 + 1 + desloc) % CLUBES_PREMIER_LEAGUE.length;
+        if (idxM === idxV) idxV = (idxV + 1) % CLUBES_PREMIER_LEAGUE.length;
+
+        const dRef = i >= 5 ? new Date(base.getFullYear(), base.getMonth(), base.getDate() + 1) : base;
+        const dataFmt = `${dRef.getFullYear()}-${String(dRef.getMonth() + 1).padStart(2, '0')}-${String(
+          dRef.getDate()
+        ).padStart(2, '0')}`;
+        const ehDificil = i < 5;
+
+        extras.push({
+          id: `PL-r${rodada}-j${i + 1}`,
+          rodada,
+          data: dataFmt,
+          hora: horariosBase[i],
+          mandanteId: CLUBES_PREMIER_LEAGUE[idxM].id,
+          visitanteId: CLUBES_PREMIER_LEAGUE[idxV].id,
+          jogoDificil: ehDificil,
+          bonusExtra: ehDificil ? 3 : 0,
+          adiado: false
+        });
+      }
+    }
+    return extras;
+  };
+
   const partidasPremierLeague = [
     // Rodada 16 (19 a 21/12/2026) — 1º jogo em 19/12/2026 às 09:30 BRT
     { id: 'PL-r16-j1', rodada: 16, data: '2026-12-19', hora: '09:30', mandanteId: 'bre', visitanteId: 'new', jogoDificil: true, bonusExtra: 3, adiado: false },
@@ -301,7 +342,9 @@ function gerarPartidasIniciais() {
     { id: 'PL-r17-j7', rodada: 17, data: '2026-12-27', hora: '13:30', mandanteId: 'eve', visitanteId: 'nfo', jogoDificil: false, bonusExtra: 0, adiado: false },
     { id: 'PL-r17-j8', rodada: 17, data: '2026-12-27', hora: '13:30', mandanteId: 'ful', visitanteId: 'cry', jogoDificil: false, bonusExtra: 0, adiado: false },
     { id: 'PL-r17-j9', rodada: 17, data: '2026-12-27', hora: '16:00', mandanteId: 'ips', visitanteId: 'cov', jogoDificil: false, bonusExtra: 0, adiado: false },
-    { id: 'PL-r17-j10', rodada: 17, data: '2026-12-27', hora: '16:00', mandanteId: 'hul', visitanteId: 'sun', jogoDificil: false, bonusExtra: 0, adiado: false }
+    { id: 'PL-r17-j10', rodada: 17, data: '2026-12-27', hora: '16:00', mandanteId: 'hul', visitanteId: 'sun', jogoDificil: false, bonusExtra: 0, adiado: false },
+
+    ...criarRodadasRestantesPL()
   ];
 
   return {
@@ -345,7 +388,9 @@ const SURPRESAS_INICIAIS = {
 // ============================================================================
 async function buscarEstadoSupabase() {
   if (!SUPABASE_CONFIGURADO) return null;
-  const url = `${SUPABASE_URL}/rest/v1/bolao_estado_2027?id=eq.${encodeURIComponent(SUPABASE_ROW_ID)}&select=dados,updated_at`;
+  const url = `${SUPABASE_URL}/rest/v1/bolao_estado_2027?id=eq.${encodeURIComponent(
+    SUPABASE_ROW_ID
+  )}&select=dados,updated_at`;
   const resp = await fetch(url, {
     headers: {
       apikey: SUPABASE_ANON_KEY,
@@ -515,7 +560,8 @@ function calcularPontosSurpresas(aposta, gabarito, regras) {
     alvos += 1;
   }
 
-  const total = alvos * Number(regras.surpresaAlvo || 10) + aleatorios * Number(regras.surpresaAleatorio || 5);
+  const total =
+    alvos * Number(regras.surpresaAlvo || 10) + aleatorios * Number(regras.surpresaAleatorio || 5);
   return { total, alvos, aleatorios };
 }
 
@@ -653,7 +699,8 @@ function BrasaoOficial10Anos({ tamanho = 'hero' }) {
       <div
         style={{
           transform: `rotateX(${rotacao.x}deg) rotateY(${rotacao.y}deg)`,
-          transition: rotacao.x === 0 && rotacao.y === 0 ? 'transform 0.6s ease-out' : 'transform 0.08s linear'
+          transition:
+            rotacao.x === 0 && rotacao.y === 0 ? 'transform 0.6s ease-out' : 'transform 0.08s linear'
         }}
         className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-3xl overflow-hidden border-2 border-amber-400/70 bg-black shadow-[0_20px_60px_rgba(16,185,129,0.35)]"
       >
@@ -681,7 +728,9 @@ function BrasaoOficial10Anos({ tamanho = 'hero' }) {
         <div
           className="absolute inset-0 pointer-events-none mix-blend-screen opacity-55"
           style={{
-            background: `linear-gradient(${125 + rotacao.y * 2}deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.42) 50%, rgba(255,255,255,0) 70%)`
+            background: `linear-gradient(${
+              125 + rotacao.y * 2
+            }deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.42) 50%, rgba(255,255,255,0) 70%)`
           }}
         />
       </div>
@@ -719,6 +768,7 @@ function EscudoComNome({ clube, invertido = false, compacto = false }) {
 export default function App() {
   const relatorioRankingRef = useRef(null);
   const [fichaCompetidorId, setFichaCompetidorId] = useState(null);
+  const [notificacaoWhatsappSurpresa, setNotificacaoWhatsappSurpresa] = useState(null);
 
   const carregarEstadoInicial = () => {
     try {
@@ -829,6 +879,23 @@ export default function App() {
     const timer = setInterval(() => setAgoraTimestamp(Date.now()), 15000);
     return () => clearInterval(timer);
   }, []);
+
+  // Atualiza status online do usuário logado a cada 25 segundos
+  useEffect(() => {
+    if (!usuarioLogadoId) return;
+
+    const marcarOnline = () => {
+      setCompetidores((prev) =>
+        prev.map((c) =>
+          c.id === usuarioLogadoId ? { ...c, online: true, ultimoAcesso: Date.now() } : c
+        )
+      );
+    };
+
+    marcarOnline();
+    const intervaloOnline = setInterval(marcarOnline, 25000);
+    return () => clearInterval(intervaloOnline);
+  }, [usuarioLogadoId]);
 
   // Busca estado inicial no Supabase quando configurado
   useEffect(() => {
@@ -942,7 +1009,16 @@ export default function App() {
         })
         .catch((err) => console.error('Erro ao sincronizar Supabase:', err));
     }
-  }, [competidores, usuarioLogadoId, partidas, placaresReais, palpitesUsuarios, surpresasUsuarios, gabaritoOficial, regras]);
+  }, [
+    competidores,
+    usuarioLogadoId,
+    partidas,
+    placaresReais,
+    palpitesUsuarios,
+    surpresasUsuarios,
+    gabaritoOficial,
+    regras
+  ]);
 
   const exibirToast = (texto) => {
     setMensagemToast(texto);
@@ -977,12 +1053,18 @@ export default function App() {
   const handleSelecionarDivisao = (novaDivisao) => {
     setDivisao(novaDivisao);
     const jogosNovaDiv = Array.isArray(partidas?.[novaDivisao]) ? partidas[novaDivisao] : [];
-    const rodadasOrdenadas = [...new Set(jogosNovaDiv.map((j) => Number(j.rodada || 1)))].sort((a, b) => a - b);
+    const rodadasOrdenadas = [...new Set(jogosNovaDiv.map((j) => Number(j.rodada || 1)))].sort(
+      (a, b) => a - b
+    );
     const primeiraRodada = rodadasOrdenadas[0] || 1;
     setRodadaSelecionada(primeiraRodada);
     setNovoJogoRodada(primeiraRodada);
     const clubesNovaDiv =
-      novaDivisao === 'A' ? CLUBES_SERIE_A : novaDivisao === 'B' ? CLUBES_SERIE_B : CLUBES_PREMIER_LEAGUE;
+      novaDivisao === 'A'
+        ? CLUBES_SERIE_A
+        : novaDivisao === 'B'
+        ? CLUBES_SERIE_B
+        : CLUBES_PREMIER_LEAGUE;
     if (clubesNovaDiv.length >= 2) {
       setNovoJogoMandante(clubesNovaDiv[0].id);
       setNovoJogoVisitante(clubesNovaDiv[1].id);
@@ -1032,13 +1114,23 @@ export default function App() {
     );
 
     if (!encontrado) {
-      setErroAuth('Nome e Sobrenome ou senha inválidos. Confira seus dados ou use "Esqueci minha senha".');
+      setErroAuth(
+        'Nome e Sobrenome ou senha inválidos. Confira seus dados ou use "Esqueci minha senha".'
+      );
       return;
     }
 
-    if (!competidores.some((c) => c.id === encontrado.id)) {
-      setCompetidores((prev) => [...prev, encontrado]);
-    }
+    const atualizado = {
+      ...encontrado,
+      online: true,
+      ultimoAcesso: Date.now()
+    };
+
+    setCompetidores((prev) =>
+      prev.some((c) => c.id === encontrado.id)
+        ? prev.map((c) => (c.id === encontrado.id ? atualizado : c))
+        : [...prev, atualizado]
+    );
 
     setUsuarioLogadoId(encontrado.id);
     setAbaAtiva('partidas');
@@ -1059,7 +1151,9 @@ export default function App() {
       (c) => normalizarTexto(c.nome) === normalizarTexto(nomeLimpo)
     );
     if (jaExiste) {
-      setErroAuth('Já existe um competidor cadastrado com este Nome e Sobrenome. Use "Esqueci minha senha" para redefinir.');
+      setErroAuth(
+        'Já existe um competidor cadastrado com este Nome e Sobrenome. Use "Esqueci minha senha" para redefinir.'
+      );
       return;
     }
 
@@ -1073,7 +1167,9 @@ export default function App() {
       clubeCoracao: '',
       whatsapp: novoTelefone,
       telefone: novoTelefone,
-      foto: novaFoto
+      foto: novaFoto,
+      online: true,
+      ultimoAcesso: Date.now()
     };
 
     setCompetidores((prev) => [...prev, novoComp]);
@@ -1107,12 +1203,18 @@ export default function App() {
     );
 
     if (!usuarioAlvo) {
-      setErroAuth('Competidor não encontrado. Verifique se digitou Nome e Sobrenome exatamente como cadastrado.');
+      setErroAuth(
+        'Competidor não encontrado. Verifique se digitou Nome e Sobrenome exatamente como cadastrado.'
+      );
       return;
     }
 
     setCompetidores((prev) =>
-      prev.map((c) => (c.id === usuarioAlvo.id ? { ...c, senha: nova } : c))
+      prev.map((c) =>
+        c.id === usuarioAlvo.id
+          ? { ...c, senha: nova, online: true, ultimoAcesso: Date.now() }
+          : c
+      )
     );
 
     setUsuarioLogadoId(usuarioAlvo.id);
@@ -1121,7 +1223,9 @@ export default function App() {
     setRecuperarNovaSenha('');
     setRecuperarConfirmarSenha('');
     setModoAuth('login');
-    exibirToast(`Senha redefinida com sucesso! Suas apostas foram mantidas, ${usuarioAlvo.nome}!`);
+    exibirToast(
+      `Senha redefinida com sucesso! Suas apostas foram mantidas, ${usuarioAlvo.nome}!`
+    );
   };
 
   const handleUploadFoto = (e) => {
@@ -1135,6 +1239,13 @@ export default function App() {
   };
 
   const handleLogout = () => {
+    if (usuarioLogadoId) {
+      setCompetidores((prev) =>
+        prev.map((c) =>
+          c.id === usuarioLogadoId ? { ...c, online: false, ultimoAcesso: 0 } : c
+        )
+      );
+    }
     setUsuarioLogadoId(null);
     setLoginInput('');
     setSenhaInput('');
@@ -1147,7 +1258,9 @@ export default function App() {
   const atualizarPalpiteUsuario = (jogoId, lado, valor) => {
     if (!usuarioLogado) return;
     if (statusPrazoRodadaAtual.travado) {
-      exibirToast('Prazo encerrado! As apostas foram travadas 5 minutos antes da 1ª partida da rodada.');
+      exibirToast(
+        'Prazo encerrado! As apostas foram travadas 5 minutos antes da 1ª partida da rodada.'
+      );
       return;
     }
 
@@ -1176,7 +1289,15 @@ export default function App() {
   // MANIPULAÇÃO DE APOSTAS SURPRESAS
   // ============================================================================
   const minhaApostaSurpresa = useMemo(() => {
-    if (!usuarioLogado) return { g4: ['', '', '', ''], z4: ['', '', '', ''], artilheiroClube: '', artilheiroNome: '', travado: false };
+    if (!usuarioLogado) {
+      return {
+        g4: ['', '', '', ''],
+        z4: ['', '', '', ''],
+        artilheiroClube: '',
+        artilheiroNome: '',
+        travado: false
+      };
+    }
     return (
       surpresasUsuarios?.[divisao]?.[usuarioLogado.id] || {
         g4: ['', '', '', ''],
@@ -1188,7 +1309,8 @@ export default function App() {
     );
   }, [surpresasUsuarios, divisao, usuarioLogado]);
 
-  const surpresaBloqueadaParaEdicao = Boolean(minhaApostaSurpresa.travado) || statusPrazoSurpresas.travado;
+  const surpresaBloqueadaParaEdicao =
+    Boolean(minhaApostaSurpresa.travado) || statusPrazoSurpresas.travado;
 
   const atualizarMinhaSurpresa = (campo, valor, indice = null) => {
     if (!usuarioLogado || surpresaBloqueadaParaEdicao) return;
@@ -1231,7 +1353,9 @@ export default function App() {
     const artOk = Boolean(minhaApostaSurpresa.artilheiroNome?.trim());
 
     if (!g4Ok || !z4Ok || !artOk) {
-      exibirToast('Preencha os 4 clubes do G4, os 4 clubes do Z4 e o Artilheiro antes de enviar!');
+      exibirToast(
+        'Preencha os 4 clubes do G4, os 4 clubes do Z4 e o Artilheiro antes de enviar!'
+      );
       return;
     }
 
@@ -1246,7 +1370,35 @@ export default function App() {
         }
       };
     });
-    exibirToast('Apostas Surpresas enviadas e travadas oficialmente conforme regulamento!');
+
+    const mensagemWhatsapp = `Informo que o participante *${usuarioLogado.nome}* acabou de enviar suas apostas surpresas (${tituloCompeticaoAtual}). Desejamos sorte pela participação!`;
+
+    const destinatarios = competidores
+      .filter((c) => c.id !== usuarioLogado.id)
+      .map((c) => {
+        const telBruto = (c.telefone || c.whatsapp || '').replace(/\D/g, '');
+        const telComDDI = telBruto
+          ? telBruto.startsWith('55')
+            ? telBruto
+            : `55${telBruto}`
+          : '';
+        return {
+          id: c.id,
+          nome: c.nome,
+          telefoneFormatado: c.telefone || c.whatsapp || '',
+          urlWhatsapp: telComDDI
+            ? `https://wa.me/${telComDDI}?text=${encodeURIComponent(mensagemWhatsapp)}`
+            : ''
+        };
+      });
+
+    setNotificacaoWhatsappSurpresa({
+      participante: usuarioLogado.nome,
+      mensagem: mensagemWhatsapp,
+      destinatarios
+    });
+
+    exibirToast('Apostas Surpresas enviadas e travadas! Dispare o aviso no WhatsApp abaixo.');
   };
 
   // ============================================================================
@@ -1315,14 +1467,29 @@ export default function App() {
     if (!isAdmin) return;
 
     const numRodada = Math.max(1, Math.min(38, Number(novaRodadaNumero)));
-    const existentes = (partidas[divisao] || []).filter((p) => Number(p.rodada) === numRodada);
+    const existentes = (partidas[divisao] || []).filter(
+      (p) => Number(p.rodada) === numRodada
+    );
     if (existentes.length > 0) {
-      exibirToast(`A Rodada ${numRodada} já existe em ${tituloCompeticaoAtual}. Selecione-a para editar os jogos.`);
+      exibirToast(
+        `A Rodada ${numRodada} já existe em ${tituloCompeticaoAtual}. Selecione-a para editar os jogos.`
+      );
       setRodadaSelecionada(numRodada);
       return;
     }
 
-    const horariosPadrao = ['16:00', '16:30', '18:30', '18:30', '21:00', '16:00', '16:30', '18:30', '19:00', '20:30'];
+    const horariosPadrao = [
+      '16:00',
+      '16:30',
+      '18:30',
+      '18:30',
+      '21:00',
+      '16:00',
+      '16:30',
+      '18:30',
+      '19:00',
+      '20:30'
+    ];
     const deslocamento = (numRodada - 1) % clubesAtuais.length;
     const novosJogos = [];
 
@@ -1431,7 +1598,12 @@ export default function App() {
       const palpitesDoComp = palpitesDiv[comp.id] || {};
       listaJogos.forEach((jogo) => {
         if (!jogo?.id) return;
-        const res = calcularPontosPartida(palpitesDoComp[jogo.id], reaisDiv[jogo.id], jogo, regras);
+        const res = calcularPontosPartida(
+          palpitesDoComp[jogo.id],
+          reaisDiv[jogo.id],
+          jogo,
+          regras
+        );
         pontosPartidas += Number(res?.pontos || 0);
         if (res?.tipo === 'exato') exatos += 1;
         else if (res?.tipo === 'casadinha') casadinhas += 1;
@@ -1440,7 +1612,9 @@ export default function App() {
       });
 
       const surpresaCalc = calcularPontosSurpresas(surpresasDiv[comp.id], gabaritoDiv, regras);
-      const pontosSurpresaSomados = regras?.turnoEncerrado ? Number(surpresaCalc?.total || 0) : 0;
+      const pontosSurpresaSomados = regras?.turnoEncerrado
+        ? Number(surpresaCalc?.total || 0)
+        : 0;
       const totalPontos = pontosPartidas + pontosSurpresaSomados;
 
       return {
@@ -1468,7 +1642,16 @@ export default function App() {
       }
       return String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR');
     });
-  }, [competidores, partidas, divisao, placaresReais, palpitesUsuarios, surpresasUsuarios, gabaritoOficial, regras]);
+  }, [
+    competidores,
+    partidas,
+    divisao,
+    placaresReais,
+    palpitesUsuarios,
+    surpresasUsuarios,
+    gabaritoOficial,
+    regras
+  ]);
 
   const dadosGraficoEvolucao = useMemo(() => {
     const listaJogos = Array.isArray(partidas?.[divisao]) ? partidas[divisao] : [];
@@ -1476,9 +1659,9 @@ export default function App() {
     const palpitesDiv = palpitesUsuarios?.[divisao] || {};
     const listaComps = Array.isArray(competidores) ? competidores : [];
 
-    const rodadasDisponiveis = [...new Set(listaJogos.map((j) => Number(j?.rodada || 1)))].sort(
-      (a, b) => a - b
-    );
+    const rodadasDisponiveis = [
+      ...new Set(listaJogos.map((j) => Number(j?.rodada || 1)))
+    ].sort((a, b) => a - b);
 
     const acumulados = {};
     listaComps.forEach((c) => {
@@ -1495,7 +1678,8 @@ export default function App() {
         const palpitesComp = palpitesDiv[comp.id] || {};
         jogosRod.forEach((jogo) => {
           ptsRodada += Number(
-            calcularPontosPartida(palpitesComp[jogo.id], reaisDiv[jogo.id], jogo, regras)?.pontos || 0
+            calcularPontosPartida(palpitesComp[jogo.id], reaisDiv[jogo.id], jogo, regras)
+              ?.pontos || 0
           );
         });
         acumulados[comp.id] = (acumulados[comp.id] || 0) + ptsRodada;
@@ -1538,7 +1722,11 @@ export default function App() {
 
     ctx.fillStyle = '#94a3b8';
     ctx.font = '22px sans-serif';
-    ctx.fillText(`Gerado em ${new Date().toLocaleString('pt-BR')} • Rodada ${rodadaSelecionada}`, 60, 175);
+    ctx.fillText(
+      `Gerado em ${new Date().toLocaleString('pt-BR')} • Rodada ${rodadaSelecionada}`,
+      60,
+      175
+    );
 
     ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
     ctx.fillRect(60, 215, 960, 620);
@@ -1779,7 +1967,9 @@ export default function App() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Nome e Sobrenome Cadastrado *</label>
+                <label className="block text-xs font-bold text-slate-300 mb-1">
+                  Nome e Sobrenome Cadastrado *
+                </label>
                 <input
                   type="text"
                   value={recuperarNome}
@@ -2004,29 +2194,51 @@ export default function App() {
               const clubeComp = mapaClubes[comp.clubeCoracao];
               const rankPos = rankingCalculado.findIndex((r) => r.id === comp.id) + 1;
               const rankDados = rankingCalculado.find((r) => r.id === comp.id);
+              const estaOnline =
+                comp.id === usuarioLogado.id ||
+                (Boolean(comp.online) &&
+                  Number(comp.ultimoAcesso || 0) > 0 &&
+                  agoraTimestamp - Number(comp.ultimoAcesso) < 120000);
+
               return (
                 <div key={comp.id} className="relative group">
                   <div
-                    className={`flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full border text-[11px] font-black cursor-pointer transition ${
+                    className={`relative flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full border text-[11px] font-black cursor-pointer transition ${
                       comp.id === usuarioLogado.id
                         ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
                         : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-amber-400'
                     }`}
                   >
-                    {comp.foto ? (
-                      <img src={comp.foto} alt={comp.nome} className="w-5 h-5 rounded-full object-cover" />
-                    ) : (
-                      <div className="w-5 h-5 rounded-full bg-slate-800 text-[9px] flex items-center justify-center text-amber-300 font-black">
-                        {obterIniciais(comp.nome)}
-                      </div>
-                    )}
+                    <div className="relative">
+                      {comp.foto ? (
+                        <img
+                          src={comp.foto}
+                          alt={comp.nome}
+                          className="w-5 h-5 rounded-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-5 h-5 rounded-full bg-slate-800 text-[9px] flex items-center justify-center text-amber-300 font-black">
+                          {obterIniciais(comp.nome)}
+                        </div>
+                      )}
+                      {estaOnline && (
+                        <span
+                          title="Online agora"
+                          className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-950 animate-pulse"
+                        />
+                      )}
+                    </div>
                     <span>{obterIniciais(comp.nome)}</span>
                   </div>
 
                   <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute left-0 top-full mt-2 z-50 w-56 p-3 rounded-2xl bg-slate-900 border border-amber-400/50 shadow-2xl text-xs space-y-1.5">
                     <div className="flex items-center gap-2">
                       {comp.foto ? (
-                        <img src={comp.foto} alt={comp.nome} className="w-8 h-8 rounded-full object-cover" />
+                        <img
+                          src={comp.foto}
+                          alt={comp.nome}
+                          className="w-8 h-8 rounded-full object-cover"
+                        />
                       ) : (
                         <div className="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center font-black text-emerald-300">
                           {obterIniciais(comp.nome)}
@@ -2035,13 +2247,19 @@ export default function App() {
                       <div className="min-w-0">
                         <div className="font-black text-white truncate">{comp.nome}</div>
                         <div className="text-[10px] text-amber-300 font-bold">
-                          {comp.isAdmin || comp.role === 'admin' ? 'Administrador (ADM)' : 'Competidor Oficial'}
+                          {comp.isAdmin || comp.role === 'admin'
+                            ? 'Administrador (ADM)'
+                            : 'Competidor Oficial'}
                         </div>
+                        {estaOnline && (
+                          <div className="text-[10px] text-emerald-400 font-bold">● Online agora</div>
+                        )}
                       </div>
                     </div>
                     <div className="pt-1.5 border-t border-slate-800 text-[11px] text-slate-300 space-y-0.5">
                       <div>
-                        Posição ({tituloCompeticaoAtual}): <strong className="text-emerald-400">{rankPos}º lugar</strong> (
+                        Posição ({tituloCompeticaoAtual}):{' '}
+                        <strong className="text-emerald-400">{rankPos}º lugar</strong> (
                         {rankDados?.totalPontos ?? 0} pts)
                       </div>
                       {clubeComp && (
@@ -2050,7 +2268,9 @@ export default function App() {
                         </div>
                       )}
                       {(comp.telefone || comp.whatsapp) && (
-                        <div className="text-slate-400">Tel: {comp.telefone || comp.whatsapp}</div>
+                        <div className="text-slate-400">
+                          Tel: {comp.telefone || comp.whatsapp}
+                        </div>
                       )}
                     </div>
                   </div>
@@ -2074,10 +2294,16 @@ export default function App() {
               <div className="flex items-start gap-3">
                 <div
                   className={`p-2.5 rounded-xl ${
-                    statusPrazoRodadaAtual.travado ? 'bg-rose-500/20 text-rose-400' : 'bg-emerald-500/20 text-emerald-400'
+                    statusPrazoRodadaAtual.travado
+                      ? 'bg-rose-500/20 text-rose-400'
+                      : 'bg-emerald-500/20 text-emerald-400'
                   }`}
                 >
-                  {statusPrazoRodadaAtual.travado ? <Lock className="w-5 h-5" /> : <Clock className="w-5 h-5" />}
+                  {statusPrazoRodadaAtual.travado ? (
+                    <Lock className="w-5 h-5" />
+                  ) : (
+                    <Clock className="w-5 h-5" />
+                  )}
                 </div>
                 <div className="space-y-0.5">
                   <div className="text-xs sm:text-sm font-black flex items-center gap-2 flex-wrap">
@@ -2086,11 +2312,13 @@ export default function App() {
                         ? `Rodada ${rodadaAtivaReal} TRAVADA pelo Limite de 5 Minutos`
                         : `Simulações Abertas • Minhas Apostas (${usuarioLogado.nome})`}
                     </span>
-                    <span className="text-[11px] font-bold text-amber-300">• {tituloCompeticaoAtual}</span>
+                    <span className="text-[11px] font-bold text-amber-300">
+                      • {tituloCompeticaoAtual}
+                    </span>
                   </div>
                   <p className="text-[11px] text-slate-300">
-                    1º jogo da rodada: <strong>{statusPrazoRodadaAtual.primeiraPartidaTexto}</strong> • Limite para
-                    envio/alteração (5 min antes):{' '}
+                    1º jogo da rodada: <strong>{statusPrazoRodadaAtual.primeiraPartidaTexto}</strong> •
+                    Limite para envio/alteração (5 min antes):{' '}
                     <strong className="text-amber-300">{statusPrazoRodadaAtual.limiteTexto}</strong>.
                   </p>
                 </div>
@@ -2117,7 +2345,10 @@ export default function App() {
                       setRodadaSelecionada(rodadasDisponiveisDivisao[idx + 1]);
                     }
                   }}
-                  disabled={rodadasDisponiveisDivisao.indexOf(rodadaAtivaReal) >= rodadasDisponiveisDivisao.length - 1}
+                  disabled={
+                    rodadasDisponiveisDivisao.indexOf(rodadaAtivaReal) >=
+                    rodadasDisponiveisDivisao.length - 1
+                  }
                   className="p-2 rounded-xl bg-slate-950 border border-slate-800 disabled:opacity-40"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -2131,13 +2362,20 @@ export default function App() {
                 const visitante = mapaClubes[jogo.visitanteId];
                 const meuPalpite = meusPalpitesRodada[jogo.id] || { mandante: '', visitante: '' };
                 const placarReal = placaresReais?.[divisao]?.[jogo.id];
-                const resultadoCalculado = calcularPontosPartida(meuPalpite, placarReal, jogo, regras);
+                const resultadoCalculado = calcularPontosPartida(
+                  meuPalpite,
+                  placarReal,
+                  jogo,
+                  regras
+                );
 
                 return (
                   <div
                     key={jogo.id}
                     className={`p-4 rounded-2xl bg-slate-900/90 border transition space-y-3 ${
-                      jogo.jogoDificil ? 'border-amber-400/50 shadow-lg shadow-amber-950/20' : 'border-slate-800'
+                      jogo.jogoDificil
+                        ? 'border-amber-400/50 shadow-lg shadow-amber-950/20'
+                        : 'border-slate-800'
                     }`}
                   >
                     <div className="flex items-center justify-between text-[11px] text-slate-400">
@@ -2152,7 +2390,8 @@ export default function App() {
                         )}
                         {jogo.jogoDificil && (
                           <span className="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 font-black text-[10px] flex items-center gap-1">
-                            <Flame className="w-3 h-3" />+{jogo.bonusExtra || regras.bonusJogoDificil} pts Extra
+                            <Flame className="w-3 h-3" />+{jogo.bonusExtra || regras.bonusJogoDificil}{' '}
+                            pts Extra
                           </span>
                         )}
                       </div>
@@ -2170,7 +2409,9 @@ export default function App() {
                           max="99"
                           disabled={statusPrazoRodadaAtual.travado}
                           value={meuPalpite.mandante}
-                          onChange={(e) => atualizarPalpiteUsuario(jogo.id, 'mandante', e.target.value)}
+                          onChange={(e) =>
+                            atualizarPalpiteUsuario(jogo.id, 'mandante', e.target.value)
+                          }
                           placeholder="-"
                           className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700 text-center text-base font-black text-white focus:border-emerald-400 focus:outline-none disabled:opacity-60"
                         />
@@ -2181,7 +2422,9 @@ export default function App() {
                           max="99"
                           disabled={statusPrazoRodadaAtual.travado}
                           value={meuPalpite.visitante}
-                          onChange={(e) => atualizarPalpiteUsuario(jogo.id, 'visitante', e.target.value)}
+                          onChange={(e) =>
+                            atualizarPalpiteUsuario(jogo.id, 'visitante', e.target.value)
+                          }
                           placeholder="-"
                           className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700 text-center text-base font-black text-white focus:border-emerald-400 focus:outline-none disabled:opacity-60"
                         />
@@ -2192,25 +2435,27 @@ export default function App() {
                       </div>
                     </div>
 
-                    {placarReal && ehPlacarPreenchido(placarReal.mandante) && ehPlacarPreenchido(placarReal.visitante) && (
-                      <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                        <span className="text-slate-400">
-                          Oficial:{' '}
-                          <strong className="text-white">
-                            {placarReal.mandante} x {placarReal.visitante}
-                          </strong>
-                        </span>
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full font-black text-[11px] ${
-                            resultadoCalculado.pontos > 0
-                              ? 'bg-emerald-500/20 text-emerald-300'
-                              : 'bg-slate-800 text-slate-400'
-                          }`}
-                        >
-                          +{resultadoCalculado.pontos} pts ({resultadoCalculado.tipo.toUpperCase()})
-                        </span>
-                      </div>
-                    )}
+                    {placarReal &&
+                      ehPlacarPreenchido(placarReal.mandante) &&
+                      ehPlacarPreenchido(placarReal.visitante) && (
+                        <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                          <span className="text-slate-400">
+                            Oficial:{' '}
+                            <strong className="text-white">
+                              {placarReal.mandante} x {placarReal.visitante}
+                            </strong>
+                          </span>
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full font-black text-[11px] ${
+                              resultadoCalculado.pontos > 0
+                                ? 'bg-emerald-500/20 text-emerald-300'
+                                : 'bg-slate-800 text-slate-400'
+                            }`}
+                          >
+                            +{resultadoCalculado.pontos} pts ({resultadoCalculado.tipo.toUpperCase()})
+                          </span>
+                        </div>
+                      )}
                   </div>
                 );
               })}
@@ -2219,7 +2464,9 @@ export default function App() {
             {!statusPrazoRodadaAtual.travado && (
               <div className="flex justify-end">
                 <button
-                  onClick={() => exibirToast('Suas apostas desta rodada foram salvas com sucesso!')}
+                  onClick={() =>
+                    exibirToast('Suas apostas desta rodada foram salvas com sucesso!')
+                  }
                   className="px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg flex items-center gap-2 hover:brightness-110 transition"
                 >
                   <Save className="w-4 h-4" />
@@ -2237,9 +2484,7 @@ export default function App() {
                 <h2 className="text-base sm:text-lg font-black text-white">
                   Classificação Oficial • {tituloCompeticaoAtual}
                 </h2>
-                <p className="text-xs text-slate-400">
-                  G4 zona de topo • Z4 zona de rebaixamento
-                </p>
+                <p className="text-xs text-slate-400">G4 zona de topo • Z4 zona de rebaixamento</p>
               </div>
 
               {isAdmin ? (
@@ -2346,9 +2591,10 @@ export default function App() {
                 </span>
               </div>
               <p className="text-xs text-slate-300">
-                Acerto no Alvo: <strong className="text-amber-300">{regras.surpresaAlvo} pts</strong> • Acerto Aleatório
-                (G4/Z4): <strong className="text-emerald-300">{regras.surpresaAleatorio} pts</strong>. Os pontos são
-                somados ao Ranking após o término do turno.
+                Acerto no Alvo: <strong className="text-amber-300">{regras.surpresaAlvo} pts</strong> •
+                Acerto Aleatório (G4/Z4):{' '}
+                <strong className="text-emerald-300">{regras.surpresaAleatorio} pts</strong>. Os pontos
+                são somados ao Ranking após o término do turno.
               </p>
             </div>
 
@@ -2412,7 +2658,9 @@ export default function App() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">1. Escolha o Clube</label>
+                  <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                    1. Escolha o Clube
+                  </label>
                   <select
                     disabled={surpresaBloqueadaParaEdicao}
                     value={minhaApostaSurpresa.artilheiroClube || ''}
@@ -2432,7 +2680,9 @@ export default function App() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">2. Jogador Selecionado</label>
+                  <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                    2. Jogador Selecionado
+                  </label>
                   <input
                     type="text"
                     disabled={surpresaBloqueadaParaEdicao}
@@ -2448,10 +2698,15 @@ export default function App() {
                 <div className="pt-2">
                   <div className="text-[11px] text-slate-400 mb-2">
                     Relação de jogadores do{' '}
-                    <strong className="text-white">{mapaClubes[minhaApostaSurpresa.artilheiroClube]?.nome}</strong>:
+                    <strong className="text-white">
+                      {mapaClubes[minhaApostaSurpresa.artilheiroClube]?.nome}
+                    </strong>
+                    :
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {(ELENCOS_ARTILHEIROS_POR_CLUBE[minhaApostaSurpresa.artilheiroClube] || []).map((jogador) => {
+                    {(
+                      ELENCOS_ARTILHEIROS_POR_CLUBE[minhaApostaSurpresa.artilheiroClube] || []
+                    ).map((jogador) => {
                       const selecionado = minhaApostaSurpresa.artilheiroNome === jogador;
                       return (
                         <button
@@ -2486,6 +2741,53 @@ export default function App() {
                   </button>
                 </div>
               )}
+
+              {notificacaoWhatsappSurpresa && (
+                <div className="mt-4 p-4 rounded-2xl bg-emerald-950/50 border border-emerald-500/40 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-xs font-black text-emerald-300 uppercase tracking-wider">
+                      Notificar Participantes via WhatsApp
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(notificacaoWhatsappSurpresa.mensagem);
+                        exibirToast('Mensagem copiada! Cole no grupo do WhatsApp.');
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-[11px] hover:brightness-110 transition"
+                    >
+                      Copiar Mensagem (Grupo)
+                    </button>
+                  </div>
+
+                  <p className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-200 italic">
+                    “{notificacaoWhatsappSurpresa.mensagem}”
+                  </p>
+
+                  <div className="flex flex-wrap gap-2">
+                    {notificacaoWhatsappSurpresa.destinatarios.map((dest) =>
+                      dest.urlWhatsapp ? (
+                        <a
+                          key={dest.id}
+                          href={dest.urlWhatsapp}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 hover:bg-emerald-500 hover:text-slate-950 font-bold text-xs transition"
+                        >
+                          Avisar {dest.nome} ({dest.telefoneFormatado})
+                        </a>
+                      ) : (
+                        <span
+                          key={dest.id}
+                          className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-500 text-xs"
+                        >
+                          {dest.nome} (sem telefone cadastrado)
+                        </span>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             {isAdmin && (
@@ -2497,19 +2799,40 @@ export default function App() {
                       Painel de Consulta ADM • Apostas Surpresas (Somente Visualização)
                     </h3>
                   </div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">Alteração Bloqueada</span>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">
+                    Alteração Bloqueada
+                  </span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {competidores.map((comp) => {
                     const ap = surpresasUsuarios?.[divisao]?.[comp.id];
+                    const estaOnline =
+                      comp.id === usuarioLogado.id ||
+                      (Boolean(comp.online) &&
+                        Number(comp.ultimoAcesso || 0) > 0 &&
+                        agoraTimestamp - Number(comp.ultimoAcesso) < 120000);
+
                     return (
-                      <div key={comp.id} className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
-                        <div className="flex items-center justify-between">
-                          <span className="font-black text-white">{comp.nome}</span>
+                      <div
+                        key={comp.id}
+                        className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5">
+                            {estaOnline && (
+                              <span
+                                title="Online agora"
+                                className="w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-950 animate-pulse shrink-0"
+                              />
+                            )}
+                            <span className="font-black text-white">{comp.nome}</span>
+                          </div>
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              ap?.travado ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'
+                              ap?.travado
+                                ? 'bg-emerald-500/20 text-emerald-300'
+                                : 'bg-slate-800 text-slate-400'
                             }`}
                           >
                             {ap?.travado ? 'Enviada' : 'Pendente'}
@@ -2528,11 +2851,15 @@ export default function App() {
                             <div>
                               <strong className="text-amber-300">Artilheiro:</strong>{' '}
                               {ap.artilheiroNome || 'Não definido'}{' '}
-                              {ap.artilheiroClube ? `(${mapaClubes[ap.artilheiroClube]?.sigla})` : ''}
+                              {ap.artilheiroClube
+                                ? `(${mapaClubes[ap.artilheiroClube]?.sigla})`
+                                : ''}
                             </div>
                           </div>
                         ) : (
-                          <div className="text-[11px] text-slate-500">Nenhuma aposta registrada ainda.</div>
+                          <div className="text-[11px] text-slate-500">
+                            Nenhuma aposta registrada ainda.
+                          </div>
                         )}
                       </div>
                     );
@@ -2556,7 +2883,8 @@ export default function App() {
                   </p>
                 </div>
                 <span className="px-3 py-1 rounded-full bg-slate-950 border border-slate-800 text-[11px] font-bold text-amber-300">
-                  Surpresas: {regras.turnoEncerrado ? 'Somadas no Turno' : 'Aguardando fim do Turno'}
+                  Surpresas:{' '}
+                  {regras.turnoEncerrado ? 'Somadas no Turno' : 'Aguardando fim do Turno'}
                 </span>
               </div>
 
@@ -2588,12 +2916,16 @@ export default function App() {
                           <div>
                             <div className="font-black text-sm text-white flex items-center gap-2">
                               <span>{comp.nome}</span>
-                              <span className="text-[10px] font-bold text-slate-400">({obterIniciais(comp.nome)})</span>
+                              <span className="text-[10px] font-bold text-slate-400">
+                                ({obterIniciais(comp.nome)})
+                              </span>
                             </div>
                             <div className="text-[11px] text-slate-400">
-                              Exatos: <strong className="text-emerald-400">{comp.exatos}</strong> • Casadinhas:{' '}
-                              <strong className="text-amber-300">{comp.casadinhas}</strong> • Certos:{' '}
-                              <strong>{comp.certos}</strong> • Gols: <strong>{comp.gols}</strong>
+                              Exatos: <strong className="text-emerald-400">{comp.exatos}</strong> •
+                              Casadinhas:{' '}
+                              <strong className="text-amber-300">{comp.casadinhas}</strong> •
+                              Certos: <strong>{comp.certos}</strong> • Gols:{' '}
+                              <strong>{comp.gols}</strong>
                             </div>
                           </div>
                         </div>
@@ -2603,7 +2935,9 @@ export default function App() {
                             <div className="text-lg font-black text-emerald-400 leading-none">
                               {comp.totalPontos} <span className="text-xs">pts</span>
                             </div>
-                            <div className="text-[10px] text-slate-500">Partidas: {comp.pontosPartidas} pts</div>
+                            <div className="text-[10px] text-slate-500">
+                              Partidas: {comp.pontosPartidas} pts
+                            </div>
                           </div>
 
                           <button
@@ -2621,7 +2955,11 @@ export default function App() {
                                 : 'bg-slate-900/50 border-slate-800 text-slate-600 cursor-not-allowed'
                             }`}
                           >
-                            {podeVerFicha ? <Eye className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+                            {podeVerFicha ? (
+                              <Eye className="w-3.5 h-3.5" />
+                            ) : (
+                              <Lock className="w-3.5 h-3.5" />
+                            )}
                             Ver Ficha
                           </button>
                         </div>
@@ -2643,7 +2981,9 @@ export default function App() {
                           </div>
                           <div className="p-2 rounded-xl bg-slate-900">
                             <div className="text-[10px] text-slate-400">Surpresas (Turno)</div>
-                            <div className="font-black text-purple-300">{comp.pontosSurpresaPrevistos} pts</div>
+                            <div className="font-black text-purple-300">
+                              {comp.pontosSurpresaPrevistos} pts
+                            </div>
                           </div>
                         </div>
                       )}
@@ -2702,7 +3042,14 @@ export default function App() {
                         />
                         <Legend wrapperStyle={{ fontSize: '11px' }} />
                         {competidores.map((comp, idx) => {
-                          const cores = ['#10b981', '#fbbf24', '#38bdf8', '#a855f7', '#f43f5e', '#fb923c'];
+                          const cores = [
+                            '#10b981',
+                            '#fbbf24',
+                            '#38bdf8',
+                            '#a855f7',
+                            '#f43f5e',
+                            '#fb923c'
+                          ];
                           const cor = cores[idx % cores.length];
                           const siglaComp = obterIniciais(comp.nome);
                           return (
@@ -2770,7 +3117,9 @@ export default function App() {
                   { chave: 'bonusJogoDificil', label: 'Pontuação Extra (pts)' }
                 ].map((item) => (
                   <div key={item.chave} className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                    <label className="block text-[11px] font-bold text-slate-400 mb-1">{item.label}</label>
+                    <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                      {item.label}
+                    </label>
                     <input
                       type="number"
                       value={regras[item.chave]}
@@ -2799,9 +3148,14 @@ export default function App() {
                 </span>
               </div>
 
-              <form onSubmit={handleCriarNovaRodadaAdm} className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
+              <form
+                onSubmit={handleCriarNovaRodadaAdm}
+                className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end"
+              >
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Número da Rodada</label>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                    Número da Rodada
+                  </label>
                   <input
                     type="number"
                     min="1"
@@ -2813,7 +3167,9 @@ export default function App() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Data Base da Rodada</label>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                    Data Base da Rodada
+                  </label>
                   <input
                     type="date"
                     value={novaRodadaDataBase}
@@ -2823,7 +3179,9 @@ export default function App() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Horário do 1º Jogo</label>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                    Horário do 1º Jogo
+                  </label>
                   <input
                     type="time"
                     value={novaRodadaHoraBase}
@@ -2844,7 +3202,8 @@ export default function App() {
               <div className="space-y-2 pt-2 border-t border-slate-800">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
                   <span>
-                    Jogos da <strong className="text-white">Rodada {rodadaAtivaReal}</strong> • Trava automática:{' '}
+                    Jogos da <strong className="text-white">Rodada {rodadaAtivaReal}</strong> • Trava
+                    automática:{' '}
                     <strong className="text-amber-300">{statusPrazoRodadaAtual.limiteTexto}</strong>
                   </span>
                   <div className="flex items-center gap-1">
@@ -2867,7 +3226,10 @@ export default function App() {
                           setRodadaSelecionada(rodadasDisponiveisDivisao[idx + 1]);
                         }
                       }}
-                      disabled={rodadasDisponiveisDivisao.indexOf(rodadaAtivaReal) >= rodadasDisponiveisDivisao.length - 1}
+                      disabled={
+                        rodadasDisponiveisDivisao.indexOf(rodadaAtivaReal) >=
+                        rodadasDisponiveisDivisao.length - 1
+                      }
                       className="px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 disabled:opacity-40 text-white font-bold"
                     >
                       Próxima
@@ -2954,7 +3316,10 @@ export default function App() {
                               type="checkbox"
                               checked={edicaoJogoForm.jogoDificil}
                               onChange={(e) =>
-                                setEdicaoJogoForm((prev) => ({ ...prev, jogoDificil: e.target.checked }))
+                                setEdicaoJogoForm((prev) => ({
+                                  ...prev,
+                                  jogoDificil: e.target.checked
+                                }))
                               }
                             />
                             Jogo Difícil
@@ -2976,13 +3341,17 @@ export default function App() {
 
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
               <h3 className="text-sm font-black text-white">
-                Resultados Oficiais & Seleção de Jogos Difíceis (Rodada {rodadaAtivaReal} • {tituloCompeticaoAtual})
+                Resultados Oficiais & Seleção de Jogos Difíceis (Rodada {rodadaAtivaReal} •{' '}
+                {tituloCompeticaoAtual})
               </h3>
               <div className="space-y-2.5">
                 {jogosFiltradosRodada.map((jogo) => {
                   const mandante = mapaClubes[jogo.mandanteId];
                   const visitante = mapaClubes[jogo.visitanteId];
-                  const real = placaresReais?.[divisao]?.[jogo.id] || { mandante: '', visitante: '' };
+                  const real = placaresReais?.[divisao]?.[jogo.id] || {
+                    mandante: '',
+                    visitante: ''
+                  };
 
                   return (
                     <div
@@ -3011,7 +3380,9 @@ export default function App() {
                           type="number"
                           min="0"
                           value={real.mandante}
-                          onChange={(e) => atualizarPlacarRealAdm(jogo.id, 'mandante', e.target.value)}
+                          onChange={(e) =>
+                            atualizarPlacarRealAdm(jogo.id, 'mandante', e.target.value)
+                          }
                           placeholder="-"
                           className="w-10 h-9 rounded-lg bg-slate-900 border border-slate-700 text-center text-xs font-black text-emerald-300"
                         />
@@ -3020,7 +3391,9 @@ export default function App() {
                           type="number"
                           min="0"
                           value={real.visitante}
-                          onChange={(e) => atualizarPlacarRealAdm(jogo.id, 'visitante', e.target.value)}
+                          onChange={(e) =>
+                            atualizarPlacarRealAdm(jogo.id, 'visitante', e.target.value)
+                          }
                           placeholder="-"
                           className="w-10 h-9 rounded-lg bg-slate-900 border border-slate-700 text-center text-xs font-black text-emerald-300"
                         />
@@ -3037,7 +3410,9 @@ export default function App() {
           <div className="space-y-4">
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base sm:text-lg font-black text-white">Regulamento Oficial do Bolão 2027</h2>
+                <h2 className="text-base sm:text-lg font-black text-white">
+                  Regulamento Oficial do Bolão 2027
+                </h2>
                 <p className="text-xs text-slate-400">
                   Transparência total para todos os participantes • Trava 5 minutos antes do início
                 </p>
@@ -3103,7 +3478,10 @@ export default function App() {
                         if (!novaClausulaRegra.trim()) return;
                         setRegras((prev) => ({
                           ...prev,
-                          regulamentoExtra: [...(prev.regulamentoExtra || []), novaClausulaRegra.trim()]
+                          regulamentoExtra: [
+                            ...(prev.regulamentoExtra || []),
+                            novaClausulaRegra.trim()
+                          ]
                         }));
                         setNovaClausulaRegra('');
                       }}
@@ -3122,27 +3500,43 @@ export default function App() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <strong className="text-emerald-400">Placar Exato — {regras.placarExato} pontos:</strong> Cravou o
-                  placar exato da partida.
+                  <strong className="text-emerald-400">
+                    Placar Exato — {regras.placarExato} pontos:
+                  </strong>{' '}
+                  Cravou o placar exato da partida.
                 </div>
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <strong className="text-amber-300">Casadinha — {regras.casadinha} pontos:</strong> Acertou o
-                  vencedor/empate + os gols exatos de um dos times (Ex: apostou 1x0 e acabou 2x0).
+                  <strong className="text-amber-300">
+                    Casadinha — {regras.casadinha} pontos:
+                  </strong>{' '}
+                  Acertou o vencedor/empate + os gols exatos de um dos times (Ex: apostou 1x0 e
+                  acabou 2x0).
                 </div>
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <strong className="text-white">Placar Certo — {regras.placarCerto} pontos:</strong> Acertou apenas o
-                  vencedor ou empate sem cravar gols.
+                  <strong className="text-white">
+                    Placar Certo — {regras.placarCerto} pontos:
+                  </strong>{' '}
+                  Acertou apenas o vencedor ou empate sem cravar gols.
                 </div>
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <strong className="text-sky-300">Gol Certo — {regras.golCerto} ponto:</strong> Errou o resultado, mas
-                  acertou os gols de um dos times (Ex: apostou Santos 2x2 Vasco e acabou 2x0).
+                  <strong className="text-sky-300">
+                    Gol Certo — {regras.golCerto} ponto:
+                  </strong>{' '}
+                  Errou o resultado da partida, mas acertou a quantidade de gols marcada por um dos
+                  times (Ex: apostou 1x1 e o jogo foi 3x1, acertando 1 gol do visitante). *Obs.: Se
+                  além de acertar o gol de um time você também acertou o vencedor (Ex: apostou 2x1 e
+                  foi 3x1), vale a Casadinha ({regras.casadinha} pts).*
                 </div>
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <strong className="text-rose-400">Placar Errado — {regras.placarErrado} Ponto:</strong> Não acertou
-                  resultado nem gols de nenhuma equipe.
+                  <strong className="text-rose-400">
+                    Placar Errado — {regras.placarErrado} Ponto:
+                  </strong>{' '}
+                  Não acertou resultado nem gols de nenhuma equipe.
                 </div>
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <strong className="text-amber-400">Pontuação Extra — +{regras.bonusJogoDificil} pontos:</strong>{' '}
+                  <strong className="text-amber-400">
+                    Pontuação Extra — +{regras.bonusJogoDificil} pontos:
+                  </strong>{' '}
                   Aplicada nos 5 jogos escolhidos pelo ADM em cada rodada.
                 </div>
               </div>
@@ -3153,14 +3547,17 @@ export default function App() {
                 Apostas Surpresa & Critérios de Desempate
               </h3>
               <p>
-                - <strong>Apostas Surpresa:</strong> 4 primeiros (G4) + 4 rebaixados (Z4) + Artilheiro. Cada acerto no
-                alvo vale <strong>{regras.surpresaAlvo} pontos</strong>; acerto aleatório no G4/Z4 vale{' '}
-                <strong>{regras.surpresaAleatorio} pontos</strong>. Somados ao Ranking apenas após o término do turno.
+                - <strong>Apostas Surpresa:</strong> 4 primeiros (G4) + 4 rebaixados (Z4) +
+                Artilheiro. Cada acerto no alvo vale{' '}
+                <strong>{regras.surpresaAlvo} pontos</strong>; acerto aleatório no G4/Z4 vale{' '}
+                <strong>{regras.surpresaAleatorio} pontos</strong>. Somados ao Ranking apenas após o
+                término do turno.
               </p>
               <p>
-                - <strong>Desempate Oficial:</strong> Maior quantidade de <strong>Placar Exato</strong>, seguido de{' '}
-                <strong>Casadinhas</strong>, Placar Certo e Gol Certo. Persistindo empate total ao final do campeonato,
-                a premiação é somada e dividida entre os empatados.
+                - <strong>Desempate Oficial:</strong> Maior quantidade de{' '}
+                <strong>Placar Exato</strong>, seguido de <strong>Casadinhas</strong>, Placar Certo
+                e Gol Certo. Persistindo empate total ao final do campeonato, a premiação é somada
+                e dividida entre os empatados.
               </p>
             </div>
           </div>
@@ -3173,7 +3570,9 @@ export default function App() {
             onSubmit={handleIncluirJogoAdiado}
             className="max-w-md w-full bg-slate-900 border border-amber-400/40 rounded-3xl p-5 space-y-4 shadow-2xl"
           >
-            <h3 className="text-base font-black text-white">Incluir Jogo Adiado • {tituloCompeticaoAtual}</h3>
+            <h3 className="text-base font-black text-white">
+              Incluir Jogo Adiado • {tituloCompeticaoAtual}
+            </h3>
 
             <div className="grid grid-cols-3 gap-2">
               <div>
