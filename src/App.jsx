@@ -195,6 +195,7 @@ const USUARIOS_INICIAIS = [
     senha: 'Jonath@n1989',
     role: 'admin',
     isAdmin: true,
+    suspenso: false,
     whatsapp: '',
     telefone: '',
     clubeCoracao: '',
@@ -320,7 +321,6 @@ function gerarPartidasIniciais() {
   };
 
   const partidasPremierLeague = [
-    // Rodada 16 (19 a 21/12/2026) — 1º jogo em 19/12/2026 às 09:30 BRT
     { id: 'PL-r16-j1', rodada: 16, data: '2026-12-19', hora: '09:30', mandanteId: 'bre', visitanteId: 'new', jogoDificil: true, bonusExtra: 3, adiado: false },
     { id: 'PL-r16-j2', rodada: 16, data: '2026-12-19', hora: '12:00', mandanteId: 'mci', visitanteId: 'ful', jogoDificil: true, bonusExtra: 3, adiado: false },
     { id: 'PL-r16-j3', rodada: 16, data: '2026-12-19', hora: '12:00', mandanteId: 'che', visitanteId: 'eve', jogoDificil: true, bonusExtra: 3, adiado: false },
@@ -332,7 +332,6 @@ function gerarPartidasIniciais() {
     { id: 'PL-r16-j9', rodada: 16, data: '2026-12-20', hora: '16:00', mandanteId: 'sun', visitanteId: 'ips', jogoDificil: false, bonusExtra: 0, adiado: false },
     { id: 'PL-r16-j10', rodada: 16, data: '2026-12-21', hora: '17:00', mandanteId: 'cov', visitanteId: 'hul', jogoDificil: false, bonusExtra: 0, adiado: false },
 
-    // Rodada 17 (26 a 27/12/2026) — 1º jogo em 26/12/2026 às 09:30 BRT
     { id: 'PL-r17-j1', rodada: 17, data: '2026-12-26', hora: '09:30', mandanteId: 'avl', visitanteId: 'lee', jogoDificil: true, bonusExtra: 3, adiado: false },
     { id: 'PL-r17-j2', rodada: 17, data: '2026-12-26', hora: '12:00', mandanteId: 'ars', visitanteId: 'bha', jogoDificil: true, bonusExtra: 3, adiado: false },
     { id: 'PL-r17-j3', rodada: 17, data: '2026-12-26', hora: '12:00', mandanteId: 'che', visitanteId: 'bou', jogoDificil: true, bonusExtra: 3, adiado: false },
@@ -375,12 +374,6 @@ const GABARITO_OFICIAL_INICIAL = {
     artilheiroClube: 'mci',
     artilheiroNome: 'Erling Haaland'
   }
-};
-
-const SURPRESAS_INICIAIS = {
-  A: {},
-  B: {},
-  PL: {}
 };
 
 // ============================================================================
@@ -880,14 +873,16 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
-  // Atualiza status online do usuário logado a cada 25 segundos
+  // Atualiza status online do usuário logado a cada 25 segundos (se não estiver suspenso)
   useEffect(() => {
     if (!usuarioLogadoId) return;
 
     const marcarOnline = () => {
       setCompetidores((prev) =>
         prev.map((c) =>
-          c.id === usuarioLogadoId ? { ...c, online: true, ultimoAcesso: Date.now() } : c
+          c.id === usuarioLogadoId && !c.suspenso
+            ? { ...c, online: true, ultimoAcesso: Date.now() }
+            : c
         )
       );
     };
@@ -1120,6 +1115,13 @@ export default function App() {
       return;
     }
 
+    if (encontrado.suspenso) {
+      setErroAuth(
+        'Sua conta está temporariamente suspensa pelo ADM. Entre em contato com a administração do bolão.'
+      );
+      return;
+    }
+
     const atualizado = {
       ...encontrado,
       online: true,
@@ -1164,6 +1166,7 @@ export default function App() {
       senha: senhaLimpa,
       role: 'competidor',
       isAdmin: false,
+      suspenso: false,
       clubeCoracao: '',
       whatsapp: novoTelefone,
       telefone: novoTelefone,
@@ -1205,6 +1208,13 @@ export default function App() {
     if (!usuarioAlvo) {
       setErroAuth(
         'Competidor não encontrado. Verifique se digitou Nome e Sobrenome exatamente como cadastrado.'
+      );
+      return;
+    }
+
+    if (usuarioAlvo.suspenso) {
+      setErroAuth(
+        'Esta conta está suspensa pelo ADM e não pode alterar a senha no momento.'
       );
       return;
     }
@@ -1575,6 +1585,83 @@ export default function App() {
     }));
     if (jogoEditandoId === jogoId) setJogoEditandoId(null);
     exibirToast('Partida removida da rodada.');
+  };
+
+  const handleAlternarSuspensaoCompetidor = (compId) => {
+    if (!isAdmin) return;
+    const alvo = competidores.find((c) => c.id === compId);
+    if (!alvo || alvo.isAdmin || alvo.role === 'admin' || alvo.id === 'adm-bolao-2027') {
+      exibirToast('A conta do ADM não pode ser suspensa.');
+      return;
+    }
+
+    const proximoEstadoSuspenso = !Boolean(alvo.suspenso);
+    setCompetidores((prev) =>
+      prev.map((c) =>
+        c.id === compId
+          ? {
+              ...c,
+              suspenso: proximoEstadoSuspenso,
+              online: proximoEstadoSuspenso ? false : c.online
+            }
+          : c
+      )
+    );
+
+    if (proximoEstadoSuspenso && usuarioLogadoId === compId) {
+      setUsuarioLogadoId(null);
+    }
+
+    exibirToast(
+      proximoEstadoSuspenso
+        ? `${alvo.nome} foi suspenso pelo ADM.`
+        : `${alvo.nome} foi reativado pelo ADM.`
+    );
+  };
+
+  const handleExcluirCompetidorAdm = (compId) => {
+    if (!isAdmin) return;
+    const alvo = competidores.find((c) => c.id === compId);
+    if (!alvo || alvo.isAdmin || alvo.role === 'admin' || alvo.id === 'adm-bolao-2027') {
+      exibirToast('A conta do ADM não pode ser excluída.');
+      return;
+    }
+
+    const confirmou = window.confirm(
+      `Tem certeza que deseja excluir permanentemente o competidor "${alvo.nome}" e suas apostas?`
+    );
+    if (!confirmou) return;
+
+    setCompetidores((prev) => prev.filter((c) => c.id !== compId));
+
+    setPalpitesUsuarios((prev) => {
+      const novo = { ...prev };
+      ['A', 'B', 'PL'].forEach((div) => {
+        if (novo[div]?.[compId]) {
+          const copiaDiv = { ...novo[div] };
+          delete copiaDiv[compId];
+          novo[div] = copiaDiv;
+        }
+      });
+      return novo;
+    });
+
+    setSurpresasUsuarios((prev) => {
+      const novo = { ...prev };
+      ['A', 'B', 'PL'].forEach((div) => {
+        if (novo[div]?.[compId]) {
+          const copiaDiv = { ...novo[div] };
+          delete copiaDiv[compId];
+          novo[div] = copiaDiv;
+        }
+      });
+      return novo;
+    });
+
+    if (fichaCompetidorId === compId) setFichaCompetidorId(null);
+    if (usuarioLogadoId === compId) setUsuarioLogadoId(null);
+
+    exibirToast(`Competidor "${alvo.nome}" excluído com sucesso.`);
   };
 
   // ============================================================================
@@ -2195,16 +2282,19 @@ export default function App() {
               const rankPos = rankingCalculado.findIndex((r) => r.id === comp.id) + 1;
               const rankDados = rankingCalculado.find((r) => r.id === comp.id);
               const estaOnline =
-                comp.id === usuarioLogado.id ||
-                (Boolean(comp.online) &&
-                  Number(comp.ultimoAcesso || 0) > 0 &&
-                  agoraTimestamp - Number(comp.ultimoAcesso) < 120000);
+                !comp.suspenso &&
+                (comp.id === usuarioLogado.id ||
+                  (Boolean(comp.online) &&
+                    Number(comp.ultimoAcesso || 0) > 0 &&
+                    agoraTimestamp - Number(comp.ultimoAcesso) < 120000));
 
               return (
                 <div key={comp.id} className="relative group">
                   <div
                     className={`relative flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full border text-[11px] font-black cursor-pointer transition ${
-                      comp.id === usuarioLogado.id
+                      comp.suspenso
+                        ? 'bg-rose-950/50 border-rose-500/40 text-rose-300 opacity-75'
+                        : comp.id === usuarioLogado.id
                         ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
                         : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-amber-400'
                     }`}
@@ -2229,6 +2319,9 @@ export default function App() {
                       )}
                     </div>
                     <span>{obterIniciais(comp.nome)}</span>
+                    {comp.suspenso && (
+                      <span className="text-[9px] uppercase text-rose-300">Susp.</span>
+                    )}
                   </div>
 
                   <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute left-0 top-full mt-2 z-50 w-56 p-3 rounded-2xl bg-slate-900 border border-amber-400/50 shadow-2xl text-xs space-y-1.5">
@@ -2249,6 +2342,8 @@ export default function App() {
                         <div className="text-[10px] text-amber-300 font-bold">
                           {comp.isAdmin || comp.role === 'admin'
                             ? 'Administrador (ADM)'
+                            : comp.suspenso
+                            ? 'Conta Suspensa'
                             : 'Competidor Oficial'}
                         </div>
                         {estaOnline && (
@@ -2796,11 +2891,11 @@ export default function App() {
                   <div className="flex items-center gap-2">
                     <Eye className="w-4 h-4 text-amber-400" />
                     <h3 className="text-sm font-black text-white">
-                      Painel de Consulta ADM • Apostas Surpresas (Somente Visualização)
+                      Painel de Consulta ADM • Apostas Surpresas & Competidores
                     </h3>
                   </div>
                   <span className="text-[10px] font-bold text-slate-400 uppercase">
-                    Alteração Bloqueada
+                    Gestão ADM Ativa
                   </span>
                 </div>
 
@@ -2808,10 +2903,13 @@ export default function App() {
                   {competidores.map((comp) => {
                     const ap = surpresasUsuarios?.[divisao]?.[comp.id];
                     const estaOnline =
-                      comp.id === usuarioLogado.id ||
-                      (Boolean(comp.online) &&
-                        Number(comp.ultimoAcesso || 0) > 0 &&
-                        agoraTimestamp - Number(comp.ultimoAcesso) < 120000);
+                      !comp.suspenso &&
+                      (comp.id === usuarioLogado.id ||
+                        (Boolean(comp.online) &&
+                          Number(comp.ultimoAcesso || 0) > 0 &&
+                          agoraTimestamp - Number(comp.ultimoAcesso) < 120000));
+                    const ehContaAdm =
+                      comp.isAdmin || comp.role === 'admin' || comp.id === 'adm-bolao-2027';
 
                     return (
                       <div
@@ -2830,12 +2928,14 @@ export default function App() {
                           </div>
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              ap?.travado
+                              comp.suspenso
+                                ? 'bg-rose-500/20 text-rose-300'
+                                : ap?.travado
                                 ? 'bg-emerald-500/20 text-emerald-300'
                                 : 'bg-slate-800 text-slate-400'
                             }`}
                           >
-                            {ap?.travado ? 'Enviada' : 'Pendente'}
+                            {comp.suspenso ? 'Suspenso' : ap?.travado ? 'Enviada' : 'Pendente'}
                           </span>
                         </div>
                         {ap ? (
@@ -2859,6 +2959,31 @@ export default function App() {
                         ) : (
                           <div className="text-[11px] text-slate-500">
                             Nenhuma aposta registrada ainda.
+                          </div>
+                        )}
+
+                        {!ehContaAdm && (
+                          <div className="pt-2 border-t border-slate-800/80 flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleAlternarSuspensaoCompetidor(comp.id)}
+                              className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition ${
+                                comp.suspenso
+                                  ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300 hover:bg-emerald-500/30'
+                                  : 'bg-amber-400/15 border-amber-400/40 text-amber-300 hover:bg-amber-400/25'
+                              }`}
+                            >
+                              {comp.suspenso ? 'Reativar Usuário' : 'Suspender Usuário'}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => handleExcluirCompetidorAdm(comp.id)}
+                              className="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 hover:bg-rose-500/25 font-extrabold text-[11px] flex items-center gap-1 transition"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              Excluir
+                            </button>
                           </div>
                         )}
                       </div>
@@ -2892,6 +3017,8 @@ export default function App() {
                 {rankingCalculado.map((comp, idx) => {
                   const podeVerFicha = isAdmin;
                   const fichaAberta = fichaCompetidorId === comp.id;
+                  const ehContaAdm =
+                    comp.isAdmin || comp.role === 'admin' || comp.id === 'adm-bolao-2027';
 
                   return (
                     <div
@@ -2919,6 +3046,11 @@ export default function App() {
                               <span className="text-[10px] font-bold text-slate-400">
                                 ({obterIniciais(comp.nome)})
                               </span>
+                              {comp.suspenso && (
+                                <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-bold">
+                                  Suspenso
+                                </span>
+                              )}
                             </div>
                             <div className="text-[11px] text-slate-400">
                               Exatos: <strong className="text-emerald-400">{comp.exatos}</strong> •
@@ -2966,25 +3098,51 @@ export default function App() {
                       </div>
 
                       {podeVerFicha && fichaAberta && (
-                        <div className="pt-2.5 border-t border-slate-800 text-xs text-slate-300 grid grid-cols-2 sm:grid-cols-4 gap-2">
-                          <div className="p-2 rounded-xl bg-slate-900">
-                            <div className="text-[10px] text-slate-400">Placar Exato</div>
-                            <div className="font-black text-emerald-400">{comp.exatos}x</div>
-                          </div>
-                          <div className="p-2 rounded-xl bg-slate-900">
-                            <div className="text-[10px] text-slate-400">Casadinhas</div>
-                            <div className="font-black text-amber-300">{comp.casadinhas}x</div>
-                          </div>
-                          <div className="p-2 rounded-xl bg-slate-900">
-                            <div className="text-[10px] text-slate-400">Placar Certo</div>
-                            <div className="font-black text-white">{comp.certos}x</div>
-                          </div>
-                          <div className="p-2 rounded-xl bg-slate-900">
-                            <div className="text-[10px] text-slate-400">Surpresas (Turno)</div>
-                            <div className="font-black text-purple-300">
-                              {comp.pontosSurpresaPrevistos} pts
+                        <div className="pt-2.5 border-t border-slate-800 space-y-2.5 text-xs text-slate-300">
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <div className="p-2 rounded-xl bg-slate-900">
+                              <div className="text-[10px] text-slate-400">Placar Exato</div>
+                              <div className="font-black text-emerald-400">{comp.exatos}x</div>
+                            </div>
+                            <div className="p-2 rounded-xl bg-slate-900">
+                              <div className="text-[10px] text-slate-400">Casadinhas</div>
+                              <div className="font-black text-amber-300">{comp.casadinhas}x</div>
+                            </div>
+                            <div className="p-2 rounded-xl bg-slate-900">
+                              <div className="text-[10px] text-slate-400">Placar Certo</div>
+                              <div className="font-black text-white">{comp.certos}x</div>
+                            </div>
+                            <div className="p-2 rounded-xl bg-slate-900">
+                              <div className="text-[10px] text-slate-400">Surpresas (Turno)</div>
+                              <div className="font-black text-purple-300">
+                                {comp.pontosSurpresaPrevistos} pts
+                              </div>
                             </div>
                           </div>
+
+                          {!ehContaAdm && (
+                            <div className="flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleAlternarSuspensaoCompetidor(comp.id)}
+                                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${
+                                  comp.suspenso
+                                    ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300 hover:bg-emerald-500/30'
+                                    : 'bg-amber-400/15 border-amber-400/40 text-amber-300 hover:bg-amber-400/25'
+                                }`}
+                              >
+                                {comp.suspenso ? 'Reativar Usuário' : 'Suspender Usuário'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleExcluirCompetidorAdm(comp.id)}
+                                className="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 hover:bg-rose-500/25 font-extrabold text-xs flex items-center gap-1 transition"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                Excluir Competidor
+                              </button>
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
