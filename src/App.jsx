@@ -3,7 +3,6 @@ import {
   Trophy,
   Calendar,
   Flame,
-  Users,
   CheckCircle2,
   Lock,
   Unlock,
@@ -41,9 +40,9 @@ import {
 } from 'recharts';
 
 // ============================================================================
-// CONSTANTES E CONFIGURAÇÕES GLOBAIS DO BOLÃO BRASILEIRÃO 2027
+// CONSTANTES E CONFIGURAÇÕES GLOBAIS DO BOLÃO
 // ============================================================================
-const STORAGE_KEY = 'bolao_brasileirao_2027_oficial_v6';
+const STORAGE_KEY = 'bolao_brasileirao_2027_oficial_v7_pl';
 const SUPABASE_ROW_ID = 'oficial';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
@@ -99,7 +98,31 @@ const CLUBES_SERIE_B = [
   { id: 'rem', nome: 'Remo', sigla: 'REM', cor: '#0D2240', cor2: '#FFFFFF' }
 ];
 
+const CLUBES_PREMIER_LEAGUE = [
+  { id: 'ars', nome: 'Arsenal', sigla: 'ARS', cor: '#EF0107', cor2: '#FFFFFF' },
+  { id: 'avl', nome: 'Aston Villa', sigla: 'AVL', cor: '#670E36', cor2: '#95BFE5' },
+  { id: 'bou', nome: 'Bournemouth', sigla: 'BOU', cor: '#DA291C', cor2: '#000000' },
+  { id: 'bre', nome: 'Brentford', sigla: 'BRE', cor: '#E30613', cor2: '#FFFFFF' },
+  { id: 'bha', nome: 'Brighton', sigla: 'BHA', cor: '#0057B8', cor2: '#FFFFFF' },
+  { id: 'che', nome: 'Chelsea', sigla: 'CHE', cor: '#034694', cor2: '#FFFFFF' },
+  { id: 'cov', nome: 'Coventry City', sigla: 'COV', cor: '#00AEEF', cor2: '#002855' },
+  { id: 'cry', nome: 'Crystal Palace', sigla: 'CRY', cor: '#1B458F', cor2: '#C4122E' },
+  { id: 'eve', nome: 'Everton', sigla: 'EVE', cor: '#003399', cor2: '#FFFFFF' },
+  { id: 'ful', nome: 'Fulham', sigla: 'FUL', cor: '#111111', cor2: '#FFFFFF' },
+  { id: 'hul', nome: 'Hull City', sigla: 'HUL', cor: '#F5A12D', cor2: '#111111' },
+  { id: 'ips', nome: 'Ipswich Town', sigla: 'IPS', cor: '#0044FF', cor2: '#FFFFFF' },
+  { id: 'lee', nome: 'Leeds United', sigla: 'LEE', cor: '#FFCD00', cor2: '#1D428A' },
+  { id: 'liv', nome: 'Liverpool', sigla: 'LIV', cor: '#C8102E', cor2: '#FFFFFF' },
+  { id: 'mci', nome: 'Manchester City', sigla: 'MCI', cor: '#6CABDD', cor2: '#1C2C5B' },
+  { id: 'mun', nome: 'Manchester United', sigla: 'MUN', cor: '#DA291C', cor2: '#FBE122' },
+  { id: 'new', nome: 'Newcastle', sigla: 'NEW', cor: '#241F20', cor2: '#FFFFFF' },
+  { id: 'nfo', nome: 'Nottingham Forest', sigla: 'NFO', cor: '#DD0000', cor2: '#FFFFFF' },
+  { id: 'sun', nome: 'Sunderland', sigla: 'SUN', cor: '#EB172B', cor2: '#FFFFFF' },
+  { id: 'tot', nome: 'Tottenham', sigla: 'TOT', cor: '#132257', cor2: '#FFFFFF' }
+];
+
 const ELENCOS_ARTILHEIROS_POR_CLUBE = {
+  // Série A
   fla: ['Pedro', 'Bruno Henrique', 'Arrascaeta', 'Luiz Araújo', 'Plata', 'Gerson'],
   pal: ['Estêvão', 'Flaco López', 'Raphael Veiga', 'Rony', 'Felipe Anderson', 'Maurício'],
   bot: ['Igor Jesus', 'Luiz Henrique', 'Savarino', 'Almada', 'Tiquinho Soares', 'Matheus Martins'],
@@ -117,6 +140,7 @@ const ELENCOS_ARTILHEIROS_POR_CLUBE = {
   rbb: ['Eduardo Sasha', 'Helinho', 'Vitinho', 'Mosquera', 'Lincoln', 'Jhon Jhon'],
   cap: ['Pablo', 'Mastriani', 'Canobbio', 'Zapelli', 'Julimar', 'Cuello'],
   san: ['Guilherme', 'Wendel Silva', 'Otero', 'Pituca', 'Furch', 'Willian Bigode'],
+  // Série B
   spt: ['Gustavo Coutinho', 'Zé Roberto', 'Lucas Lima', 'Barletta', 'Tití Ortíz', 'Fabricio Domínguez'],
   cea: ['Erick Pulga', 'Aylon', 'Saulo Mineiro', 'Lucas Mugni', 'Recalde', 'Barceló'],
   mir: ['Dellatorre', 'Fernandinho', 'Gabriel', 'Chico Kim', 'Iury Castilho', 'Negueba'],
@@ -139,7 +163,28 @@ const ELENCOS_ARTILHEIROS_POR_CLUBE = {
   ama: ['Sassá', 'Matheus Serafim', 'Ênio', 'Diego Torres', 'Jô', 'Luan Silva'],
   itu: ['Bruno Xavier', 'Thonny Anderson', 'Salatiel', 'Vinícius Paiva', 'Leozinho', 'José Aldo'],
   bru: ['Queiróz', 'Dentinho', 'Keké', 'Pollero', 'Paulista', 'Marcos Serrato'],
-  rem: ['Ytalo', 'Pedro Vitor', 'Ribamar', 'Jaderson', 'Kelvin', 'Marco Antônio']
+  rem: ['Ytalo', 'Pedro Vitor', 'Ribamar', 'Jaderson', 'Kelvin', 'Marco Antônio'],
+  // Premier League 2026-27
+  ars: ['Bukayo Saka', 'Kai Havertz', 'Gabriel Martinelli', 'Martin Ødegaard', 'Leandro Trossard', 'Declan Rice'],
+  avl: ['Ollie Watkins', 'Jhon Durán', 'Morgan Rogers', 'Youri Tielemans', 'Leon Bailey', 'Jacob Ramsey'],
+  bou: ['Evanilson', 'Justin Kluivert', 'Antoine Semenyo', 'Marcus Tavernier', 'Ryan Christie', 'Dango Ouattara'],
+  bre: ['Bryan Mbeumo', 'Yoane Wissa', 'Kevin Schade', 'Mikkel Damsgaard', 'Fabio Carvalho', 'Igor Thiago'],
+  bha: ['Danny Welbeck', 'João Pedro', 'Kaoru Mitoma', 'Georginio Rutter', 'Yankuba Minteh', 'Evan Ferguson'],
+  che: ['Cole Palmer', 'Nicolas Jackson', 'Christopher Nkunku', 'Noni Madueke', 'Enzo Fernández', 'Pedro Neto'],
+  cov: ['Haji Wright', 'Ellis Simms', 'Jack Rudoni', 'Brandon Thomas-Asante', 'Ephron Mason-Clark', 'Ben Sheaf'],
+  cry: ['Jean-Philippe Mateta', 'Eberechi Eze', 'Eddie Nketiah', 'Ismaïla Sarr', 'Daichi Kamada', 'Marc Guéhi'],
+  eve: ['Dominic Calvert-Lewin', 'Iliman Ndiaye', 'Dwight McNeil', 'Beto', 'Jack Harrison', 'Abdoulaye Doucouré'],
+  ful: ['Raúl Jiménez', 'Rodrigo Muniz', 'Alex Iwobi', 'Adama Traoré', 'Emile Smith Rowe', 'Harry Wilson'],
+  hul: ['Liam Delap', 'Abdülkadir Ömür', 'Mohamed Belloumi', 'Mason Burstow', 'Kasey Palmer', 'Marvin Mehlem'],
+  ips: ['Liam Delap', 'Omari Hutchinson', 'Sammie Szmodics', 'Jack Clarke', 'George Hirst', 'Conor Chaplin'],
+  lee: ['Joel Piroe', 'Wilfried Gnonto', 'Georginio Rutter', 'Daniel James', 'Brenden Aaronson', 'Mateo Joseph'],
+  liv: ['Mohamed Salah', 'Luis Díaz', 'Cody Gakpo', 'Diogo Jota', 'Darwin Núñez', 'Dominik Szoboszlai'],
+  mci: ['Erling Haaland', 'Phil Foden', 'Jeremy Doku', 'Savinho', 'Bernardo Silva', 'Ilkay Gündoğan'],
+  mun: ['Bruno Fernandes', 'Rasmus Højlund', 'Alejandro Garnacho', 'Amad Diallo', 'Marcus Rashford', 'Mason Mount'],
+  new: ['Alexander Isak', 'Anthony Gordon', 'Harvey Barnes', 'Bruno Guimarães', 'Joelinton', 'Sandro Tonali'],
+  nfo: ['Chris Wood', 'Morgan Gibbs-White', 'Callum Hudson-Odoi', 'Anthony Elanga', 'Taiwo Awoniyi', 'Jota Silva'],
+  sun: ['Wilson Isidor', 'Jobe Bellingham', 'Romaine Mundle', 'Patrick Roberts', 'Aaron Connolly', 'Dan Ballard'],
+  tot: ['Son Heung-min', 'Dominic Solanke', 'James Maddison', 'Dejan Kulusevski', 'Brennan Johnson', 'Richarlison']
 };
 
 const USUARIOS_INICIAIS = [
@@ -169,7 +214,7 @@ const REGRAS_INICIAIS = {
   turnoEncerrado: false,
   regulamentoExtra: [
     'Enviar as apostas surpresas até cinco minutos antes de iniciar a primeira partida da primeira rodada.',
-    'Enviar as simulações dos jogos até cinco minutos antes de iniciar a primeira partida da rodada. Ex: Se a partida for começar às 16:30, as apostas precisam ser enviadas para o sistema via app, até às 16:25. Atenção, vamos seguir os horários oficiais definidos pela CBF. Após o limite do horário, as apostas serão travadas, impedindo de qualquer pessoa manipular os placares, inclusive o ADM.'
+    'Enviar as simulações dos jogos até cinco minutos antes de iniciar a primeira partida da rodada. Ex: Se a partida for começar às 16:30, as apostas precisam ser enviadas para o sistema via app, até às 16:25. Atenção, vamos seguir os horários oficiais definidos pela CBF / tabela oficial. Após o limite do horário, as apostas serão travadas, impedindo de qualquer pessoa manipular os placares, inclusive o ADM.'
   ]
 };
 
@@ -232,9 +277,37 @@ function gerarPartidasIniciais() {
     return lista;
   };
 
+  // Rodadas de teste da Premier League 2026-27 (horários convertidos para BRT -03)
+  const partidasPremierLeague = [
+    // Rodada 16 (19 a 21/12/2026) — 1º jogo em 19/12/2026 às 09:30 BRT
+    { id: 'PL-r16-j1', rodada: 16, data: '2026-12-19', hora: '09:30', mandanteId: 'bre', visitanteId: 'new', jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: 'PL-r16-j2', rodada: 16, data: '2026-12-19', hora: '12:00', mandanteId: 'mci', visitanteId: 'ful', jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: 'PL-r16-j3', rodada: 16, data: '2026-12-19', hora: '12:00', mandanteId: 'che', visitanteId: 'eve', jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: 'PL-r16-j4', rodada: 16, data: '2026-12-19', hora: '14:30', mandanteId: 'liv', visitanteId: 'tot', jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: 'PL-r16-j5', rodada: 16, data: '2026-12-19', hora: '17:00', mandanteId: 'bou', visitanteId: 'bha', jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: 'PL-r16-j6', rodada: 16, data: '2026-12-20', hora: '11:00', mandanteId: 'avl', visitanteId: 'cry', jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: 'PL-r16-j7', rodada: 16, data: '2026-12-20', hora: '13:30', mandanteId: 'ars', visitanteId: 'mun', jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: 'PL-r16-j8', rodada: 16, data: '2026-12-20', hora: '13:30', mandanteId: 'nfo', visitanteId: 'lee', jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: 'PL-r16-j9', rodada: 16, data: '2026-12-20', hora: '16:00', mandanteId: 'sun', visitanteId: 'ips', jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: 'PL-r16-j10', rodada: 16, data: '2026-12-21', hora: '17:00', mandanteId: 'cov', visitanteId: 'hul', jogoDificil: false, bonusExtra: 0, adiado: false },
+
+    // Rodada 17 (26 a 27/12/2026) — 1º jogo em 26/12/2026 às 09:30 BRT
+    { id: 'PL-r17-j1', rodada: 17, data: '2026-12-26', hora: '09:30', mandanteId: 'avl', visitanteId: 'lee', jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: 'PL-r17-j2', rodada: 17, data: '2026-12-26', hora: '12:00', mandanteId: 'ars', visitanteId: 'bha', jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: 'PL-r17-j3', rodada: 17, data: '2026-12-26', hora: '12:00', mandanteId: 'che', visitanteId: 'bou', jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: 'PL-r17-j4', rodada: 17, data: '2026-12-26', hora: '14:30', mandanteId: 'mun', visitanteId: 'liv', jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: 'PL-r17-j5', rodada: 17, data: '2026-12-26', hora: '17:00', mandanteId: 'new', visitanteId: 'mci', jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: 'PL-r17-j6', rodada: 17, data: '2026-12-27', hora: '11:00', mandanteId: 'tot', visitanteId: 'bre', jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: 'PL-r17-j7', rodada: 17, data: '2026-12-27', hora: '13:30', mandanteId: 'eve', visitanteId: 'nfo', jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: 'PL-r17-j8', rodada: 17, data: '2026-12-27', hora: '13:30', mandanteId: 'ful', visitanteId: 'cry', jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: 'PL-r17-j9', rodada: 17, data: '2026-12-27', hora: '16:00', mandanteId: 'ips', visitanteId: 'cov', jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: 'PL-r17-j10', rodada: 17, data: '2026-12-27', hora: '16:00', mandanteId: 'hul', visitanteId: 'sun', jogoDificil: false, bonusExtra: 0, adiado: false }
+  ];
+
   return {
     A: criarJogosDivisao(CLUBES_SERIE_A, 'A'),
-    B: criarJogosDivisao(CLUBES_SERIE_B, 'B')
+    B: criarJogosDivisao(CLUBES_SERIE_B, 'B'),
+    PL: partidasPremierLeague
   };
 }
 
@@ -252,12 +325,19 @@ const GABARITO_OFICIAL_INICIAL = {
     z4: ['bru', 'rem', 'itu', 'ama'],
     artilheiroClube: 'bot',
     artilheiroNome: 'Igor Jesus'
+  },
+  PL: {
+    g4: ['liv', 'ars', 'mci', 'che'],
+    z4: ['hul', 'cov', 'sun', 'ips'],
+    artilheiroClube: 'mci',
+    artilheiroNome: 'Erling Haaland'
   }
 };
 
 const SURPRESAS_INICIAIS = {
   A: {},
-  B: {}
+  B: {},
+  PL: {}
 };
 
 // ============================================================================
@@ -301,7 +381,7 @@ async function salvarEstadoSupabase(payloadDados) {
 }
 
 // ============================================================================
-// FUNÇÕES UTILITÁRIAS DE CÁLCULO, HORÁRIO CBF E FORMATAÇÃO
+// FUNÇÕES UTILITÁRIAS DE CÁLCULO, HORÁRIO E FORMATAÇÃO
 // ============================================================================
 function ehPlacarPreenchido(val) {
   return val !== '' && val !== null && val !== undefined && !Number.isNaN(Number(val));
@@ -649,6 +729,7 @@ export default function App() {
     }
     return null;
   };
+
   const estadoSalvo = useMemo(() => carregarEstadoInicial(), []);
 
   // Estados principais
@@ -678,16 +759,36 @@ export default function App() {
   const [novoTelefone, setNovoTelefone] = useState('');
   const [novaFoto, setNovaFoto] = useState('');
 
-  // Navegação e Divisão
+  // Navegação e Divisão ('A' | 'B' | 'PL')
   const [abaAtiva, setAbaAtiva] = useState('partidas');
   const [divisao, setDivisao] = useState('A');
 
   // Dados do Campeonato
-  const [partidas, setPartidas] = useState(estadoSalvo?.partidas || PARTIDAS_INICIAIS);
-  const [placaresReais, setPlacaresReais] = useState(estadoSalvo?.placaresReais || { A: {}, B: {} });
-  const [palpitesUsuarios, setPalpitesUsuarios] = useState(estadoSalvo?.palpitesUsuarios || { A: {}, B: {} });
-  const [surpresasUsuarios, setSurpresasUsuarios] = useState(estadoSalvo?.surpresasUsuarios || SURPRESAS_INICIAIS);
-  const [gabaritoOficial, setGabaritoOficial] = useState(estadoSalvo?.gabaritoOficial || GABARITO_OFICIAL_INICIAL);
+  const [partidas, setPartidas] = useState(() => ({
+    A: Array.isArray(estadoSalvo?.partidas?.A) && estadoSalvo.partidas.A.length > 0 ? estadoSalvo.partidas.A : PARTIDAS_INICIAIS.A,
+    B: Array.isArray(estadoSalvo?.partidas?.B) && estadoSalvo.partidas.B.length > 0 ? estadoSalvo.partidas.B : PARTIDAS_INICIAIS.B,
+    PL: Array.isArray(estadoSalvo?.partidas?.PL) && estadoSalvo.partidas.PL.length > 0 ? estadoSalvo.partidas.PL : PARTIDAS_INICIAIS.PL
+  }));
+  const [placaresReais, setPlacaresReais] = useState(() => ({
+    A: estadoSalvo?.placaresReais?.A || {},
+    B: estadoSalvo?.placaresReais?.B || {},
+    PL: estadoSalvo?.placaresReais?.PL || {}
+  }));
+  const [palpitesUsuarios, setPalpitesUsuarios] = useState(() => ({
+    A: estadoSalvo?.palpitesUsuarios?.A || {},
+    B: estadoSalvo?.palpitesUsuarios?.B || {},
+    PL: estadoSalvo?.palpitesUsuarios?.PL || {}
+  }));
+  const [surpresasUsuarios, setSurpresasUsuarios] = useState(() => ({
+    A: estadoSalvo?.surpresasUsuarios?.A || {},
+    B: estadoSalvo?.surpresasUsuarios?.B || {},
+    PL: estadoSalvo?.surpresasUsuarios?.PL || {}
+  }));
+  const [gabaritoOficial, setGabaritoOficial] = useState(() => ({
+    A: estadoSalvo?.gabaritoOficial?.A || GABARITO_OFICIAL_INICIAL.A,
+    B: estadoSalvo?.gabaritoOficial?.B || GABARITO_OFICIAL_INICIAL.B,
+    PL: estadoSalvo?.gabaritoOficial?.PL || GABARITO_OFICIAL_INICIAL.PL
+  }));
   const [regras, setRegras] = useState(estadoSalvo?.regras || REGRAS_INICIAIS);
 
   // Status da Nuvem Supabase
@@ -700,18 +801,6 @@ export default function App() {
   const [agoraTimestamp, setAgoraTimestamp] = useState(Date.now());
   const [mensagemToast, setMensagemToast] = useState('');
 
-  // Modal Incluir Jogo Adiado (ADM)
-  const [modalJogoAdiadoAberto, setModalJogoAdiadoAberto] = useState(false);
-  const [novoJogoRodada, setNovoJogoRodada] = useState(1);
-  const [novoJogoData, setNovoJogoData] = useState('2027-05-12');
-  const [novoJogoHora, setNovoJogoHora] = useState('21:30');
-  const [novoJogoMandante, setNovoJogoMandante] = useState('fla');
-  const [novoJogoVisitante, setNovoJogoVisitante] = useState('pal');
-
-  // Edição de Regras (ADM)
-  const [editandoRegrasAdm, setEditandoRegrasAdm] = useState(false);
-  const [novaClausulaRegra, setNovaClausulaRegra] = useState('');
-
   // Gestão de Rodadas e Jogos (ADM)
   const [novaRodadaNumero, setNovaRodadaNumero] = useState(4);
   const [novaRodadaDataBase, setNovaRodadaDataBase] = useState('2027-05-08');
@@ -723,6 +812,18 @@ export default function App() {
     adiado: false,
     jogoDificil: false
   });
+
+  // Modal Incluir Jogo Adiado (ADM)
+  const [modalJogoAdiadoAberto, setModalJogoAdiadoAberto] = useState(false);
+  const [novoJogoRodada, setNovoJogoRodada] = useState(1);
+  const [novoJogoData, setNovoJogoData] = useState('2027-05-12');
+  const [novoJogoHora, setNovoJogoHora] = useState('21:30');
+  const [novoJogoMandante, setNovoJogoMandante] = useState('fla');
+  const [novoJogoVisitante, setNovoJogoVisitante] = useState('pal');
+
+  // Edição de Regras (ADM)
+  const [editandoRegrasAdm, setEditandoRegrasAdm] = useState(false);
+  const [novaClausulaRegra, setNovaClausulaRegra] = useState('');
 
   useEffect(() => {
     const timer = setInterval(() => setAgoraTimestamp(Date.now()), 15000);
@@ -745,16 +846,43 @@ export default function App() {
           } else if (Array.isArray(dadosRemotos.competidores) && dadosRemotos.competidores.length > 0) {
             setCompetidores(dadosRemotos.competidores);
           }
-          if (dadosRemotos.partidas) setPartidas(dadosRemotos.partidas);
-          if (dadosRemotos.placaresReais) setPlacaresReais(dadosRemotos.placaresReais);
-          if (dadosRemotos.palpitesUsuarios || dadosRemotos.palpitesRodadas) {
-            setPalpitesUsuarios(dadosRemotos.palpitesUsuarios || dadosRemotos.palpitesRodadas);
+          if (dadosRemotos.partidas) {
+            setPartidas((prev) => ({
+              A: Array.isArray(dadosRemotos.partidas.A) && dadosRemotos.partidas.A.length > 0 ? dadosRemotos.partidas.A : prev.A,
+              B: Array.isArray(dadosRemotos.partidas.B) && dadosRemotos.partidas.B.length > 0 ? dadosRemotos.partidas.B : prev.B,
+              PL: Array.isArray(dadosRemotos.partidas.PL) && dadosRemotos.partidas.PL.length > 0 ? dadosRemotos.partidas.PL : prev.PL
+            }));
           }
-          if (dadosRemotos.surpresasUsuarios || dadosRemotos.apostasSurpresas) {
-            setSurpresasUsuarios(dadosRemotos.surpresasUsuarios || dadosRemotos.apostasSurpresas);
+          if (dadosRemotos.placaresReais) {
+            setPlacaresReais((prev) => ({
+              A: dadosRemotos.placaresReais.A || prev.A,
+              B: dadosRemotos.placaresReais.B || prev.B,
+              PL: dadosRemotos.placaresReais.PL || prev.PL
+            }));
           }
-          if (dadosRemotos.gabaritoOficial || dadosRemotos.resultadosOficiais) {
-            setGabaritoOficial(dadosRemotos.gabaritoOficial || dadosRemotos.resultadosOficiais);
+          const palpitesRemotos = dadosRemotos.palpitesUsuarios || dadosRemotos.palpitesRodadas;
+          if (palpitesRemotos) {
+            setPalpitesUsuarios((prev) => ({
+              A: palpitesRemotos.A || prev.A,
+              B: palpitesRemotos.B || prev.B,
+              PL: palpitesRemotos.PL || prev.PL
+            }));
+          }
+          const surpresasRemotas = dadosRemotos.surpresasUsuarios || dadosRemotos.apostasSurpresas;
+          if (surpresasRemotas) {
+            setSurpresasUsuarios((prev) => ({
+              A: surpresasRemotas.A || prev.A,
+              B: surpresasRemotas.B || prev.B,
+              PL: surpresasRemotas.PL || prev.PL
+            }));
+          }
+          const gabaritoRemoto = dadosRemotos.gabaritoOficial || dadosRemotos.resultadosOficiais;
+          if (gabaritoRemoto) {
+            setGabaritoOficial((prev) => ({
+              A: gabaritoRemoto.A || prev.A,
+              B: gabaritoRemoto.B || prev.B,
+              PL: gabaritoRemoto.PL || prev.PL
+            }));
           }
           if (dadosRemotos.regras && Object.keys(dadosRemotos.regras).length > 0) {
             setRegras((prev) => ({ ...prev, ...dadosRemotos.regras }));
@@ -827,14 +955,39 @@ export default function App() {
   );
   const isAdmin = Boolean(usuarioLogado?.isAdmin || usuarioLogado?.role === 'admin');
 
-  const clubesAtuais = divisao === 'A' ? CLUBES_SERIE_A : CLUBES_SERIE_B;
+  const tituloCompeticaoAtual = useMemo(() => {
+    if (divisao === 'PL') return 'Premier League 2026–27 (Teste)';
+    return `Série ${divisao} 2027`;
+  }, [divisao]);
+
+  const clubesAtuais = useMemo(() => {
+    if (divisao === 'A') return CLUBES_SERIE_A;
+    if (divisao === 'B') return CLUBES_SERIE_B;
+    return CLUBES_PREMIER_LEAGUE;
+  }, [divisao]);
+
   const mapaClubes = useMemo(() => {
     const m = {};
-    [...CLUBES_SERIE_A, ...CLUBES_SERIE_B].forEach((c) => {
+    [...CLUBES_SERIE_A, ...CLUBES_SERIE_B, ...CLUBES_PREMIER_LEAGUE].forEach((c) => {
       m[c.id] = c;
     });
     return m;
   }, []);
+
+  const handleSelecionarDivisao = (novaDivisao) => {
+    setDivisao(novaDivisao);
+    const jogosNovaDiv = Array.isArray(partidas?.[novaDivisao]) ? partidas[novaDivisao] : [];
+    const rodadasOrdenadas = [...new Set(jogosNovaDiv.map((j) => Number(j.rodada || 1)))].sort((a, b) => a - b);
+    const primeiraRodada = rodadasOrdenadas[0] || 1;
+    setRodadaSelecionada(primeiraRodada);
+    setNovoJogoRodada(primeiraRodada);
+    const clubesNovaDiv =
+      novaDivisao === 'A' ? CLUBES_SERIE_A : novaDivisao === 'B' ? CLUBES_SERIE_B : CLUBES_PREMIER_LEAGUE;
+    if (clubesNovaDiv.length >= 2) {
+      setNovoJogoMandante(clubesNovaDiv[0].id);
+      setNovoJogoVisitante(clubesNovaDiv[1].id);
+    }
+  };
 
   const statusPrazoRodadaAtual = useMemo(
     () => verificarPrazoRodadaCBF(partidas[divisao], rodadaSelecionada, agoraTimestamp),
@@ -930,7 +1083,7 @@ export default function App() {
     setNovaSenha('');
     setNovoTelefone('');
     setNovaFoto('');
-    exibirToast(`Cadastro realizado! Bem-vindo ao Bolão 2027, ${novoComp.nome}!`);
+    exibirToast(`Cadastro realizado! Bem-vindo ao Bolão, ${novoComp.nome}!`);
   };
 
   const handleRedefinirSenha = (e) => {
@@ -1156,14 +1309,15 @@ export default function App() {
       })
     }));
   };
-const handleCriarNovaRodadaAdm = (e) => {
+
+  const handleCriarNovaRodadaAdm = (e) => {
     e.preventDefault();
     if (!isAdmin) return;
 
     const numRodada = Math.max(1, Math.min(38, Number(novaRodadaNumero)));
-    const existentes = (partidas[divisao] || []).filter((p) => p.rodada === numRodada);
+    const existentes = (partidas[divisao] || []).filter((p) => Number(p.rodada) === numRodada);
     if (existentes.length > 0) {
-      exibirToast(`A Rodada ${numRodada} já existe na Série ${divisao}. Selecione-a para editar os jogos.`);
+      exibirToast(`A Rodada ${numRodada} já existe em ${tituloCompeticaoAtual}. Selecione-a para editar os jogos.`);
       setRodadaSelecionada(numRodada);
       return;
     }
@@ -1212,7 +1366,7 @@ const handleCriarNovaRodadaAdm = (e) => {
       setNovaRodadaDataBase(`${yyyy}-${mm}-${dd}`);
     }
 
-    exibirToast(`Rodada ${numRodada} criada na Série ${divisao} com 10 partidas!`);
+    exibirToast(`Rodada ${numRodada} criada em ${tituloCompeticaoAtual} com 10 partidas!`);
   };
 
   const abrirEdicaoPartidaAdm = (jogo) => {
@@ -1255,6 +1409,7 @@ const handleCriarNovaRodadaAdm = (e) => {
     if (jogoEditandoId === jogoId) setJogoEditandoId(null);
     exibirToast('Partida removida da rodada.');
   };
+
   // ============================================================================
   // CÁLCULO DO RANKING OFICIAL
   // ============================================================================
@@ -1375,11 +1530,11 @@ const handleCriarNovaRodadaAdm = (e) => {
 
     ctx.fillStyle = '#fbbf24';
     ctx.font = 'bold 26px sans-serif';
-    ctx.fillText('BOLÃO DO BRASILEIRÃO 2027 • EDIÇÃO ESPECIAL 10 ANOS', 60, 80);
+    ctx.fillText('BOLÃO DOS AMIGOS • EDIÇÃO ESPECIAL 10 ANOS', 60, 80);
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 44px sans-serif';
-    ctx.fillText(`Relatório Oficial & Desempenho • Série ${divisao}`, 60, 135);
+    ctx.font = 'bold 42px sans-serif';
+    ctx.fillText(`Relatório Oficial & Desempenho • ${tituloCompeticaoAtual}`, 60, 135);
 
     ctx.fillStyle = '#94a3b8';
     ctx.font = '22px sans-serif';
@@ -1428,7 +1583,7 @@ const handleCriarNovaRodadaAdm = (e) => {
     });
 
     const link = document.createElement('a');
-    link.download = `relatorio-bolao-2027-serie-${divisao}-rodada-${rodadaSelecionada}.png`;
+    link.download = `relatorio-bolao-${divisao}-rodada-${rodadaSelecionada}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
     exibirToast('Imagem PNG do relatório baixada com sucesso!');
@@ -1741,14 +1896,22 @@ const handleCriarNovaRodadaAdm = (e) => {
   // ============================================================================
   // TELA 3: APLICATIVO PRINCIPAL LOGADO
   // ============================================================================
-  const jogosFiltradosRodada = (partidas[divisao] || []).filter((p) => {
-    if (p.rodada !== rodadaSelecionada) return false;
+  const jogosDaDivisao = Array.isArray(partidas?.[divisao]) ? partidas[divisao] : [];
+  const rodadasDisponiveisDivisao = [...new Set(jogosDaDivisao.map((p) => Number(p.rodada || 1)))].sort(
+    (a, b) => a - b
+  );
+  const rodadaAtivaReal = rodadasDisponiveisDivisao.includes(rodadaSelecionada)
+    ? rodadaSelecionada
+    : rodadasDisponiveisDivisao[0] || 1;
+
+  const jogosFiltradosRodada = jogosDaDivisao.filter((p) => {
+    if (Number(p.rodada) !== Number(rodadaAtivaReal)) return false;
     if (filtroDataPartidas && p.data !== filtroDataPartidas) return false;
     return true;
   });
 
   const meusPalpitesRodada = palpitesUsuarios?.[divisao]?.[usuarioLogado.id] || {};
-  const totalRodadas = Math.max(1, ...((partidas[divisao] || []).map((p) => p.rodada)));
+  const totalRodadas = Math.max(1, ...jogosDaDivisao.map((p) => Number(p.rodada || 1)));
 
   const abasNavegacao = [
     { id: 'partidas', label: 'Partidas', icon: Calendar },
@@ -1773,11 +1936,16 @@ const handleCriarNovaRodadaAdm = (e) => {
           <div className="flex items-center gap-2.5">
             <BrasaoOficial10Anos tamanho="mini" />
             <div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="font-black text-sm sm:text-base text-white tracking-tight">Bolão 2027</span>
                 <span className="px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[10px] font-black uppercase">
                   10 Anos
                 </span>
+                {divisao === 'PL' && (
+                  <span className="px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200 text-[10px] font-black uppercase">
+                    Modo Teste PL
+                  </span>
+                )}
                 {nuvemAtiva && (
                   <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold flex items-center gap-1">
                     <Cloud className="w-3 h-3" />
@@ -1798,17 +1966,21 @@ const handleCriarNovaRodadaAdm = (e) => {
 
           <div className="flex items-center gap-2">
             <div className="flex p-1 rounded-xl bg-slate-900 border border-slate-800">
-              {['A', 'B'].map((serie) => (
+              {[
+                { id: 'A', label: 'Série A' },
+                { id: 'B', label: 'Série B' },
+                { id: 'PL', label: 'Premier League' }
+              ].map((serie) => (
                 <button
-                  key={serie}
-                  onClick={() => setDivisao(serie)}
-                  className={`px-3 py-1 rounded-lg text-xs font-black transition ${
-                    divisao === serie
+                  key={serie.id}
+                  onClick={() => handleSelecionarDivisao(serie.id)}
+                  className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-black transition ${
+                    divisao === serie.id
                       ? 'bg-gradient-to-r from-emerald-500 to-amber-400 text-slate-950 shadow'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  Série {serie}
+                  {serie.label}
                 </button>
               ))}
             </div>
@@ -1869,7 +2041,7 @@ const handleCriarNovaRodadaAdm = (e) => {
                     </div>
                     <div className="pt-1.5 border-t border-slate-800 text-[11px] text-slate-300 space-y-0.5">
                       <div>
-                        Posição Série {divisao}: <strong className="text-emerald-400">{rankPos}º lugar</strong> (
+                        Posição ({tituloCompeticaoAtual}): <strong className="text-emerald-400">{rankPos}º lugar</strong> (
                         {rankDados?.totalPontos ?? 0} pts)
                       </div>
                       {clubeComp && (
@@ -1908,12 +2080,13 @@ const handleCriarNovaRodadaAdm = (e) => {
                   {statusPrazoRodadaAtual.travado ? <Lock className="w-5 h-5" /> : <Clock className="w-5 h-5" />}
                 </div>
                 <div className="space-y-0.5">
-                  <div className="text-xs sm:text-sm font-black flex items-center gap-2">
+                  <div className="text-xs sm:text-sm font-black flex items-center gap-2 flex-wrap">
                     <span>
                       {statusPrazoRodadaAtual.travado
-                        ? `Rodada ${rodadaSelecionada} TRAVADA pelo Horário Oficial CBF`
+                        ? `Rodada ${rodadaAtivaReal} TRAVADA pelo Limite de 5 Minutos`
                         : `Simulações Abertas • Minhas Apostas (${usuarioLogado.nome})`}
                     </span>
+                    <span className="text-[11px] font-bold text-amber-300">• {tituloCompeticaoAtual}</span>
                   </div>
                   <p className="text-[11px] text-slate-300">
                     1º jogo da rodada: <strong>{statusPrazoRodadaAtual.primeiraPartidaTexto}</strong> • Limite para
@@ -1925,18 +2098,26 @@ const handleCriarNovaRodadaAdm = (e) => {
 
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => setRodadaSelecionada((r) => Math.max(1, r - 1))}
-                  disabled={rodadaSelecionada <= 1}
+                  onClick={() => {
+                    const idx = rodadasDisponiveisDivisao.indexOf(rodadaAtivaReal);
+                    if (idx > 0) setRodadaSelecionada(rodadasDisponiveisDivisao[idx - 1]);
+                  }}
+                  disabled={rodadasDisponiveisDivisao.indexOf(rodadaAtivaReal) <= 0}
                   className="p-2 rounded-xl bg-slate-950 border border-slate-800 disabled:opacity-40"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
                 <span className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-black text-amber-300">
-                  Rodada {rodadaSelecionada} / {totalRodadas}
+                  Rodada {rodadaAtivaReal} (Máx: {totalRodadas})
                 </span>
                 <button
-                  onClick={() => setRodadaSelecionada((r) => Math.min(totalRodadas, r + 1))}
-                  disabled={rodadaSelecionada >= totalRodadas}
+                  onClick={() => {
+                    const idx = rodadasDisponiveisDivisao.indexOf(rodadaAtivaReal);
+                    if (idx >= 0 && idx < rodadasDisponiveisDivisao.length - 1) {
+                      setRodadaSelecionada(rodadasDisponiveisDivisao[idx + 1]);
+                    }
+                  }}
+                  disabled={rodadasDisponiveisDivisao.indexOf(rodadaAtivaReal) >= rodadasDisponiveisDivisao.length - 1}
                   className="p-2 rounded-xl bg-slate-950 border border-slate-800 disabled:opacity-40"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -1961,7 +2142,7 @@ const handleCriarNovaRodadaAdm = (e) => {
                   >
                     <div className="flex items-center justify-between text-[11px] text-slate-400">
                       <span className="font-semibold">
-                        {jogo.data.split('-').reverse().join('/')} • {jogo.hora} (CBF)
+                        {jogo.data.split('-').reverse().join('/')} • {jogo.hora}
                       </span>
                       <div className="flex items-center gap-1.5">
                         {jogo.adiado && (
@@ -2042,7 +2223,7 @@ const handleCriarNovaRodadaAdm = (e) => {
                   className="px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg flex items-center gap-2 hover:brightness-110 transition"
                 >
                   <Save className="w-4 h-4" />
-                  Confirmar Minhas Apostas da Rodada {rodadaSelecionada}
+                  Confirmar Minhas Apostas da Rodada {rodadaAtivaReal}
                 </button>
               </div>
             )}
@@ -2054,10 +2235,10 @@ const handleCriarNovaRodadaAdm = (e) => {
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-base sm:text-lg font-black text-white">
-                  Classificação Oficial • Série {divisao} 2027
+                  Classificação Oficial • {tituloCompeticaoAtual}
                 </h2>
                 <p className="text-xs text-slate-400">
-                  G4 classifica para a elite / Libertadores • Z4 rebaixamento
+                  G4 zona de topo • Z4 zona de rebaixamento
                 </p>
               </div>
 
@@ -2067,7 +2248,7 @@ const handleCriarNovaRodadaAdm = (e) => {
                   className="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-1.5 hover:brightness-110 transition shadow"
                 >
                   <Plus className="w-4 h-4" />
-                  Incluir Jogo Adiado (Série {divisao} 2027)
+                  Incluir Jogo Adiado ({tituloCompeticaoAtual})
                 </button>
               ) : (
                 <div
@@ -2141,7 +2322,7 @@ const handleCriarNovaRodadaAdm = (e) => {
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-5 h-5 text-purple-400" />
                   <h2 className="text-base sm:text-lg font-black text-white">
-                    Minhas Apostas Surpresas • Série {divisao}
+                    Minhas Apostas Surpresas • {tituloCompeticaoAtual}
                   </h2>
                 </div>
                 <span
@@ -2368,11 +2549,11 @@ const handleCriarNovaRodadaAdm = (e) => {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-base sm:text-lg font-black text-white">
-                    Ranking Oficial dos Competidores • Série {divisao}
+                    Ranking Oficial dos Competidores • {tituloCompeticaoAtual}
                   </h2>
                   <p className="text-xs text-slate-400">
-  Critérios: Pontos -&gt; Placar Exato -&gt; Casadinhas -&gt; Ordem Alfabética
-</p>
+                    Critérios: Pontos -&gt; Placar Exato -&gt; Casadinhas -&gt; Ordem Alfabética
+                  </p>
                 </div>
                 <span className="px-3 py-1 rounded-full bg-slate-950 border border-slate-800 text-[11px] font-bold text-amber-300">
                   Surpresas: {regras.turnoEncerrado ? 'Somadas no Turno' : 'Aguardando fim do Turno'}
@@ -2477,7 +2658,7 @@ const handleCriarNovaRodadaAdm = (e) => {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h3 className="text-sm sm:text-base font-black text-white">
-                      Desempenho & Crescimento • Série {divisao} 2027
+                      Desempenho & Crescimento • {tituloCompeticaoAtual}
                     </h3>
                     <p className="text-xs text-slate-400">
                       Evolução ao Longo do Campeonato e na Rodada (Relatório Compartilhável)
@@ -2504,39 +2685,45 @@ const handleCriarNovaRodadaAdm = (e) => {
                   </div>
                 </div>
 
-                <div className="h-64 w-full bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={dadosGraficoEvolucao}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                      <XAxis dataKey="rodada" stroke="#94a3b8" fontSize={11} />
-                      <YAxis stroke="#94a3b8" fontSize={11} />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: '#0f172a',
-                          borderColor: '#334155',
-                          borderRadius: '12px',
-                          fontSize: '12px'
-                        }}
-                      />
-                      <Legend wrapperStyle={{ fontSize: '11px' }} />
-                      {competidores.map((comp, idx) => {
-                        const cores = ['#10b981', '#fbbf24', '#38bdf8', '#a855f7', '#f43f5e', '#fb923c'];
-                        const cor = cores[idx % cores.length];
-                        const siglaComp = obterIniciais(comp.nome);
-                        return (
-                          <Area
-                            key={comp.id}
-                            type="monotone"
-                            dataKey={siglaComp}
-                            stroke={cor}
-                            fill={cor}
-                            fillOpacity={0.18}
-                            strokeWidth={2.5}
-                          />
-                        );
-                      })}
-                    </AreaChart>
-                  </ResponsiveContainer>
+                <div className="h-64 w-full min-w-0 bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
+                  {dadosGraficoEvolucao.length > 0 ? (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={dadosGraficoEvolucao}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                        <XAxis dataKey="rodada" stroke="#94a3b8" fontSize={11} />
+                        <YAxis stroke="#94a3b8" fontSize={11} />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: '#0f172a',
+                            borderColor: '#334155',
+                            borderRadius: '12px',
+                            fontSize: '12px'
+                          }}
+                        />
+                        <Legend wrapperStyle={{ fontSize: '11px' }} />
+                        {competidores.map((comp, idx) => {
+                          const cores = ['#10b981', '#fbbf24', '#38bdf8', '#a855f7', '#f43f5e', '#fb923c'];
+                          const cor = cores[idx % cores.length];
+                          const siglaComp = obterIniciais(comp.nome);
+                          return (
+                            <Area
+                              key={comp.id || idx}
+                              type="monotone"
+                              dataKey={siglaComp}
+                              stroke={cor}
+                              fill={cor}
+                              fillOpacity={0.18}
+                              strokeWidth={2.5}
+                            />
+                          );
+                        })}
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  ) : (
+                    <div className="h-full flex items-center justify-center text-xs text-slate-400">
+                      Nenhuma rodada disponível para exibir o gráfico de evolução.
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -2597,17 +2784,14 @@ const handleCriarNovaRodadaAdm = (e) => {
               </div>
             </div>
 
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
-              <h3 className="text-sm font-black text-white">
-                {/* PAINEL DE GESTÃO DE RODADAS E HORÁRIOS CBF (SOMENTE ADM) */}
             <div className="bg-slate-900 border border-emerald-500/40 rounded-2xl p-4 sm:p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400">
-                    Controle da Temporada • Série {divisao}
+                    Controle da Temporada • {tituloCompeticaoAtual}
                   </span>
                   <h3 className="text-sm sm:text-base font-black text-white">
-                    Gerenciar Rodadas (1 a 38) e Horários Oficiais da CBF
+                    Gerenciar Rodadas e Horários Oficiais
                   </h3>
                 </div>
                 <span className="px-3 py-1 rounded-full bg-slate-950 border border-slate-800 text-[11px] font-bold text-amber-300">
@@ -2639,7 +2823,7 @@ const handleCriarNovaRodadaAdm = (e) => {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Horário do 1º Jogo (CBF)</label>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Horário do 1º Jogo</label>
                   <input
                     type="time"
                     value={novaRodadaHoraBase}
@@ -2660,22 +2844,30 @@ const handleCriarNovaRodadaAdm = (e) => {
               <div className="space-y-2 pt-2 border-t border-slate-800">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
                   <span>
-                    Jogos da <strong className="text-white">Rodada {rodadaSelecionada}</strong> • Trava automática:{' '}
+                    Jogos da <strong className="text-white">Rodada {rodadaAtivaReal}</strong> • Trava automática:{' '}
                     <strong className="text-amber-300">{statusPrazoRodadaAtual.limiteTexto}</strong>
                   </span>
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => setRodadaSelecionada((r) => Math.max(1, r - 1))}
-                      disabled={rodadaSelecionada <= 1}
+                      onClick={() => {
+                        const idx = rodadasDisponiveisDivisao.indexOf(rodadaAtivaReal);
+                        if (idx > 0) setRodadaSelecionada(rodadasDisponiveisDivisao[idx - 1]);
+                      }}
+                      disabled={rodadasDisponiveisDivisao.indexOf(rodadaAtivaReal) <= 0}
                       className="px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 disabled:opacity-40 text-white font-bold"
                     >
                       Anterior
                     </button>
                     <button
                       type="button"
-                      onClick={() => setRodadaSelecionada((r) => Math.min(totalRodadas, r + 1))}
-                      disabled={rodadaSelecionada >= totalRodadas}
+                      onClick={() => {
+                        const idx = rodadasDisponiveisDivisao.indexOf(rodadaAtivaReal);
+                        if (idx >= 0 && idx < rodadasDisponiveisDivisao.length - 1) {
+                          setRodadaSelecionada(rodadasDisponiveisDivisao[idx + 1]);
+                        }
+                      }}
+                      disabled={rodadasDisponiveisDivisao.indexOf(rodadaAtivaReal) >= rodadasDisponiveisDivisao.length - 1}
                       className="px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 disabled:opacity-40 text-white font-bold"
                     >
                       Próxima
@@ -2781,7 +2973,10 @@ const handleCriarNovaRodadaAdm = (e) => {
                 })}
               </div>
             </div>
-                Resultados Oficiais & Seleção de Jogos Difíceis (Rodada {rodadaSelecionada} • Série {divisao})
+
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+              <h3 className="text-sm font-black text-white">
+                Resultados Oficiais & Seleção de Jogos Difíceis (Rodada {rodadaAtivaReal} • {tituloCompeticaoAtual})
               </h3>
               <div className="space-y-2.5">
                 {jogosFiltradosRodada.map((jogo) => {
@@ -2844,7 +3039,7 @@ const handleCriarNovaRodadaAdm = (e) => {
               <div>
                 <h2 className="text-base sm:text-lg font-black text-white">Regulamento Oficial do Bolão 2027</h2>
                 <p className="text-xs text-slate-400">
-                  Transparência total para todos os participantes • Horários oficiais da CBF
+                  Transparência total para todos os participantes • Trava 5 minutos antes do início
                 </p>
               </div>
 
@@ -2978,7 +3173,7 @@ const handleCriarNovaRodadaAdm = (e) => {
             onSubmit={handleIncluirJogoAdiado}
             className="max-w-md w-full bg-slate-900 border border-amber-400/40 rounded-3xl p-5 space-y-4 shadow-2xl"
           >
-            <h3 className="text-base font-black text-white">Incluir Jogo Adiado • Série {divisao} 2027</h3>
+            <h3 className="text-base font-black text-white">Incluir Jogo Adiado • {tituloCompeticaoAtual}</h3>
 
             <div className="grid grid-cols-3 gap-2">
               <div>
@@ -2994,7 +3189,7 @@ const handleCriarNovaRodadaAdm = (e) => {
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Data CBF</label>
+                <label className="block text-[11px] text-slate-400 mb-1">Data</label>
                 <input
                   type="date"
                   value={novoJogoData}
@@ -3004,7 +3199,7 @@ const handleCriarNovaRodadaAdm = (e) => {
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Hora CBF</label>
+                <label className="block text-[11px] text-slate-400 mb-1">Hora</label>
                 <input
                   type="time"
                   value={novoJogoHora}
