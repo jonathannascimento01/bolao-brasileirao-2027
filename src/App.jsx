@@ -45,6 +45,8 @@ import {
 // ============================================================================
 const STORAGE_KEY = 'bolao_brasileirao_2027_oficial_v7_pl';
 const SUPABASE_ROW_ID = 'oficial';
+const PRAZO_SURPRESAS_MS = new Date('2027-01-26T23:59:59').getTime();
+const PRAZO_SURPRESAS_TEXTO = '26/01/2027 às 23:59';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
@@ -416,7 +418,12 @@ async function salvarEstadoSupabase(payloadDados) {
       }
     ])
   });
-  return resp.ok;
+  if (!resp.ok) {
+    const detalhe = await resp.text().catch(() => '');
+    console.error('Supabase POST falhou:', resp.status, detalhe);
+    return false;
+  }
+  return true;
 }
 
 // ============================================================================
@@ -1338,8 +1345,8 @@ export default function App() {
     );
   }, [surpresasUsuarios, divisao, usuarioLogado]);
 
-  const surpresaBloqueadaParaEdicao =
-    Boolean(minhaApostaSurpresa.travado) || statusPrazoSurpresas.travado;
+  const surpresaBloqueadaParaEdicao = agoraTimestamp > PRAZO_SURPRESAS_MS;
+  Boolean(minhaApostaSurpresa.travado) || statusPrazoSurpresas.travado;
 
   const atualizarMinhaSurpresa = (campo, valor, indice = null) => {
     if (!usuarioLogado || surpresaBloqueadaParaEdicao) return;
@@ -1376,59 +1383,69 @@ export default function App() {
   };
 
   const handleConfirmarETravarSurpresa = () => {
-    if (!usuarioLogado || surpresaBloqueadaParaEdicao) return;
-    const g4Ok = (minhaApostaSurpresa.g4 || []).filter(Boolean).length === 4;
-    const z4Ok = (minhaApostaSurpresa.z4 || []).filter(Boolean).length === 4;
-    const artOk = Boolean(minhaApostaSurpresa.artilheiroNome?.trim());
+  if (!usuarioLogado || surpresaBloqueadaParaEdicao) return;
+  const g4Ok = (minhaApostaSurpresa.g4 || []).filter(Boolean).length === 4;
+  const z4Ok = (minhaApostaSurpresa.z4 || []).filter(Boolean).length === 4;
+  const artOk = Boolean(minhaApostaSurpresa.artilheiroNome?.trim());
 
-    if (!g4Ok || !z4Ok || !artOk) {
-      exibirToast(
-        'Preencha os 4 clubes do G4, os 4 clubes do Z4 e o Artilheiro antes de enviar!'
-      );
-      return;
-    }
+  if (!g4Ok || !z4Ok || !artOk) {
+    exibirToast(
+      'Preencha os 4 clubes do G4, os 4 clubes do Z4 e o Artilheiro antes de enviar!'
+    );
+    return;
+  }
 
-    setSurpresasUsuarios((prev) => {
-      const divAtual = prev[divisao] || {};
-      const atual = divAtual[usuarioLogado.id] || minhaApostaSurpresa;
+  // Salva sem travar permanentemente (permite ajustes até 26/01/2027 às 23:59)
+  setSurpresasUsuarios((prev) => {
+    const divAtual = prev[divisao] || {};
+    const atual = divAtual[usuarioLogado.id] || minhaApostaSurpresa;
+    return {
+      ...prev,
+      [divisao]: {
+        ...divAtual,
+        [usuarioLogado.id]: { ...atual, travado: false, enviada: true }
+      }
+    };
+  });
+
+  const mensagemWhatsapp =
+    `Informo que o participante *${usuarioLogado.nome}* acabou de enviar/atualizar suas apostas surpresas (${tituloCompeticaoAtual}). ` +
+    `Esta aposta poderá ser ajustada até o dia 26/01/2027 até às 23:59. Desejamos sorte pela participação!`;
+
+  // Copia automaticamente para a área de transferência (fallback)
+  navigator.clipboard?.writeText(mensagemWhatsapp).catch(() => {});
+
+  // Abre automaticamente o WhatsApp com a mensagem pronta para o usuário apenas confirmar o envio no grupo
+  const urlGrupo = `https://wa.me/?text=${encodeURIComponent(mensagemWhatsapp)}`;
+  window.open(urlGrupo, '_blank', 'noopener,noreferrer');
+
+  const destinatarios = competidores
+    .filter((c) => c.id !== usuarioLogado.id)
+    .map((c) => {
+      const telBruto = (c.telefone || c.whatsapp || '').replace(/\D/g, '');
+      const telComDDI = telBruto
+        ? telBruto.startsWith('55')
+          ? telBruto
+          : `55${telBruto}`
+        : '';
       return {
-        ...prev,
-        [divisao]: {
-          ...divAtual,
-          [usuarioLogado.id]: { ...atual, travado: true }
-        }
+        id: c.id,
+        nome: c.nome,
+        telefoneFormatado: c.telefone || c.whatsapp || '',
+        urlWhatsapp: telComDDI
+          ? `https://wa.me/${telComDDI}?text=${encodeURIComponent(mensagemWhatsapp)}`
+          : ''
       };
     });
 
-    const mensagemWhatsapp = `Informo que o participante *${usuarioLogado.nome}* acabou de enviar suas apostas surpresas (${tituloCompeticaoAtual}). Desejamos sorte pela participação!`;
+  setNotificacaoWhatsappSurpresa({
+    participante: usuarioLogado.nome,
+    mensagem: mensagemWhatsapp,
+    destinatarios
+  });
 
-    const destinatarios = competidores
-      .filter((c) => c.id !== usuarioLogado.id)
-      .map((c) => {
-        const telBruto = (c.telefone || c.whatsapp || '').replace(/\D/g, '');
-        const telComDDI = telBruto
-          ? telBruto.startsWith('55')
-            ? telBruto
-            : `55${telBruto}`
-          : '';
-        return {
-          id: c.id,
-          nome: c.nome,
-          telefoneFormatado: c.telefone || c.whatsapp || '',
-          urlWhatsapp: telComDDI
-            ? `https://wa.me/${telComDDI}?text=${encodeURIComponent(mensagemWhatsapp)}`
-            : ''
-        };
-      });
-
-    setNotificacaoWhatsappSurpresa({
-      participante: usuarioLogado.nome,
-      mensagem: mensagemWhatsapp,
-      destinatarios
-    });
-
-    exibirToast('Apostas Surpresas enviadas e travadas! Dispare o aviso no WhatsApp abaixo.');
-  };
+  exibirToast('Apostas salvas! Abrindo o WhatsApp automaticamente com o aviso.');
+};
 
   // ============================================================================
   // AÇÕES EXCLUSIVAS DO ADMINISTRADOR (ADM)
@@ -2698,7 +2715,7 @@ export default function App() {
                   ) : (
                     <>
                       <Unlock className="w-3.5 h-3.5" />
-                      Aberta até {statusPrazoSurpresas.limiteTexto}
+                      Aberta para ajustes até {PRAZO_SURPRESAS_TEXTO}
                     </>
                   )}
                 </span>
