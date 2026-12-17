@@ -847,16 +847,21 @@ export default function App() {
   const [fichaCompetidorId, setFichaCompetidorId] = useState(null);
   const [notificacaoWhatsappSurpresa, setNotificacaoWhatsappSurpresa] = useState(null);
 
-  // === Configurações de Efeito Sonoro, Ecrã e Volume (salvo em chave isolada) ===
+  // === Configurações de Efeito Sonoro (Checkboxes), Ecrã por Liga e Volume ===
   const [modalConfigAberto, setModalConfigAberto] = useState(false);
   const [configApp, setConfigApp] = useState(() => {
     const padrao = {
       volume: 0.75,
-      temaEcra: 'classico',
-      sonsPorLiga: {
-        A: 'apito_gol',
-        B: 'apito_curto',
-        PL: 'apito_torcida',
+      temaEcra: 'seriea',
+      sonsAtivosPorLiga: {
+        A: ['apito_gol', 'apito_fim'],
+        B: ['apito_curto'],
+        PL: ['apito_torcida'],
+      },
+      ecraPorLiga: {
+        A: 'seriea',
+        B: 'estadio',
+        PL: 'premier',
       },
     };
     try {
@@ -865,12 +870,41 @@ export default function App() {
       return {
         volume: typeof salvo.volume === 'number' ? salvo.volume : padrao.volume,
         temaEcra: salvo.temaEcra || padrao.temaEcra,
-        sonsPorLiga: { ...padrao.sonsPorLiga, ...(salvo.sonsPorLiga || {}) },
+        sonsAtivosPorLiga: {
+          ...padrao.sonsAtivosPorLiga,
+          ...(salvo.sonsAtivosPorLiga || {}),
+        },
+        ecraPorLiga: {
+          ...padrao.ecraPorLiga,
+          ...(salvo.ecraPorLiga || {}),
+        },
       };
     } catch {
       return padrao;
     }
   });
+
+  const alternarSomLiga = (ligaId, somId) => {
+    setConfigApp((prev) => {
+      const atuais = prev.sonsAtivosPorLiga[ligaId] || [];
+      const existe = atuais.includes(somId);
+      const novos = existe ? atuais.filter((s) => s !== somId) : [...atuais, somId];
+      return {
+        ...prev,
+        sonsAtivosPorLiga: { ...prev.sonsAtivosPorLiga, [ligaId]: novos },
+      };
+    });
+  };
+
+  const testarSonsLiga = (ligaId) => {
+    const lista = configApp.sonsAtivosPorLiga[ligaId] || [];
+    if (lista.length === 0) return;
+    lista.forEach((somId, idx) => {
+      setTimeout(() => {
+        tocarEfeitoSonoro(somId, configApp.volume);
+      }, idx * 1400);
+    });
+  };
 
   useEffect(() => {
     try {
@@ -4049,7 +4083,7 @@ export default function App() {
         </div>
       </nav>
     
-      {/* === Modal de Configurações (Efeitos por Campeonato, Ecrã e Volume) === */}
+      {/* === Modal de Configurações (Checkboxes de Som, Ecrã por Campeonato e Volume) === */}
       {modalConfigAberto && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
@@ -4064,7 +4098,9 @@ export default function App() {
                 <Settings className="w-5 h-5 text-amber-300" />
                 <div>
                   <h3 className="text-sm font-black text-white">Configurações</h3>
-                  <p className="text-[11px] text-slate-400">Efeitos sonoros, ecrã e volume.</p>
+                  <p className="text-[11px] text-slate-400">
+                    Marque os sons desejados e escolha o ecrã de cada campeonato.
+                  </p>
                 </div>
               </div>
               <button
@@ -4077,8 +4113,8 @@ export default function App() {
             </div>
 
             <div className="p-5 space-y-5 max-h-[75vh] overflow-y-auto">
-              {/* Efeitos por Campeonato */}
-              <div className="space-y-2">
+              {/* 1. Efeitos Sonoros (múltipla escolha por campeonato) */}
+              <div className="space-y-3">
                 <div className="text-[11px] font-black uppercase tracking-wider text-emerald-400">
                   Efeitos Sonoros por Campeonato e Série
                 </div>
@@ -4086,71 +4122,101 @@ export default function App() {
                   { id: 'A', nome: 'Série A' },
                   { id: 'B', nome: 'Série B' },
                   { id: 'PL', nome: 'Premier League' },
+                ].map((liga) => {
+                  const marcados = configApp.sonsAtivosPorLiga[liga.id] || [];
+                  return (
+                    <div
+                      key={liga.id}
+                      className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-black text-white">{liga.nome}</span>
+                        <button
+                          type="button"
+                          onClick={() => testarSonsLiga(liga.id)}
+                          disabled={marcados.length === 0}
+                          className="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 disabled:opacity-40 text-[11px] font-black"
+                        >
+                          Testar ({marcados.length})
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        {[
+                          { id: 'apito_gol', label: 'Apito de Gol (Longo)' },
+                          { id: 'apito_curto', label: 'Apito Início/Falta' },
+                          { id: 'apito_fim', label: 'Apito Fim de Jogo (3x)' },
+                          { id: 'apito_torcida', label: 'Apito + Torcida' },
+                          { id: 'torcida', label: 'Torcida Vibrando' },
+                        ].map((som) => {
+                          const checked = marcados.includes(som.id);
+                          return (
+                            <label
+                              key={som.id}
+                              className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer transition-all ${
+                                checked
+                                  ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-200'
+                                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => alternarSomLiga(liga.id, som.id)}
+                                className="accent-emerald-400 rounded cursor-pointer"
+                              />
+                              <span>{som.label}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* 2. Ecrã (Modelo de Capa) por Campeonato */}
+              <div className="space-y-2.5 pt-3 border-t border-slate-800">
+                <div className="text-[11px] font-black uppercase tracking-wider text-amber-400">
+                  Ecrã por Campeonato e Série
+                </div>
+                {[
+                  { id: 'A', nome: 'Série A' },
+                  { id: 'B', nome: 'Série B' },
+                  { id: 'PL', nome: 'Premier League' },
                 ].map((liga) => (
                   <div
-                    key={liga.id}
+                    key={`ecra-${liga.id}`}
                     className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800"
                   >
-                    <span className="text-xs font-bold text-slate-200 min-w-[96px]">{liga.nome}</span>
+                    <span className="text-xs font-bold text-slate-200 min-w-[96px]">
+                      {liga.nome}
+                    </span>
                     <select
-                      value={configApp.sonsPorLiga[liga.id] || 'apito_gol'}
-                      onChange={(e) =>
+                      value={configApp.ecraPorLiga[liga.id] || 'classico'}
+                      onChange={(e) => {
+                        const novoTema = e.target.value;
                         setConfigApp((prev) => ({
                           ...prev,
-                          sonsPorLiga: { ...prev.sonsPorLiga, [liga.id]: e.target.value },
-                        }))
-                      }
+                          temaEcra: novoTema,
+                          ecraPorLiga: {
+                            ...prev.ecraPorLiga,
+                            [liga.id]: novoTema,
+                          },
+                        }));
+                      }}
                       className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-100"
                     >
-                      <option value="apito_gol">Apito de Gol (Longo)</option>
-                      <option value="apito_curto">Apito Início/Falta (Curto)</option>
-                      <option value="apito_fim">Apito Fim de Jogo (3x)</option>
-                      <option value="apito_torcida">Apito + Torcida</option>
-                      <option value="torcida">Torcida Vibrando</option>
+                      <option value="classico">Clássico Escuro</option>
+                      <option value="estadio">Estádio Noite</option>
+                      <option value="ouro">Edição 10 Anos</option>
+                      <option value="premier">Premier League (UK)</option>
+                      <option value="seriea">Série A Brasileirão 2027</option>
                     </select>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        tocarEfeitoSonoro(configApp.sonsPorLiga[liga.id] || 'apito_gol', configApp.volume)
-                      }
-                      className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-black"
-                    >
-                      Testar
-                    </button>
                   </div>
                 ))}
               </div>
 
-              {/* Ecrã (Modelo de Capa do App) */}
-              <div className="space-y-2 pt-3 border-t border-slate-800">
-                <div className="text-[11px] font-black uppercase tracking-wider text-amber-400">
-                  Ecrã (Modelo de Capa do App)
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { id: 'classico', nome: 'Clássico Escuro' },
-                    { id: 'estadio', nome: 'Estádio Noite' },
-                    { id: 'ouro', nome: 'Edição 10 Anos' },
-                    { id: 'premier', nome: 'Premier League (UK)' },
-                    { id: 'seriea', nome: 'Série A Brasileirão 2027' },
-                  ].map((tema) => (
-                    <button
-                      key={tema.id}
-                      type="button"
-                      onClick={() => setConfigApp((prev) => ({ ...prev, temaEcra: tema.id }))}
-                      className={`p-2.5 rounded-xl bg-slate-950 border text-left text-xs font-black text-white transition-all ${
-                        configApp.temaEcra === tema.id
-                          ? 'border-emerald-400 ring-1 ring-emerald-400/50'
-                          : 'border-slate-800 hover:border-slate-600'
-                      }`}
-                    >
-                      {tema.nome}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Volume */}
+              {/* 3. Volume */}
               <div className="space-y-2 pt-3 border-t border-slate-800">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-black uppercase tracking-wider text-slate-300">

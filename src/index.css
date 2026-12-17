@@ -67,3 +67,8 @@ background-size: cover;
 background-position: center;
 background-attachment: fixed;
 }
+/* Garante que o container raiz do React não cubra o Ecrã/tema do body */
+body[class*="theme-"] #root > div {
+  background-color: transparent !important;
+  background-image: none !important;
+}
