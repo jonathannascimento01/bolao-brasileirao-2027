@@ -624,6 +624,65 @@ function calcularTabelaClassificacao(clubes, partidasDivisao, placaresReaisDivis
 }
 
 // ============================================================================
+// EFEITO SONORO E VISUAL DE GOL (PREMIER LEAGUE, SÉRIE A E SÉRIE B)
+// ============================================================================
+function tocarSomGol(somAtivo) {
+  if (!somAtivo) return;
+  try {
+    const audio = new Audio('/sounds/torcida-gol.mp3');
+    audio.volume = 0.75;
+    audio.play().catch(() => {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        const notas = [523.25, 659.25, 783.99, 1046.5];
+        notas.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.11);
+          gain.gain.setValueAtTime(0.001, now + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.2, now + i * 0.11 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.3);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.11);
+          osc.stop(now + i * 0.11 + 0.32);
+        });
+      } catch (_) {}
+    });
+  } catch (_) {}
+}
+
+function EfeitoGolBolinha({ eventoGol }) {
+  if (!eventoGol) return null;
+
+  const nomesLiga = {
+    PL: 'Premier League',
+    A: 'Série A',
+    B: 'Série B'
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center">
+      <div className="relative flex flex-col items-center animate-bounce">
+        <span className="absolute w-28 h-28 rounded-full bg-emerald-400/40 animate-ping" />
+        <span className="absolute w-36 h-36 rounded-full border-2 border-amber-400/40 animate-pulse" />
+        <div className="relative w-20 h-20 rounded-full bg-white border-4 border-emerald-600 shadow-2xl flex items-center justify-center text-4xl">
+          ⚽
+        </div>
+        <div className="mt-3 px-4 py-1.5 rounded-full bg-slate-900/95 text-white text-sm font-bold shadow-lg border border-emerald-400/60 tracking-wide">
+          GOL! • {nomesLiga[eventoGol.liga] || eventoGol.liga} ({eventoGol.resumo})
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================================
 // COMPONENTES VISUAIS: BRASÃO 3D INTERATIVO, CARTÃO VERMELHO E ESCUDOS
 // ============================================================================
 function CartaoVermelhoBadge({ compact = false }) {
@@ -854,6 +913,10 @@ export default function App() {
   const [nuvemAtiva, setNuvemAtiva] = useState(false);
   const sincronizouNuvemRef = useRef(false);
 
+  const placaresAnterioresRef = useRef({});
+  const [eventoGol, setEventoGol] = useState(null);
+  const [somGolAtivo, setSomGolAtivo] = useState(true);
+
   const [rodadaSelecionada, setRodadaSelecionada] = useState(1);
   const [filtroDataPartidas] = useState('');
   const [agoraTimestamp, setAgoraTimestamp] = useState(Date.now());
@@ -1048,6 +1111,52 @@ export default function App() {
     regras
   ]);
 
+  const mapaClubesGeral = useMemo(() => {
+    const m = {};
+    [...CLUBES_SERIE_A, ...CLUBES_SERIE_B, ...CLUBES_PREMIER_LEAGUE].forEach((c) => {
+      m[c.id] = c;
+    });
+    return m;
+  }, []);
+
+  useEffect(() => {
+    const ligasAlvo = ['PL', 'A', 'B'];
+    let golDetectado = null;
+
+    ligasAlvo.forEach((liga) => {
+      const listaJogos = Array.isArray(partidas?.[liga]) ? partidas[liga] : [];
+      const reaisLiga = placaresReais?.[liga] || {};
+
+      listaJogos.forEach((jogo) => {
+        const real = reaisLiga[jogo.id];
+        if (real && ehPlacarPreenchido(real.mandante) && ehPlacarPreenchido(real.visitante)) {
+          const chave = `${liga}-${jogo.id}`;
+          const atual = { casa: Number(real.mandante), fora: Number(real.visitante) };
+          const anterior = placaresAnterioresRef.current[chave];
+
+          if (anterior && (atual.casa > anterior.casa || atual.fora > anterior.fora)) {
+            const siglaCasa = mapaClubesGeral[jogo.mandanteId]?.sigla || jogo.mandanteId || 'CASA';
+            const siglaFora = mapaClubesGeral[jogo.visitanteId]?.sigla || jogo.visitanteId || 'FORA';
+            golDetectado = {
+              liga,
+              resumo: `${String(siglaCasa).toUpperCase()} ${atual.casa} x ${atual.fora} ${String(
+                siglaFora
+              ).toUpperCase()}`
+            };
+          }
+          placaresAnterioresRef.current[chave] = atual;
+        }
+      });
+    });
+
+    if (golDetectado) {
+      setEventoGol(golDetectado);
+      tocarSomGol(somGolAtivo);
+      const timer = setTimeout(() => setEventoGol(null), 3500);
+      return () => clearTimeout(timer);
+    }
+  }, [placaresReais, partidas, somGolAtivo, mapaClubesGeral]);
+
   const exibirToast = (texto) => {
     setMensagemToast(texto);
     setTimeout(() => setMensagemToast(''), 3500);
@@ -1070,13 +1179,7 @@ export default function App() {
     return CLUBES_PREMIER_LEAGUE;
   }, [divisao]);
 
-  const mapaClubes = useMemo(() => {
-    const m = {};
-    [...CLUBES_SERIE_A, ...CLUBES_SERIE_B, ...CLUBES_PREMIER_LEAGUE].forEach((c) => {
-      m[c.id] = c;
-    });
-    return m;
-  }, []);
+  const mapaClubes = mapaClubesGeral;
 
   const handleSelecionarDivisao = (novaDivisao) => {
     setDivisao(novaDivisao);
@@ -2245,6 +2348,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 pb-28 relative">
+      <EfeitoGolBolinha eventoGol={eventoGol} />
+
       {mensagemToast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-2xl flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -2285,7 +2390,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <div className="flex p-1 rounded-xl bg-slate-900 border border-slate-800">
               {[
                 { id: 'A', label: 'Série A' },
@@ -2305,6 +2410,19 @@ export default function App() {
                 </button>
               ))}
             </div>
+
+            <button
+              type="button"
+              onClick={() => setSomGolAtivo((prev) => !prev)}
+              className={`px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border transition ${
+                somGolAtivo
+                  ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-600/30'
+                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:bg-slate-800'
+              }`}
+              title={somGolAtivo ? 'Desativar som de gol' : 'Ativar som de gol'}
+            >
+              {somGolAtivo ? '🔊 Gol: ON' : '🔇 Gol: OFF'}
+            </button>
 
             <button
               onClick={handleLogout}
@@ -2451,7 +2569,7 @@ export default function App() {
                         : `Simulações Abertas • Minhas Apostas (${usuarioLogado.nome})`}
                     </span>
                     <span className="text-[11px] font-bold text-amber-300">
-                      - {tituloCompeticaoAtual}
+- {tituloCompeticaoAtual}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-300">
@@ -2797,7 +2915,7 @@ export default function App() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold text-slate-300 mb-1">
-                    1. Escolha o Clube
+1. Escolha o Clube
                   </label>
                   <select
                     disabled={surpresaBloqueadaParaEdicao}
@@ -2819,7 +2937,7 @@ export default function App() {
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-300 mb-1">
-                    2. Jogador Selecionado
+2. Jogador Selecionado
                   </label>
                   <input
                     type="text"
@@ -3747,14 +3865,14 @@ export default function App() {
                 Apostas Surpresa & Critérios de Desempate
               </h3>
               <p>
-                - <strong>Apostas Surpresa:</strong> 4 primeiros (G4) + 4 rebaixados (Z4) +
+- <strong>Apostas Surpresa:</strong> 4 primeiros (G4) + 4 rebaixados (Z4) +
                 Artilheiro. Cada acerto no alvo vale{' '}
                 <strong>{regras.surpresaAlvo} pontos</strong>; acerto aleatório no G4/Z4 vale{' '}
                 <strong>{regras.surpresaAleatorio} pontos</strong>. Somados ao Ranking apenas após o
                 término do turno.
               </p>
               <p>
-                - <strong>Desempate Oficial:</strong> Maior quantidade de{' '}
+- <strong>Desempate Oficial:</strong> Maior quantidade de{' '}
                 <strong>Placar Exato</strong>, seguido de <strong>Casadinhas</strong>, Placar Certo
                 e Gol Certo. Persistindo empate total ao final do campeonato, a premiação é somada
                 e dividida entre os empatados.
