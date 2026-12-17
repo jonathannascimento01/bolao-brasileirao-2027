@@ -2115,7 +2115,7 @@ export default function App() {
         />
 
         <div className="relative z-10 max-w-lg w-full bg-slate-900/80 backdrop-blur-xl border border-emerald-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-5">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full badge-10-anos bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
             Desde 2017 • Celebrando 10 Anos
           </div>
@@ -2442,7 +2442,7 @@ export default function App() {
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="font-black text-sm sm:text-base text-white tracking-tight">Bolão 2027</span>
-                <span className="px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[10px] font-black uppercase">
+                <span className="px-2 py-0.5 rounded-full badge-10-anos bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[10px] font-black uppercase">
                   10 Anos
                 </span>
                 {divisao === 'PL' && (
