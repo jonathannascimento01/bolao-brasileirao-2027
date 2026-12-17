@@ -4242,7 +4242,15 @@ export default function App() {
               </div>
             </div>
 
-            <div className="px-5 py-3.5 border-t border-slate-800 bg-slate-950/60 flex justify-end">
+            <div className="px-5 py-3.5 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between gap-2">
+              <a
+                href="/tutorial-bolao-2027.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400/60 text-amber-300 text-xs font-black transition-colors"
+              >
+                Tutorial (PDF)
+              </a>
               <button
                 type="button"
                 onClick={() => setModalConfigAberto(false)}

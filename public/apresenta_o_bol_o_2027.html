@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apresentação — Bolão 2027 (Edição Especial 10 Anos)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #020617;
+      color: #f8fafc;
+      margin: 0;
+    }
+
+    .slide-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(2, 6, 23, 0.96));
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .badge-ouro {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(217, 119, 6, 0.15));
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+    }
+
+    .step-number {
+      background: linear-gradient(135deg, #10b981, #fbbf24);
+      color: #020617;
+    }
+
+    @media print {
+      body {
+        background: #020617 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .slide-page {
+        page-break-after: always;
+        break-after: page;
+        min-height: 92vh;
+        display: flex;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-500/30">
+
+  <!-- Barra de Navegação / Impressão (não aparece ao imprimir/gerar PDF) -->
+  <header class="no-print sticky top-0 z-50 bg-[#060d1f]/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/45 flex items-center justify-center text-amber-300 font-black">
+          🏆
+        </div>
+        <div>
+          <div class="text-sm font-black text-white leading-tight">
+            Bolão 2027 <span class="badge-ouro text-[10px] px-2 py-0.5 rounded-full ml-1">10 ANOS</span>
+          </div>
+          <div class="text-[11px] text-slate-400">Guia Visual Sequencial — Passo a Passo</div>
+        </div>
+      </div>
+
+      <button
+        id="btnPrintPdf"
+        onclick="tentarImprimir()"
+        class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition-all active:scale-95 shadow-lg shadow-emerald-500/20"
+      >
+        Salvar como PDF / Imprimir
+      </button>
+    </div>
+    <div
+      id="printHint"
+      class="hidden max-w-5xl mx-auto px-4 sm:px-6 pb-2.5 text-[11px] text-amber-300 font-semibold"
+    >
+      Se a janela de impressão não abrir no Preview, aperte <strong>Ctrl + P</strong> ou baixe este arquivo e abra no Chrome/Edge para salvar em PDF.
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-10">
+
+    <!-- SLIDE 0: CAPA -->
+    <section class="slide-page">
+      <div class="slide-card w-full rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(251,191,36,0.14),transparent_55%)] pointer-events-none"></div>
+        <div class="relative z-10 max-w-2xl mx-auto space-y-5">
+          <span class="badge-ouro inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-widest">
+            Edição Especial 10 Anos
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white">
+            Guia Visual do <span class="text-emerald-400">Bolão 2027</span>
+          </h1>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+            Apresentação simples e sequencial com cada tela do aplicativo para que todos os participantes entendam facilmente como acessar, palpitar e personalizar sons e ecrãs.
+          </p>
+          <div class="pt-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-left text-xs">
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+              <span class="text-emerald-400 font-black">1.</span> Tela de Login e Acesso
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+              <span class="text-emerald-400 font-black">2.</span> Série A (Edição 10 Anos)
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+              <span class="text-emerald-400 font-black">3.</span> Premier League (UK)
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+              <span class="text-emerald-400 font-black">4.</span> Barra Superior e Engrenagem
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+              <span class="text-emerald-400 font-black">5.</span> Efeitos Sonoros por Liga
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+              <span class="text-emerald-400 font-black">6.</span> Ecrã por Liga e Volume
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 pt-2">
+            Dica: se colocar este arquivo HTML na mesma pasta dos seus prints (<code>Screenshot 2026-12-17 ...png</code>), as imagens aparecerão automaticamente dentro de cada slide.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 1: TELA DE ACESSO -->
+    <section class="slide-page">
+      <div class="slide-card w-full rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex items-center gap-3">
+          <div class="step-number w-10 h-10 rounded-xl flex items-center justify-center text-lg font-black shrink-0">1</div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-white">Tela de Acesso ao Bolão 2027</h2>
+            <p class="text-xs text-slate-400">Primeiro passo: entrar na sua conta ou realizar um novo cadastro.</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950">
+          <img
+            src="Screenshot 2026-12-17 094849.png"
+            alt="Tela de Acesso ao Bolão 2027"
+            class="w-full h-auto block"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="hidden flex-col items-center justify-center p-10 text-center text-slate-400 gap-2">
+            <span class="text-2xl">🔐</span>
+            <span class="text-xs font-bold text-slate-200">Imagem: Screenshot 2026-12-17 094849.png</span>
+            <span class="text-[11px]">Tela de Login com o emblema oficial 10 Anos ao fundo.</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-black text-emerald-400 mb-1">Entrar / Novo Cadastro</div>
+            <p class="text-slate-300 leading-relaxed">Quem já participa usa a aba <strong>Entrar</strong>. Novos participantes clicam em <strong>Novo Cadastro</strong>.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-black text-amber-400 mb-1">Nome e Senha</div>
+            <p class="text-slate-300 leading-relaxed">Digite seu <strong>Nome e Sobrenome</strong> e sua senha. Se esquecer, use o link <em>Esqueci minha senha</em>.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-black text-sky-400 mb-1">Acessar Apostas</div>
+            <p class="text-slate-300 leading-relaxed">Toque no botão verde <strong>ACESSAR MINHAS APOSTAS</strong> para ir direto aos jogos da rodada.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: SÉRIE A (EDIÇÃO 10 ANOS) -->
+    <section class="slide-page">
+      <div class="slide-card w-full rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex items-center gap-3">
+          <div class="step-number w-10 h-10 rounded-xl flex items-center justify-center text-lg font-black shrink-0">2</div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-white">Série A — Brasileirão 2027</h2>
+            <p class="text-xs text-slate-400">Tela de palpites com o ecrã especial da Edição 10 Anos.</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950">
+          <img
+            src="Screenshot 2026-12-17 094912.png"
+            alt="Tela Série A 2027"
+            class="w-full h-auto block"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="hidden flex-col items-center justify-center p-10 text-center text-slate-400 gap-2">
+            <span class="text-2xl">🇧🇷</span>
+            <span class="text-xs font-bold text-slate-200">Imagem: Screenshot 2026-12-17 094912.png</span>
+            <span class="text-[11px]">Tela de jogos da Série A com o fundo Edição Especial 10 Anos.</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-black text-amber-400 mb-1">Selo 10 Anos e Emblema</div>
+            <p class="text-slate-300 leading-relaxed">A Série A exibe o emblema comemorativo ao fundo e o selo <strong>10 ANOS</strong> com brilho dourado no topo.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-black text-emerald-400 mb-1">Prazo e Jogos Extras</div>
+            <p class="text-slate-300 leading-relaxed">No topo aparece o limite de envio (5 min antes do 1º jogo). Jogos com selo dourado valem <strong>+3 pts Extra</strong>.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-black text-sky-400 mb-1">Menu Inferior</div>
+            <p class="text-slate-300 leading-relaxed">Alterne rapidamente entre <strong>Partidas</strong>, <strong>Tabela</strong>, <strong>Surpresas</strong>, <strong>Ranking</strong>, <strong>Pontuação</strong> e <strong>Regras</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: PREMIER LEAGUE (UK) -->
+    <section class="slide-page">
+      <div class="slide-card w-full rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex items-center gap-3">
+          <div class="step-number w-10 h-10 rounded-xl flex items-center justify-center text-lg font-black shrink-0">3</div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-white">Premier League (Modo Teste PL)</h2>
+            <p class="text-xs text-slate-400">Cada campeonato tem seu próprio ecrã visual independente.</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950">
+          <img
+            src="Screenshot 2026-12-17 094924.png"
+            alt="Tela Premier League"
+            class="w-full h-auto block"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="hidden flex-col items-center justify-center p-10 text-center text-slate-400 gap-2">
+            <span class="text-2xl">🇬🇧</span>
+            <span class="text-xs font-bold text-slate-200">Imagem: Screenshot 2026-12-17 094924.png</span>
+            <span class="text-[11px]">Tela de jogos da Premier League com a bandeira britânica ao fundo.</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-black text-purple-400 mb-1">Tema Exclusivo por Liga</div>
+            <p class="text-slate-300 leading-relaxed">Ao clicar em <strong>Premier League</strong> no topo, o fundo muda automaticamente para a bandeira do Reino Unido — sem alterar o visual da Série A ou da Série B.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-black text-emerald-400 mb-1">Navegação de Rodadas</div>
+            <p class="text-slate-300 leading-relaxed">Use as setas <strong>&lt;</strong> e <strong>&gt;</strong> ao lado de <em>Rodada 16 (Máx: 38)</em> para conferir ou preencher palpites de outras rodadas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: CABEÇALHO E ENGRENAGEM -->
+    <section class="slide-page">
+      <div class="slide-card w-full rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex items-center gap-3">
+          <div class="step-number w-10 h-10 rounded-xl flex items-center justify-center text-lg font-black shrink-0">4</div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-white">Barra Superior e Ícone da Engrenagem ⚙️</h2>
+            <p class="text-xs text-slate-400">Onde ficam os atalhos principais e o botão de configurações.</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950 p-3">
+          <img
+            src="Screenshot 2026-12-17 094954.png"
+            alt="Cabeçalho e Engrenagem"
+            class="w-full h-auto block rounded-lg"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="hidden flex-col items-center justify-center p-10 text-center text-slate-400 gap-2">
+            <span class="text-2xl">⚙️</span>
+            <span class="text-xs font-bold text-slate-200">Imagem: Screenshot 2026-12-17 094954.png</span>
+            <span class="text-[11px]">Cabeçalho com Série A, Série B, Premier League, Gol: ON, Sair e Engrenagem.</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-black text-amber-400 mb-1">Selo ADM / Nuvem Ativa</div>
+            <p class="text-slate-300 leading-relaxed">Mostra seu perfil (administrador vê o selo <strong>ADM</strong>) e confirma que seus dados estão salvos na nuvem.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-black text-emerald-400 mb-1">Botão Gol: ON / OFF</div>
+            <p class="text-slate-300 leading-relaxed">Liga ou desliga rapidamente o áudio dos gols com apenas um clique.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-black text-rose-400 mb-1">Botão Sair</div>
+            <p class="text-slate-300 leading-relaxed">Ícone de porta com seta para desconectar da sua conta com segurança.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-400/50">
+            <div class="font-black text-amber-300 mb-1">⚙️ Engrenagem</div>
+            <p class="text-slate-200 leading-relaxed"><strong>Clique na engrenagem</strong> para ajustar <strong>sons por campeonato</strong>, <strong>ecrã de fundo</strong> e <strong>volume</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: EFEITOS SONOROS POR CAMPEONATO -->
+    <section class="slide-page">
+      <div class="slide-card w-full rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex items-center gap-3">
+          <div class="step-number w-10 h-10 rounded-xl flex items-center justify-center text-lg font-black shrink-0">5</div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-white">Configurações — Efeitos Sonoros</h2>
+            <p class="text-xs text-slate-400">Escolha um ou mais sons para cada campeonato e ouça antes de salvar.</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950 max-w-xl mx-auto">
+          <img
+            src="Screenshot 2026-12-17 095005.png"
+            alt="Configurações de Efeitos Sonoros"
+            class="w-full h-auto block"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="hidden flex-col items-center justify-center p-10 text-center text-slate-400 gap-2">
+            <span class="text-2xl">🔊</span>
+            <span class="text-xs font-bold text-slate-200">Imagem: Screenshot 2026-12-17 095005.png</span>
+            <span class="text-[11px]">Checkboxes de efeitos sonoros para Série A, Série B e Premier League.</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-black text-emerald-400 mb-1">Marque Vários Sons</div>
+            <p class="text-slate-300 leading-relaxed">Use as caixinhas de seleção para combinar efeitos (ex.: <strong>Apito de Gol</strong> + <strong>Apito Fim de Jogo 3x</strong>).</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-black text-amber-400 mb-1">Individual por Liga</div>
+            <p class="text-slate-300 leading-relaxed">Você pode configurar sons diferentes para <strong>Série A</strong>, <strong>Série B</strong> e <strong>Premier League</strong>.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-black text-sky-400 mb-1">Botão Testar (n)</div>
+            <p class="text-slate-300 leading-relaxed">Clique em <strong>Testar</strong> ao lado de cada liga para ouvir na hora todos os sons marcados.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: ECRÃ POR CAMPEONATO E VOLUME -->
+    <section class="slide-page">
+      <div class="slide-card w-full rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex items-center gap-3">
+          <div class="step-number w-10 h-10 rounded-xl flex items-center justify-center text-lg font-black shrink-0">6</div>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-white">Configurações — Ecrã por Campeonato e Volume</h2>
+            <p class="text-xs text-slate-400">Personalize o plano de fundo de cada liga e ajuste a altura dos sons.</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950 max-w-xl mx-auto">
+          <img
+            src="Screenshot 2026-12-17 095022.png"
+            alt="Configurações de Ecrã e Volume"
+            class="w-full h-auto block"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="hidden flex-col items-center justify-center p-10 text-center text-slate-400 gap-2">
+            <span class="text-2xl">🎨</span>
+            <span class="text-xs font-bold text-slate-200">Imagem: Screenshot 2026-12-17 095022.png</span>
+            <span class="text-[11px]">Seleção de Ecrã por campeonato e barra de Volume dos Sons.</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-black text-amber-400 mb-1">Ecrã Independente</div>
+            <p class="text-slate-300 leading-relaxed">Escolha um tema diferente para cada campeonato (ex.: <strong>Edição 10 Anos</strong> na Série A, <strong>Estádio Noite</strong> na Série B e <strong>Premier League (UK)</strong> na inglesa).</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-black text-emerald-400 mb-1">Volume dos Sons</div>
+            <p class="text-slate-300 leading-relaxed">Arraste a barra verde de <strong>0% a 100%</strong> para deixar os apitos e a torcida no volume ideal para você.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800">
+            <div class="font-black text-sky-400 mb-1">Salvar e Fechar</div>
+            <p class="text-slate-300 leading-relaxed">Ao finalizar, clique em <strong>Salvar e Fechar</strong>. Suas escolhas ficam salvas só no seu aparelho e <strong>não afetam</strong> suas apostas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function tentarImprimir() {
+      const hint = document.getElementById('printHint');
+      if (hint) hint.classList.remove('hidden');
+      try {
+        window.print();
+      } catch (_) {}
+    }
+  </script>
+
+</body>
+</html>
