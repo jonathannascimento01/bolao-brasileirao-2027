@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { formatTeamName } from "./teamNames";
+import { tocarEfeitoSonoro } from "./audioEffects";
 import { 
+  
   Trophy,
   Calendar,
   Flame,
@@ -844,6 +846,45 @@ export default function App() {
   const relatorioRankingRef = useRef(null);
   const [fichaCompetidorId, setFichaCompetidorId] = useState(null);
   const [notificacaoWhatsappSurpresa, setNotificacaoWhatsappSurpresa] = useState(null);
+
+  // === Configurações de Efeito Sonoro, Ecrã e Volume (salvo em chave isolada) ===
+  const [modalConfigAberto, setModalConfigAberto] = useState(false);
+  const [configApp, setConfigApp] = useState(() => {
+    const padrao = {
+      volume: 0.75,
+      temaEcra: 'classico',
+      sonsPorLiga: {
+        A: 'apito_gol',
+        B: 'apito_curto',
+        PL: 'apito_torcida',
+      },
+    };
+    try {
+      const salvo = JSON.parse(localStorage.getItem('bolao2027_config_v1') || 'null');
+      if (!salvo) return padrao;
+      return {
+        volume: typeof salvo.volume === 'number' ? salvo.volume : padrao.volume,
+        temaEcra: salvo.temaEcra || padrao.temaEcra,
+        sonsPorLiga: { ...padrao.sonsPorLiga, ...(salvo.sonsPorLiga || {}) },
+      };
+    } catch {
+      return padrao;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('bolao2027_config_v1', JSON.stringify(configApp));
+    } catch {}
+    document.body.classList.remove(
+      'theme-classico',
+      'theme-estadio',
+      'theme-ouro',
+      'theme-premier',
+      'theme-seriea'
+    );
+    document.body.classList.add(`theme-${configApp.temaEcra}`);
+  }, [configApp]);
 
   const carregarEstadoInicial = () => {
     try {
@@ -2431,6 +2472,14 @@ export default function App() {
             >
               <LogOut className="w-4 h-4" />
             </button>
+              <button
+                type="button"
+                onClick={() => setModalConfigAberto(true)}
+                className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-amber-300 hover:border-amber-400/50 hover:bg-amber-500/10 transition-all active:scale-95"
+                title="Configurações"
+              >
+                <Settings className="w-4 h-4" />
+              </button>
           </div>
         </div>
 
@@ -3999,6 +4048,144 @@ export default function App() {
           })}
         </div>
       </nav>
+    
+      {/* === Modal de Configurações (Efeitos por Campeonato, Ecrã e Volume) === */}
+      {modalConfigAberto && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          onClick={() => setModalConfigAberto(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl bg-[#070d17] border border-slate-700/90 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Settings className="w-5 h-5 text-amber-300" />
+                <div>
+                  <h3 className="text-sm font-black text-white">Configurações</h3>
+                  <p className="text-[11px] text-slate-400">Efeitos sonoros, ecrã e volume.</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModalConfigAberto(false)}
+                className="px-2 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold"
+              >
+                Fechar
+              </button>
+            </div>
+
+            <div className="p-5 space-y-5 max-h-[75vh] overflow-y-auto">
+              {/* Efeitos por Campeonato */}
+              <div className="space-y-2">
+                <div className="text-[11px] font-black uppercase tracking-wider text-emerald-400">
+                  Efeitos Sonoros por Campeonato e Série
+                </div>
+                {[
+                  { id: 'A', nome: 'Série A' },
+                  { id: 'B', nome: 'Série B' },
+                  { id: 'PL', nome: 'Premier League' },
+                ].map((liga) => (
+                  <div
+                    key={liga.id}
+                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800"
+                  >
+                    <span className="text-xs font-bold text-slate-200 min-w-[96px]">{liga.nome}</span>
+                    <select
+                      value={configApp.sonsPorLiga[liga.id] || 'apito_gol'}
+                      onChange={(e) =>
+                        setConfigApp((prev) => ({
+                          ...prev,
+                          sonsPorLiga: { ...prev.sonsPorLiga, [liga.id]: e.target.value },
+                        }))
+                      }
+                      className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-100"
+                    >
+                      <option value="apito_gol">Apito de Gol (Longo)</option>
+                      <option value="apito_curto">Apito Início/Falta (Curto)</option>
+                      <option value="apito_fim">Apito Fim de Jogo (3x)</option>
+                      <option value="apito_torcida">Apito + Torcida</option>
+                      <option value="torcida">Torcida Vibrando</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        tocarEfeitoSonoro(configApp.sonsPorLiga[liga.id] || 'apito_gol', configApp.volume)
+                      }
+                      className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-black"
+                    >
+                      Testar
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              {/* Ecrã (Modelo de Capa do App) */}
+              <div className="space-y-2 pt-3 border-t border-slate-800">
+                <div className="text-[11px] font-black uppercase tracking-wider text-amber-400">
+                  Ecrã (Modelo de Capa do App)
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { id: 'classico', nome: 'Clássico Escuro' },
+                    { id: 'estadio', nome: 'Estádio Noite' },
+                    { id: 'ouro', nome: 'Edição 10 Anos' },
+                    { id: 'premier', nome: 'Premier League (UK)' },
+                    { id: 'seriea', nome: 'Série A Brasileirão 2027' },
+                  ].map((tema) => (
+                    <button
+                      key={tema.id}
+                      type="button"
+                      onClick={() => setConfigApp((prev) => ({ ...prev, temaEcra: tema.id }))}
+                      className={`p-2.5 rounded-xl bg-slate-950 border text-left text-xs font-black text-white transition-all ${
+                        configApp.temaEcra === tema.id
+                          ? 'border-emerald-400 ring-1 ring-emerald-400/50'
+                          : 'border-slate-800 hover:border-slate-600'
+                      }`}
+                    >
+                      {tema.nome}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Volume */}
+              <div className="space-y-2 pt-3 border-t border-slate-800">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-slate-300">
+                    Volume dos Sons
+                  </span>
+                  <span className="text-xs font-black text-emerald-400">
+                    {Math.round(configApp.volume * 100)}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value={configApp.volume}
+                  onChange={(e) =>
+                    setConfigApp((prev) => ({ ...prev, volume: parseFloat(e.target.value) }))
+                  }
+                  className="w-full accent-emerald-400 cursor-pointer"
+                />
+              </div>
+            </div>
+
+            <div className="px-5 py-3.5 border-t border-slate-800 bg-slate-950/60 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setModalConfigAberto(false)}
+                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black"
+              >
+                Salvar e Fechar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

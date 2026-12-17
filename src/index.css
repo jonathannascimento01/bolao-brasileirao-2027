@@ -1,1 +1,69 @@
 @import "tailwindcss";
+
+/* Efeito Shimmer Metálico no badge 10 ANOS */
+@keyframes shimmer {
+0% { transform: translateX(-120%) skewX(-20deg); }
+100% { transform: translateX(220%) skewX(-20deg); }
+}
+
+.badge-shimmer {
+position: relative;
+overflow: hidden;
+}
+
+.badge-shimmer::after {
+content: '';
+position: absolute;
+inset: 0;
+width: 55%;
+background: linear-gradient(
+90deg,
+rgba(255, 255, 255, 0) 0%,
+rgba(255, 245, 180, 0.45) 50%,
+rgba(255, 255, 255, 0) 100%
+);
+transform: translateX(-120%) skewX(-20deg);
+animation: shimmer 3.2s infinite ease-in-out;
+pointer-events: none;
+}
+
+/* Temas de Ecrã (Modelo de Capa do App) */
+body.theme-classico {
+background-color: #020617;
+background-image: none;
+}
+
+body.theme-estadio {
+background-color: #020f0b;
+background-image:
+radial-gradient(circle at 20% 0%, rgba(16, 185, 129, 0.22) 0%, transparent 48%),
+radial-gradient(circle at 80% 10%, rgba(5, 150, 105, 0.16) 0%, transparent 42%);
+}
+
+body.theme-ouro {
+background-color: #0c0904;
+background-image:
+radial-gradient(circle at 25% 0%, rgba(251, 191, 36, 0.2) 0%, transparent 48%),
+radial-gradient(circle at 75% 15%, rgba(217, 119, 6, 0.14) 0%, transparent 42%);
+}
+
+body.theme-premier {
+background-color: #040b1d;
+background-image:
+linear-gradient(to bottom, rgba(4, 11, 29, 0.78), rgba(2, 6, 23, 0.92)),
+url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30' preserveAspectRatio='none'%3E%3CclipPath id='s'%3E%3Cpath d='M0,0 v30 h60 v-30 z'/%3E%3C/clipPath%3E%3CclipPath id='t'%3E%3Cpath d='M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23s)'%3E%3Cpath d='M0,0 v30 h60 v-30 z' fill='%23012169'/%3E%3Cpath d='M0,0 L60,30 M60,0 L0,30' stroke='%23fff' stroke-width='6'/%3E%3Cpath d='M0,0 L60,30 M60,0 L0,30' clip-path='url(%23t)' stroke='%23C8102E' stroke-width='4'/%3E%3Cpath d='M30,0 v30 M0,15 h60' stroke='%23fff' stroke-width='10'/%3E%3Cpath d='M30,0 v30 M0,15 h60' stroke='%23C8102E' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E");
+background-size: cover;
+background-position: center;
+background-attachment: fixed;
+}
+
+body.theme-seriea {
+background-color: #03150b;
+background-image:
+linear-gradient(to bottom, rgba(3, 21, 11, 0.72), rgba(2, 6, 23, 0.9)),
+radial-gradient(circle at 82% 28%, rgba(250, 204, 21, 0.28) 0%, transparent 40%),
+url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80' preserveAspectRatio='none'%3E%3Crect width='120' height='80' fill='%23009c3b'/%3E%3Cpolygon points='60,8 110,40 60,72 10,40' fill='%23ffdf00'/%3E%3Ccircle cx='60' cy='40' r='16' fill='%23002776'/%3E%3Cpath d='M45,36 Q60,31 75,41' fill='none' stroke='%23ffffff' stroke-width='2.6'/%3E%3C/svg%3E");
+background-size: cover;
+background-position: center;
+background-attachment: fixed;
+}
