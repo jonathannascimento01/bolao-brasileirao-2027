@@ -906,21 +906,7 @@ export default function App() {
     });
   };
 
-  useEffect(() => {
-    try {
-      localStorage.setItem('bolao2027_config_v1', JSON.stringify(configApp));
-    } catch {}
-    document.body.classList.remove(
-      'theme-classico',
-      'theme-estadio',
-      'theme-ouro',
-      'theme-premier',
-      'theme-seriea'
-    );
-    const temaDaLigaAtual =
-      configApp.ecraPorLiga?.[divisao] || configApp.temaEcra || 'classico';
-    document.body.classList.add(`theme-${temaDaLigaAtual}`);
-  }, [configApp, divisao]);
+
 
   const carregarEstadoInicial = () => {
     try {
@@ -1031,7 +1017,23 @@ export default function App() {
 
   useEffect(() => {
     const timer = setInterval(() => setAgoraTimestamp(Date.now()), 15000);
-    return () => clearInterval(timer);
+    useEffect(() => {
+    try {
+      localStorage.setItem('bolao2027_config_v1', JSON.stringify(configApp));
+    } catch {}
+    document.body.classList.remove(
+      'theme-classico',
+      'theme-estadio',
+      'theme-ouro',
+      'theme-premier',
+      'theme-seriea'
+    );
+    const temaDaLigaAtual =
+      configApp.ecraPorLiga?.[divisao] || configApp.temaEcra || 'classico';
+    document.body.classList.add(`theme-${temaDaLigaAtual}`);
+  }, [configApp, divisao]);
+
+  return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
