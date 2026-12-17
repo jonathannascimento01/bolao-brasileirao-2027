@@ -917,8 +917,10 @@ export default function App() {
       'theme-premier',
       'theme-seriea'
     );
-    document.body.classList.add(`theme-${configApp.temaEcra}`);
-  }, [configApp]);
+    const temaDaLigaAtual =
+      configApp.ecraPorLiga?.[divisao] || configApp.temaEcra || 'classico';
+    document.body.classList.add(`theme-${temaDaLigaAtual}`);
+  }, [configApp, divisao]);
 
   const carregarEstadoInicial = () => {
     try {
@@ -4197,7 +4199,6 @@ export default function App() {
                         const novoTema = e.target.value;
                         setConfigApp((prev) => ({
                           ...prev,
-                          temaEcra: novoTema,
                           ecraPorLiga: {
                             ...prev.ecraPorLiga,
                             [liga.id]: novoTema,
