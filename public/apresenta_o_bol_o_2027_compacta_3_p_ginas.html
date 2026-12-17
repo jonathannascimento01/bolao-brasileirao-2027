@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guia Rápido — Bolão 2027 (Edição Especial 10 Anos)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #020617;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 0%, rgba(251, 191, 36, 0.12) 0%, transparent 40%);
+      color: #f8fafc;
+      margin: 0;
+    }
+
+    .app-card {
+      background: linear-gradient(145deg, rgba(6, 13, 31, 0.94), rgba(2, 6, 23, 0.98));
+      border: 1px solid rgba(51, 65, 85, 0.75);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .badge-10-anos {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(217, 119, 6, 0.18));
+      border: 1px solid rgba(251, 191, 36, 0.6);
+      color: #fef08a;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+    }
+
+    .step-badge {
+      background: linear-gradient(90deg, #10b981 0%, #34d399 45%, #fbbf24 100%);
+      color: #020617;
+    }
+
+    @media print {
+      body {
+        background: #020617 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .sheet {
+        page-break-after: always;
+        break-after: page;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-500/30">
+
+  <!-- Barra de ação (não sai no PDF) -->
+  <header class="no-print sticky top-0 z-50 bg-[#060d1f]/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-amber-400/15 border border-amber-400/45 flex items-center justify-center text-sm">
+          🏆
+        </div>
+        <div>
+          <div class="text-sm font-black text-white leading-tight flex items-center gap-1.5">
+            Bolão 2027
+            <span class="badge-10-anos text-[9px] px-2 py-0.5 rounded-full font-black uppercase tracking-wider">10 ANOS</span>
+          </div>
+          <div class="text-[10px] text-slate-400">Guia Rápido — 3 Páginas (Padrão do App)</div>
+        </div>
+      </div>
+
+      <button
+        onclick="window.print()"
+        class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition-all active:scale-95"
+      >
+        Salvar como PDF / Imprimir
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-5 space-y-6">
+
+    <!-- ================================================================
+         PÁGINA 1: CAPA COMPACTA + LOGIN + BARRA SUPERIOR / ENGRENAGEM
+    ================================================================ -->
+    <section class="sheet space-y-4">
+      <!-- Mini Cabeçalho no padrão do app -->
+      <div class="app-card rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/50 flex items-center justify-center text-xl shadow-[0_0_16px_rgba(251,191,36,0.25)]">
+            🏆
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-black text-white leading-none">Guia Rápido — Bolão 2027</h1>
+              <span class="badge-10-anos px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider">
+                Edição Especial 10 Anos
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">
+              Tudo o que você precisa saber para acessar, palpitar e personalizar sons e ecrãs em apenas 3 páginas.
+            </p>
+          </div>
+        </div>
+        <div class="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/35 px-3 py-1 rounded-full">
+          Página 1 de 3
+        </div>
+      </div>
+
+      <!-- Grade 2 colunas: Login + Barra Superior -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Passo 1: Login -->
+        <div class="app-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="step-badge w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black shrink-0">1</span>
+            <div>
+              <h2 class="text-sm font-black text-white leading-tight">Tela de Acesso ao Bolão 2027</h2>
+              <p class="text-[11px] text-slate-400">Entrar na sua conta ou fazer novo cadastro.</p>
+            </div>
+          </div>
+
+          <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+            <img
+              src="Screenshot 2026-12-17 094849.png"
+              alt="Tela de Acesso"
+              class="w-full max-h-56 object-contain mx-auto block"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="hidden h-40 flex-col items-center justify-center p-4 text-center text-slate-400 text-[11px]">
+              <span class="text-lg mb-1">🔐</span>
+              <span>Screenshot 2026-12-17 094849.png</span>
+            </div>
+          </div>
+
+          <ul class="space-y-1.5 text-[11px] text-slate-300">
+            <li><strong class="text-emerald-400">Entrar / Novo Cadastro:</strong> Quem já joga entra direto; novos participantes clicam em <em>Novo Cadastro</em>.</li>
+            <li><strong class="text-amber-300">Nome e Senha:</strong> Informe <em>Nome e Sobrenome</em> + senha. Se esquecer, use <em>Esqueci minha senha</em>.</li>
+            <li><strong class="text-sky-400">Acessar:</strong> Toque em <strong>ACESSAR MINHAS APOSTAS</strong> para ir aos jogos.</li>
+          </ul>
+        </div>
+
+        <!-- Passo 2: Barra Superior e Engrenagem -->
+        <div class="app-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="step-badge w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black shrink-0">2</span>
+            <div>
+              <h2 class="text-sm font-black text-white leading-tight">Barra Superior e Engrenagem ⚙️</h2>
+              <p class="text-[11px] text-slate-400">Atalhos rápidos e botão de configurações.</p>
+            </div>
+          </div>
+
+          <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950 p-2 flex items-center justify-center min-h-[160px]">
+            <img
+              src="Screenshot 2026-12-17 094954.png"
+              alt="Barra Superior e Engrenagem"
+              class="w-full h-auto rounded-lg block"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="hidden h-40 flex-col items-center justify-center p-4 text-center text-slate-400 text-[11px]">
+              <span class="text-lg mb-1">⚙️</span>
+              <span>Screenshot 2026-12-17 094954.png</span>
+            </div>
+          </div>
+
+          <ul class="space-y-1.5 text-[11px] text-slate-300">
+            <li><strong class="text-amber-300">Selo ADM / Nuvem Ativa:</strong> Mostra seu perfil e confirma que tudo está salvo na nuvem.</li>
+            <li><strong class="text-emerald-400">Gol: ON / OFF:</strong> Liga ou desliga rapidamente os efeitos sonoros.</li>
+            <li><strong class="text-rose-400">Sair:</strong> Desconecta sua conta com segurança.</li>
+            <li><strong class="text-amber-300">⚙️ Engrenagem:</strong> Abre o menu para configurar <strong>sons, ecrã e volume</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         PÁGINA 2: SÉRIE A (EDIÇÃO 10 ANOS) + PREMIER LEAGUE (UK)
+    ================================================================ -->
+    <section class="sheet space-y-4">
+      <div class="app-card rounded-2xl px-5 py-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-black text-white">Campeonatos e Ecrãs Independentes</h2>
+          <p class="text-[11px] text-slate-400">Cada liga exibe seu próprio visual de fundo sem alterar as outras.</p>
+        </div>
+        <div class="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/35 px-3 py-1 rounded-full">
+          Página 2 de 3
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Passo 3: Série A -->
+        <div class="app-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="step-badge w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black shrink-0">3</span>
+            <div>
+              <h3 class="text-sm font-black text-white leading-tight">Série A — Brasileirão 2027</h3>
+              <p class="text-[11px] text-slate-400">Visual especial da Edição 10 Anos.</p>
+            </div>
+          </div>
+
+          <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+            <img
+              src="Screenshot 2026-12-17 094912.png"
+              alt="Série A Brasileirão 2027"
+              class="w-full max-h-64 object-contain mx-auto block"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="hidden h-48 flex-col items-center justify-center p-4 text-center text-slate-400 text-[11px]">
+              <span class="text-lg mb-1">🇧🇷</span>
+              <span>Screenshot 2026-12-17 094912.png</span>
+            </div>
+          </div>
+
+          <ul class="space-y-1.5 text-[11px] text-slate-300">
+            <li><strong class="text-amber-300">Selo 10 Anos e Emblema:</strong> Fundo comemorativo oficial com brilho dourado no topo.</li>
+            <li><strong class="text-emerald-400">Prazo e +3 pts Extra:</strong> Envio até 5 min antes do 1º jogo; partidas douradas valem bônus.</li>
+            <li><strong class="text-sky-400">Menu Inferior:</strong> Navegue entre <em>Partidas, Tabela, Surpresas, Ranking, Pontuação</em> e <em>Regras</em>.</li>
+          </ul>
+        </div>
+
+        <!-- Passo 4: Premier League -->
+        <div class="app-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="step-badge w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black shrink-0">4</span>
+            <div>
+              <h3 class="text-sm font-black text-white leading-tight">Premier League (UK)</h3>
+              <p class="text-[11px] text-slate-400">Tema exclusivo com a bandeira britânica.</p>
+            </div>
+          </div>
+
+          <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+            <img
+              src="Screenshot 2026-12-17 094924.png"
+              alt="Premier League UK"
+              class="w-full max-h-64 object-contain mx-auto block"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="hidden h-48 flex-col items-center justify-center p-4 text-center text-slate-400 text-[11px]">
+              <span class="text-lg mb-1">🇬🇧</span>
+              <span>Screenshot 2026-12-17 094924.png</span>
+            </div>
+          </div>
+
+          <ul class="space-y-1.5 text-[11px] text-slate-300">
+            <li><strong class="text-purple-400">Ecrã Exclusivo:</strong> Ao selecionar <em>Premier League</em> no topo, o fundo muda só nessa aba.</li>
+            <li><strong class="text-emerald-400">Trocar Rodadas:</strong> Use as setas <strong>&lt;</strong> e <strong>&gt;</strong> ao lado de <em>Rodada 16 (Máx: 38)</em> para navegar.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         PÁGINA 3: CONFIGURAÇÕES (SONS + ECRÃ E VOLUME)
+    ================================================================ -->
+    <section class="sheet space-y-4">
+      <div class="app-card rounded-2xl px-5 py-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-black text-white">Menu de Configurações (Engrenagem ⚙️)</h2>
+          <p class="text-[11px] text-slate-400">Personalize sons, plano de fundo e volume de forma independente por liga.</p>
+        </div>
+        <div class="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/35 px-3 py-1 rounded-full">
+          Página 3 de 3
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Passo 5: Efeitos Sonoros -->
+        <div class="app-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="step-badge w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black shrink-0">5</span>
+            <div>
+              <h3 class="text-sm font-black text-white leading-tight">Efeitos Sonoros por Liga</h3>
+              <p class="text-[11px] text-slate-400">Marque um ou mais sons para cada campeonato.</p>
+            </div>
+          </div>
+
+          <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+            <img
+              src="Screenshot 2026-12-17 095005.png"
+              alt="Efeitos Sonoros"
+              class="w-full max-h-64 object-contain mx-auto block"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="hidden h-48 flex-col items-center justify-center p-4 text-center text-slate-400 text-[11px]">
+              <span class="text-lg mb-1">🔊</span>
+              <span>Screenshot 2026-12-17 095005.png</span>
+            </div>
+          </div>
+
+          <ul class="space-y-1.5 text-[11px] text-slate-300">
+            <li><strong class="text-emerald-400">Múltipla Escolha:</strong> Combine efeitos (ex.: <em>Apito de Gol</em> + <em>Apito Fim de Jogo 3x</em>).</li>
+            <li><strong class="text-amber-300">Botão Testar (n):</strong> Ouça imediatamente todos os sons marcados na liga.</li>
+          </ul>
+        </div>
+
+        <!-- Passo 6: Ecrã e Volume -->
+        <div class="app-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="step-badge w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black shrink-0">6</span>
+            <div>
+              <h3 class="text-sm font-black text-white leading-tight">Ecrã por Liga e Volume</h3>
+              <p class="text-[11px] text-slate-400">Escolha o tema visual e a altura dos sons.</p>
+            </div>
+          </div>
+
+          <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+            <img
+              src="Screenshot 2026-12-17 095022.png"
+              alt="Ecrã e Volume"
+              class="w-full max-h-64 object-contain mx-auto block"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="hidden h-48 flex-col items-center justify-center p-4 text-center text-slate-400 text-[11px]">
+              <span class="text-lg mb-1">🎨</span>
+              <span>Screenshot 2026-12-17 095022.png</span>
+            </div>
+          </div>
+
+          <ul class="space-y-1.5 text-[11px] text-slate-300">
+            <li><strong class="text-amber-300">Ecrã Independente:</strong> Defina um fundo para cada liga (<em>Série A, Série B, Premier League</em>).</li>
+            <li><strong class="text-emerald-400">Volume (0% a 100%):</strong> Ajuste a barra verde e toque em <strong>Salvar e Fechar</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/35 px-4 py-2.5 text-center text-[11px] text-emerald-200 font-semibold">
+        ✅ Todas as configurações ficam salvas apenas no seu aparelho e <strong>não alteram</strong> suas apostas nem o ranking dos outros participantes.
+      </div>
+    </section>
+
+  </main>
+
+</body>
+</html>
