@@ -946,6 +946,21 @@ export default function App() {
   const [abaAtiva, setAbaAtiva] = useState('partidas');
   const [divisao, setDivisao] = useState('A');
 
+  useEffect(() => {
+    try {
+      localStorage.setItem('bolao2027_config_v1', JSON.stringify(configApp));
+    } catch {}
+    document.body.classList.remove(
+      'theme-classico',
+      'theme-estadio',
+      'theme-ouro',
+      'theme-premier',
+      'theme-seriea'
+    );
+    const temaDaLigaAtual =
+      configApp.ecraPorLiga?.[divisao] || configApp.temaEcra || 'classico';
+    document.body.classList.add(`theme-${temaDaLigaAtual}`);
+  }, [configApp, divisao]);
   const [partidas, setPartidas] = useState(() => ({
     A: Array.isArray(estadoSalvo?.partidas?.A) && estadoSalvo.partidas.A.length > 0 ? estadoSalvo.partidas.A : PARTIDAS_INICIAIS.A,
     B: Array.isArray(estadoSalvo?.partidas?.B) && estadoSalvo.partidas.B.length > 0 ? estadoSalvo.partidas.B : PARTIDAS_INICIAIS.B,
@@ -1017,22 +1032,6 @@ export default function App() {
 
   useEffect(() => {
     const timer = setInterval(() => setAgoraTimestamp(Date.now()), 15000);
-    useEffect(() => {
-    try {
-      localStorage.setItem('bolao2027_config_v1', JSON.stringify(configApp));
-    } catch {}
-    document.body.classList.remove(
-      'theme-classico',
-      'theme-estadio',
-      'theme-ouro',
-      'theme-premier',
-      'theme-seriea'
-    );
-    const temaDaLigaAtual =
-      configApp.ecraPorLiga?.[divisao] || configApp.temaEcra || 'classico';
-    document.body.classList.add(`theme-${temaDaLigaAtual}`);
-  }, [configApp, divisao]);
-
   return () => clearInterval(timer);
   }, []);
 
