@@ -960,6 +960,8 @@ export default function App() {
     const temaDaLigaAtual =
       configApp.ecraPorLiga?.[divisao] || configApp.temaEcra || 'classico';
     document.body.classList.add(`theme-${temaDaLigaAtual}`);
+    const brilhoEcra = typeof configApp.brilhoEcra === 'number' ? configApp.brilhoEcra : 0.75;
+    document.documentElement.style.setProperty('--ecra-brilho', String(brilhoEcra));
   }, [configApp, divisao]);
   const [partidas, setPartidas] = useState(() => ({
     A: Array.isArray(estadoSalvo?.partidas?.A) && estadoSalvo.partidas.A.length > 0 ? estadoSalvo.partidas.A : PARTIDAS_INICIAIS.A,
@@ -4239,6 +4241,35 @@ export default function App() {
                   }
                   className="w-full accent-emerald-400 cursor-pointer"
                 />
+              </div>
+
+              {/* 4. Brilho do Ecrã */}
+              <div className="space-y-2 pt-3 border-t border-slate-800">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-amber-300">
+                    Brilho do Ecrã
+                  </span>
+                  <span className="text-xs font-black text-amber-400">
+                    {Math.round((configApp.brilhoEcra ?? 0.75) * 100)}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0.2"
+                  max="1"
+                  step="0.05"
+                  value={configApp.brilhoEcra ?? 0.75}
+                  onChange={(e) =>
+                    setConfigApp((prev) => ({
+                      ...prev,
+                      brilhoEcra: parseFloat(e.target.value),
+                    }))
+                  }
+                  className="w-full accent-amber-400 cursor-pointer"
+                />
+                <p className="text-[10px] text-slate-400">
+                  Deixe mais escuro para destacar os placares ou mais claro para realçar o fundo.
+                </p>
               </div>
             </div>
 

@@ -127,3 +127,28 @@ body.theme-ouro .badge-10-anos::after {
   animation: shimmer-ouro 2.6s infinite ease-in-out;
   pointer-events: none;
 }
+
+/* === Ajuste de Brilho do Ecrã (20% a 100%) === */
+:root {
+  --ecra-brilho: 0.75;
+}
+
+body[class*="theme-"] {
+  position: relative;
+}
+
+body[class*="theme-"]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-color: #020617;
+  opacity: calc(1 - var(--ecra-brilho, 0.75));
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.2s ease;
+}
+
+body[class*="theme-"] #root {
+  position: relative;
+  z-index: 1;
+}
