@@ -125,7 +125,6 @@ const CLUBES_PREMIER_LEAGUE = [
 ];
 
 const ELENCOS_ARTILHEIROS_POR_CLUBE = {
-  // Série A
   fla: ['Pedro', 'Bruno Henrique', 'Arrascaeta', 'Luiz Araújo', 'Plata', 'Gerson'],
   pal: ['Estêvão', 'Flaco López', 'Raphael Veiga', 'Rony', 'Felipe Anderson', 'Maurício'],
   bot: ['Igor Jesus', 'Luiz Henrique', 'Savarino', 'Almada', 'Tiquinho Soares', 'Matheus Martins'],
@@ -143,7 +142,6 @@ const ELENCOS_ARTILHEIROS_POR_CLUBE = {
   rbb: ['Eduardo Sasha', 'Helinho', 'Vitinho', 'Mosquera', 'Lincoln', 'Jhon Jhon'],
   cap: ['Pablo', 'Mastriani', 'Canobbio', 'Zapelli', 'Julimar', 'Cuello'],
   san: ['Guilherme', 'Wendel Silva', 'Otero', 'Pituca', 'Furch', 'Willian Bigode'],
-  // Série B
   spt: ['Gustavo Coutinho', 'Zé Roberto', 'Lucas Lima', 'Barletta', 'Tití Ortíz', 'Fabricio Domínguez'],
   cea: ['Erick Pulga', 'Aylon', 'Saulo Mineiro', 'Lucas Mugni', 'Recalde', 'Barceló'],
   mir: ['Dellatorre', 'Fernandinho', 'Gabriel', 'Chico Kim', 'Iury Castilho', 'Negueba'],
@@ -167,7 +165,6 @@ const ELENCOS_ARTILHEIROS_POR_CLUBE = {
   itu: ['Bruno Xavier', 'Thonny Anderson', 'Salatiel', 'Vinícius Paiva', 'Leozinho', 'José Aldo'],
   bru: ['Queiróz', 'Dentinho', 'Keké', 'Pollero', 'Paulista', 'Marcos Serrato'],
   rem: ['Ytalo', 'Pedro Vitor', 'Ribamar', 'Jaderson', 'Kelvin', 'Marco Antônio'],
-  // Premier League 2026-27
   ars: ['Bukayo Saka', 'Kai Havertz', 'Gabriel Martinelli', 'Martin Ødegaard', 'Leandro Trossard', 'Declan Rice'],
   avl: ['Ollie Watkins', 'Jhon Durán', 'Morgan Rogers', 'Youri Tielemans', 'Leon Bailey', 'Jacob Ramsey'],
   bou: ['Evanilson', 'Justin Kluivert', 'Antoine Semenyo', 'Marcus Tavernier', 'Ryan Christie', 'Dango Ouattara'],
@@ -219,7 +216,7 @@ const REGRAS_INICIAIS = {
   surpresaAleatorio: 5,
   turnoEncerrado: false,
   regulamentoExtra: [
-    'Enviar as apostas surpresas até cinco minutos antes de iniciar a primeira partida da primeira rodada.',
+    'Enviar as apostas surpresas até o dia 26/01/2027 às 23:59 (com ajustes permitidos até este prazo).',
     'Enviar as simulações dos jogos até cinco minutos antes de iniciar a primeira partida da rodada. Ex: Se a partida for começar às 16:30, as apostas precisam ser enviadas para o sistema via app, até às 16:25. Atenção, vamos seguir os horários oficiais definidos pela CBF / tabela oficial. Após o limite do horário, as apostas serão travadas, impedindo de qualquer pessoa manipular os placares, inclusive o ADM.'
   ]
 };
@@ -773,8 +770,8 @@ function EscudoComNome({ clube, invertido = false, compacto = false }) {
       </div>
       <div className="min-w-0">
         <div className={`font-bold text-slate-100 truncate ${compacto ? 'text-xs' : 'text-xs sm:text-sm'}`}>
-  {formatTeamName(clube.nome)}
-</div>
+          {formatTeamName(clube.nome)}
+        </div>
         {!compacto && <div className="text-[10px] font-semibold text-slate-400">{clube.sigla}</div>}
       </div>
     </div>
@@ -801,7 +798,6 @@ export default function App() {
 
   const estadoSalvo = useMemo(() => carregarEstadoInicial(), []);
 
-  // Estados principais
   const [mostrarAbertura, setMostrarAbertura] = useState(true);
   const [competidores, setCompetidores] = useState(
     Array.isArray(estadoSalvo?.competidores) && estadoSalvo.competidores.length > 0
@@ -810,29 +806,24 @@ export default function App() {
   );
   const [usuarioLogadoId, setUsuarioLogadoId] = useState(estadoSalvo?.usuarioLogadoId || null);
 
-  // Tela de Login / Cadastro / Recuperação de Senha
   const [modoAuth, setModoAuth] = useState('login');
   const [loginInput, setLoginInput] = useState('');
   const [senhaInput, setSenhaInput] = useState('');
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [erroAuth, setErroAuth] = useState('');
 
-  // Recuperação de Senha
   const [recuperarNome, setRecuperarNome] = useState('');
   const [recuperarNovaSenha, setRecuperarNovaSenha] = useState('');
   const [recuperarConfirmarSenha, setRecuperarConfirmarSenha] = useState('');
 
-  // Cadastro de Novo Competidor
   const [novoNome, setNovoNome] = useState('');
   const [novaSenha, setNovaSenha] = useState('');
   const [novoTelefone, setNovoTelefone] = useState('');
   const [novaFoto, setNovaFoto] = useState('');
 
-  // Navegação e Divisão ('A' | 'B' | 'PL')
   const [abaAtiva, setAbaAtiva] = useState('partidas');
   const [divisao, setDivisao] = useState('A');
 
-  // Dados do Campeonato
   const [partidas, setPartidas] = useState(() => ({
     A: Array.isArray(estadoSalvo?.partidas?.A) && estadoSalvo.partidas.A.length > 0 ? estadoSalvo.partidas.A : PARTIDAS_INICIAIS.A,
     B: Array.isArray(estadoSalvo?.partidas?.B) && estadoSalvo.partidas.B.length > 0 ? estadoSalvo.partidas.B : PARTIDAS_INICIAIS.B,
@@ -860,17 +851,14 @@ export default function App() {
   }));
   const [regras, setRegras] = useState(estadoSalvo?.regras || REGRAS_INICIAIS);
 
-  // Status da Nuvem Supabase
   const [nuvemAtiva, setNuvemAtiva] = useState(false);
   const sincronizouNuvemRef = useRef(false);
 
-  // Filtros e Modais
   const [rodadaSelecionada, setRodadaSelecionada] = useState(1);
   const [filtroDataPartidas] = useState('');
   const [agoraTimestamp, setAgoraTimestamp] = useState(Date.now());
   const [mensagemToast, setMensagemToast] = useState('');
 
-  // Gestão de Rodadas e Jogos (ADM)
   const [novaRodadaNumero, setNovaRodadaNumero] = useState(4);
   const [novaRodadaDataBase, setNovaRodadaDataBase] = useState('2027-05-08');
   const [novaRodadaHoraBase, setNovaRodadaHoraBase] = useState('16:00');
@@ -882,7 +870,6 @@ export default function App() {
     jogoDificil: false
   });
 
-  // Modal Incluir Jogo Adiado (ADM)
   const [modalJogoAdiadoAberto, setModalJogoAdiadoAberto] = useState(false);
   const [novoJogoRodada, setNovoJogoRodada] = useState(1);
   const [novoJogoData, setNovoJogoData] = useState('2027-05-12');
@@ -890,16 +877,23 @@ export default function App() {
   const [novoJogoMandante, setNovoJogoMandante] = useState('fla');
   const [novoJogoVisitante, setNovoJogoVisitante] = useState('pal');
 
-  // Edição de Regras (ADM)
   const [editandoRegrasAdm, setEditandoRegrasAdm] = useState(false);
   const [novaClausulaRegra, setNovaClausulaRegra] = useState('');
+
+  const normalizarTexto = (txt = '') =>
+    txt
+      .toString()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .replace(/\s+/g, ' ')
+      .toLowerCase();
 
   useEffect(() => {
     const timer = setInterval(() => setAgoraTimestamp(Date.now()), 15000);
     return () => clearInterval(timer);
   }, []);
 
-  // Atualiza status online do usuário logado a cada 25 segundos (se não estiver suspenso)
   useEffect(() => {
     if (!usuarioLogadoId) return;
 
@@ -918,7 +912,6 @@ export default function App() {
     return () => clearInterval(intervaloOnline);
   }, [usuarioLogadoId]);
 
-  // Busca estado inicial no Supabase quando configurado
   useEffect(() => {
     let ativo = true;
     async function carregarNuvem() {
@@ -929,11 +922,26 @@ export default function App() {
         setNuvemAtiva(true);
 
         if (dadosRemotos && typeof dadosRemotos === 'object' && Object.keys(dadosRemotos).length > 0) {
-          if (Array.isArray(dadosRemotos.usuarios) && dadosRemotos.usuarios.length > 0) {
-            setCompetidores(dadosRemotos.usuarios);
-          } else if (Array.isArray(dadosRemotos.competidores) && dadosRemotos.competidores.length > 0) {
-            setCompetidores(dadosRemotos.competidores);
+          const listaRemota =
+            Array.isArray(dadosRemotos.usuarios) && dadosRemotos.usuarios.length > 0
+              ? dadosRemotos.usuarios
+              : Array.isArray(dadosRemotos.competidores) && dadosRemotos.competidores.length > 0
+              ? dadosRemotos.competidores
+              : null;
+
+          if (listaRemota) {
+            setCompetidores((prevAtual) => {
+              const mapa = new Map();
+              [...USUARIOS_INICIAIS, ...listaRemota, ...prevAtual].forEach((u) => {
+                if (!u || !u.nome) return;
+                const chave = normalizarTexto(u.nome);
+                const anterior = mapa.get(chave);
+                mapa.set(chave, anterior ? { ...anterior, ...u } : u);
+              });
+              return Array.from(mapa.values());
+            });
           }
+
           if (dadosRemotos.partidas) {
             setPartidas((prev) => ({
               A: Array.isArray(dadosRemotos.partidas.A) && dadosRemotos.partidas.A.length > 0 ? dadosRemotos.partidas.A : prev.A,
@@ -988,7 +996,6 @@ export default function App() {
     };
   }, []);
 
-  // Salva localStorage e sincroniza com Supabase
   useEffect(() => {
     const payload = {
       competidores,
@@ -1097,23 +1104,6 @@ export default function App() {
     [partidas, divisao, rodadaSelecionada, agoraTimestamp]
   );
 
-  const statusPrazoSurpresas = useMemo(
-    () => verificarPrazoRodadaCBF(partidas[divisao], 1, agoraTimestamp),
-    [partidas, divisao, agoraTimestamp]
-  );
-
-  // ============================================================================
-  // AUTENTICAÇÃO
-  // ============================================================================
-  const normalizarTexto = (txt = '') =>
-    txt
-      .toString()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .trim()
-      .replace(/\s+/g, ' ')
-      .toLowerCase();
-
   const handleFazerLogin = (e) => {
     if (e && e.preventDefault) e.preventDefault();
     setErroAuth('');
@@ -1129,10 +1119,10 @@ export default function App() {
       Array.isArray(competidores) && competidores.length > 0 ? competidores : USUARIOS_INICIAIS;
 
     const encontrado = listaBusca.find(
-  (c) =>
-    (normalizarTexto(c.nome) === termo || (c.login && normalizarTexto(c.login) === termo)) &&
-    String(c.senha || '').trim() === senhaLimpa
-);
+      (c) =>
+        (normalizarTexto(c.nome) === termo || (c.login && normalizarTexto(c.login) === termo)) &&
+        String(c.senha || '').trim() === senhaLimpa
+    );
 
     if (!encontrado) {
       setErroAuth(
@@ -1165,7 +1155,7 @@ export default function App() {
     exibirToast(`Bem-vindo(a), ${encontrado.nome}!`);
   };
 
-  const handleCadastrarCompetidor = (e) => {
+  const handleCadastrarCompetidor = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
     setErroAuth('');
     const nomeLimpo = novoNome.trim().replace(/\s+/g, ' ');
@@ -1201,14 +1191,60 @@ export default function App() {
       ultimoAcesso: Date.now()
     };
 
-    setCompetidores((prev) => [...prev, novoComp]);
+    let listaAtualizada = [...competidores, novoComp];
+
+    if (SUPABASE_CONFIGURADO) {
+      try {
+        const remotos = await buscarEstadoSupabase();
+        const usuariosRemotos = Array.isArray(remotos?.usuarios)
+          ? remotos.usuarios
+          : Array.isArray(remotos?.competidores)
+          ? remotos.competidores
+          : [];
+
+        const mapaPorChave = new Map();
+        [...USUARIOS_INICIAIS, ...usuariosRemotos, ...listaAtualizada].forEach((u) => {
+          if (!u || !u.nome) return;
+          const chave = normalizarTexto(u.nome);
+          const existente = mapaPorChave.get(chave);
+          mapaPorChave.set(chave, existente ? { ...existente, ...u } : u);
+        });
+        listaAtualizada = Array.from(mapaPorChave.values());
+      } catch (err) {
+        console.error('Erro ao mesclar usuários remotos no cadastro:', err);
+      }
+    }
+
+    setCompetidores(listaAtualizada);
     setUsuarioLogadoId(novoComp.id);
     setAbaAtiva('partidas');
     setNovoNome('');
     setNovaSenha('');
     setNovoTelefone('');
     setNovaFoto('');
-    exibirToast(`Cadastro realizado! Bem-vindo ao Bolão, ${novoComp.nome}!`);
+
+    if (SUPABASE_CONFIGURADO) {
+      const payloadCompleto = {
+        usuarios: listaAtualizada,
+        competidores: listaAtualizada,
+        partidas,
+        placaresReais,
+        palpitesUsuarios,
+        palpitesRodadas: palpitesUsuarios,
+        surpresasUsuarios,
+        apostasSurpresas: surpresasUsuarios,
+        gabaritoOficial,
+        resultadosOficiais: gabaritoOficial,
+        regras
+      };
+      const salvou = await salvarEstadoSupabase(payloadCompleto);
+      if (salvou) {
+        setNuvemAtiva(true);
+        sincronizouNuvemRef.current = true;
+      }
+    }
+
+    exibirToast(`Cadastro realizado e fixado no Bolão, ${novoComp.nome}!`);
   };
 
   const handleRedefinirSenha = (e) => {
@@ -1288,9 +1324,6 @@ export default function App() {
     setAbaAtiva('partidas');
   };
 
-  // ============================================================================
-  // MANIPULAÇÃO DE PALPITES
-  // ============================================================================
   const atualizarPalpiteUsuario = (jogoId, lado, valor) => {
     if (!usuarioLogado) return;
     if (statusPrazoRodadaAtual.travado) {
@@ -1321,9 +1354,6 @@ export default function App() {
     });
   };
 
-  // ============================================================================
-  // MANIPULAÇÃO DE APOSTAS SURPRESAS
-  // ============================================================================
   const minhaApostaSurpresa = useMemo(() => {
     if (!usuarioLogado) {
       return {
@@ -1346,7 +1376,6 @@ export default function App() {
   }, [surpresasUsuarios, divisao, usuarioLogado]);
 
   const surpresaBloqueadaParaEdicao = agoraTimestamp > PRAZO_SURPRESAS_MS;
-  Boolean(minhaApostaSurpresa.travado) || statusPrazoSurpresas.travado;
 
   const atualizarMinhaSurpresa = (campo, valor, indice = null) => {
     if (!usuarioLogado || surpresaBloqueadaParaEdicao) return;
@@ -1383,73 +1412,67 @@ export default function App() {
   };
 
   const handleConfirmarETravarSurpresa = () => {
-  if (!usuarioLogado || surpresaBloqueadaParaEdicao) return;
-  const g4Ok = (minhaApostaSurpresa.g4 || []).filter(Boolean).length === 4;
-  const z4Ok = (minhaApostaSurpresa.z4 || []).filter(Boolean).length === 4;
-  const artOk = Boolean(minhaApostaSurpresa.artilheiroNome?.trim());
+    if (!usuarioLogado || surpresaBloqueadaParaEdicao) return;
+    const g4Ok = (minhaApostaSurpresa.g4 || []).filter(Boolean).length === 4;
+    const z4Ok = (minhaApostaSurpresa.z4 || []).filter(Boolean).length === 4;
+    const artOk = Boolean(minhaApostaSurpresa.artilheiroNome?.trim());
 
-  if (!g4Ok || !z4Ok || !artOk) {
-    exibirToast(
-      'Preencha os 4 clubes do G4, os 4 clubes do Z4 e o Artilheiro antes de enviar!'
-    );
-    return;
-  }
+    if (!g4Ok || !z4Ok || !artOk) {
+      exibirToast(
+        'Preencha os 4 clubes do G4, os 4 clubes do Z4 e o Artilheiro antes de enviar!'
+      );
+      return;
+    }
 
-  // Salva sem travar permanentemente (permite ajustes até 26/01/2027 às 23:59)
-  setSurpresasUsuarios((prev) => {
-    const divAtual = prev[divisao] || {};
-    const atual = divAtual[usuarioLogado.id] || minhaApostaSurpresa;
-    return {
-      ...prev,
-      [divisao]: {
-        ...divAtual,
-        [usuarioLogado.id]: { ...atual, travado: false, enviada: true }
-      }
-    };
-  });
-
-  const mensagemWhatsapp =
-    `Informo que o participante *${usuarioLogado.nome}* acabou de enviar/atualizar suas apostas surpresas (${tituloCompeticaoAtual}). ` +
-    `Esta aposta poderá ser ajustada até o dia 26/01/2027 até às 23:59. Desejamos sorte pela participação!`;
-
-  // Copia automaticamente para a área de transferência (fallback)
-  navigator.clipboard?.writeText(mensagemWhatsapp).catch(() => {});
-
-  // Abre automaticamente o WhatsApp com a mensagem pronta para o usuário apenas confirmar o envio no grupo
-  const urlGrupo = `https://wa.me/?text=${encodeURIComponent(mensagemWhatsapp)}`;
-  window.open(urlGrupo, '_blank', 'noopener,noreferrer');
-
-  const destinatarios = competidores
-    .filter((c) => c.id !== usuarioLogado.id)
-    .map((c) => {
-      const telBruto = (c.telefone || c.whatsapp || '').replace(/\D/g, '');
-      const telComDDI = telBruto
-        ? telBruto.startsWith('55')
-          ? telBruto
-          : `55${telBruto}`
-        : '';
+    setSurpresasUsuarios((prev) => {
+      const divAtual = prev[divisao] || {};
+      const atual = divAtual[usuarioLogado.id] || minhaApostaSurpresa;
       return {
-        id: c.id,
-        nome: c.nome,
-        telefoneFormatado: c.telefone || c.whatsapp || '',
-        urlWhatsapp: telComDDI
-          ? `https://wa.me/${telComDDI}?text=${encodeURIComponent(mensagemWhatsapp)}`
-          : ''
+        ...prev,
+        [divisao]: {
+          ...divAtual,
+          [usuarioLogado.id]: { ...atual, travado: false, enviada: true }
+        }
       };
     });
 
-  setNotificacaoWhatsappSurpresa({
-    participante: usuarioLogado.nome,
-    mensagem: mensagemWhatsapp,
-    destinatarios
-  });
+    const mensagemWhatsapp =
+      `Informo que o participante *${usuarioLogado.nome}* acabou de enviar/atualizar suas apostas surpresas (${tituloCompeticaoAtual}). ` +
+      `Esta aposta poderá ser ajustada até o dia 26/01/2027 até às 23:59. Desejamos sorte pela participação!`;
 
-  exibirToast('Apostas salvas! Abrindo o WhatsApp automaticamente com o aviso.');
-};
+    navigator.clipboard?.writeText(mensagemWhatsapp).catch(() => {});
 
-  // ============================================================================
-  // AÇÕES EXCLUSIVAS DO ADMINISTRADOR (ADM)
-  // ============================================================================
+    const urlGrupo = `https://wa.me/?text=${encodeURIComponent(mensagemWhatsapp)}`;
+    window.open(urlGrupo, '_blank', 'noopener,noreferrer');
+
+    const destinatarios = competidores
+      .filter((c) => c.id !== usuarioLogado.id)
+      .map((c) => {
+        const telBruto = (c.telefone || c.whatsapp || '').replace(/\D/g, '');
+        const telComDDI = telBruto
+          ? telBruto.startsWith('55')
+            ? telBruto
+            : `55${telBruto}`
+          : '';
+        return {
+          id: c.id,
+          nome: c.nome,
+          telefoneFormatado: c.telefone || c.whatsapp || '',
+          urlWhatsapp: telComDDI
+            ? `https://wa.me/${telComDDI}?text=${encodeURIComponent(mensagemWhatsapp)}`
+            : ''
+        };
+      });
+
+    setNotificacaoWhatsappSurpresa({
+      participante: usuarioLogado.nome,
+      mensagem: mensagemWhatsapp,
+      destinatarios
+    });
+
+    exibirToast('Apostas salvas! Abrindo o WhatsApp automaticamente com o aviso.');
+  };
+
   const handleIncluirJogoAdiado = (e) => {
     e.preventDefault();
     if (!isAdmin) return;
@@ -1700,9 +1723,6 @@ export default function App() {
     exibirToast(`Competidor "${alvo.nome}" excluído com sucesso.`);
   };
 
-  // ============================================================================
-  // CÁLCULO DO RANKING OFICIAL
-  // ============================================================================
   const rankingCalculado = useMemo(() => {
     const listaJogos = Array.isArray(partidas?.[divisao]) ? partidas[divisao] : [];
     const reaisDiv = placaresReais?.[divisao] || {};
@@ -1818,9 +1838,6 @@ export default function App() {
     [clubesAtuais, partidas, divisao, placaresReais]
   );
 
-  // ============================================================================
-  // EXPORTAÇÃO DE RELATÓRIO (IMAGEM PNG E PDF) NA ABA RANKING (SOMENTE ADM)
-  // ============================================================================
   const handleExportarRelatorioImagem = () => {
     const canvas = document.createElement('canvas');
     canvas.width = 1080;
@@ -1905,9 +1922,6 @@ export default function App() {
     exibirToast('Abrindo janela para salvar o relatório em PDF!');
   };
 
-  // ============================================================================
-  // TELA 1: ABERTURA OFICIAL COM BRASÃO 3D E MENSAGEM DE UNIÃO
-  // ============================================================================
   if (mostrarAbertura) {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden">
@@ -1953,9 +1967,6 @@ export default function App() {
     );
   }
 
-  // ============================================================================
-  // TELA 2: LOGIN, CADASTRO E RECUPERAÇÃO DE SENHA
-  // ============================================================================
   if (!usuarioLogado) {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-4 relative overflow-hidden">
@@ -2206,9 +2217,6 @@ export default function App() {
     );
   }
 
-  // ============================================================================
-  // TELA 3: APLICATIVO PRINCIPAL LOGADO
-  // ============================================================================
   const jogosDaDivisao = Array.isArray(partidas?.[divisao]) ? partidas[divisao] : [];
   const rodadasDisponiveisDivisao = [...new Set(jogosDaDivisao.map((p) => Number(p.rodada || 1)))].sort(
     (a, b) => a - b
@@ -2443,7 +2451,7 @@ export default function App() {
                         : `Simulações Abertas • Minhas Apostas (${usuarioLogado.nome})`}
                     </span>
                     <span className="text-[11px] font-bold text-amber-300">
-                      • {tituloCompeticaoAtual}
+                      - {tituloCompeticaoAtual}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-300">
@@ -2710,7 +2718,7 @@ export default function App() {
                   {surpresaBloqueadaParaEdicao ? (
                     <>
                       <Lock className="w-3.5 h-3.5" />
-                      Enviada e Travada (Inalterável)
+                      Encerrada em {PRAZO_SURPRESAS_TEXTO}
                     </>
                   ) : (
                     <>
@@ -2866,8 +2874,8 @@ export default function App() {
                     onClick={handleConfirmarETravarSurpresa}
                     className="px-5 py-3 rounded-2xl bg-gradient-to-r from-purple-500 to-amber-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg hover:brightness-110 transition flex items-center gap-2"
                   >
-                    <Lock className="w-4 h-4" />
-                    Enviar e Travar Apostas Surpresas
+                    <Save className="w-4 h-4" />
+                    Salvar e Enviar Aviso (Editável até 26/01)
                   </button>
                 </div>
               )}
@@ -2966,12 +2974,12 @@ export default function App() {
                           </div>
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              ap?.travado
+                              ap?.enviada || ap?.travado
                                 ? 'bg-emerald-500/20 text-emerald-300'
                                 : 'bg-slate-800 text-slate-400'
                             }`}
                           >
-                            {ap?.travado ? 'Enviada' : 'Pendente'}
+                            {ap?.enviada || ap?.travado ? 'Enviada' : 'Pendente'}
                           </span>
                         </div>
                         {ap ? (
