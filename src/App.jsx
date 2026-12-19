@@ -1165,6 +1165,12 @@ export default function App() {
               PL: {
                 ...PLACARES_INICIAIS_PL,
                 ...(dadosRemotos.placaresReais.PL || prev.PL)
+              ,
+                "PL-r16-j1": { mandante: 1, visitante: 4 },
+                "PL-r16-j2": { mandante: 1, visitante: 1 },
+                "PL-r16-j3": { mandante: 3, visitante: 0 },
+                "PL-r16-j4": { mandante: 2, visitante: 1 },
+                "PL-r16-j5": { mandante: 2, visitante: 1 }
               }
             }));
           }
