@@ -2633,13 +2633,12 @@ useEffect(() => {
 const placarExibicaoMandante =
   divisao === "PL" && placarReal?.mandante !== undefined && placarReal?.mandante !== ""
     ? placarReal.mandante
-    : palpiteAtual?.mandante ?? "-";
+    : meuPalpite?.mandante ?? "-";
 
 const placarExibicaoVisitante =
   divisao === "PL" && placarReal?.visitante !== undefined && placarReal?.visitante !== ""
     ? placarReal.visitante
-    : palpiteAtual?.visitante ?? "-";
-                const resultadoCalculado = calcularPontosPartida(meuPalpite, placarReal, jogo, regras);
+    : meuPalpite?.visitante ?? "-";
 
                 return (
                   <div
@@ -2702,13 +2701,13 @@ const placarExibicaoVisitante =
                       </div>
                     </div>
 
-                    {divisao === "PL" && (() => {
+                   {divisao === "PL" && (() => {
   const ev = eventosAoVivoPL?.[jogo?.id] || {};
   const gols = Array.isArray(ev?.gols) ? ev.gols : [];
   const real = placaresReais?.PL?.[jogo?.id] || {};
   const posseMandante = ev?.posseMandante ?? ev?.pctMandante ?? null;
   const posseVisitante = ev?.posseVisitante ?? ev?.pctVisitante ?? null;
-  const palpiteExibicaoPL = mapaPL?.[compId]?.[jogo?.id] || {};
+  const palpiteExibicaoPL = meuPalpite || {};
 
   return (
     <div className="mt-2.5 rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-2 text-[11px]">
@@ -2720,7 +2719,7 @@ const placarExibicaoVisitante =
             <span className="text-slate-200 font-medium truncate">
               {gols
                 .map((g) => {
-                  const sigla = g?.sigla || (g?.time === "mandante" ? jogo.mandante?.sigla : jogo.visitante?.sigla) || "";
+                  const sigla = g?.sigla || (g?.time === "mandante" ? mandante?.sigla : visitante?.sigla) || "";
                   const min = g?.minuto ? `${g.minuto}'` : "";
                   return `${g?.jogador || "Gol"} ${min}${sigla ? ` (${sigla})` : ""}`.trim();
                 })
@@ -2731,10 +2730,10 @@ const placarExibicaoVisitante =
           )}
         </div>
 
-        <span className="font-bold text-amber-300 tabular-nums whitespace-nowrap">
+       <span className="font-bold text-amber-300 tabular-nums whitespace-nowrap">
           {posseMandante !== null && posseVisitante !== null
             ? `${posseMandante}% × ${posseVisitante}%`
-            : `${jogo.mandante?.sigla || "MAN"} -% × -% ${jogo.visitante?.sigla || "VIS"}`}
+            : `${mandante?.sigla || "MAN"} -% × -% ${visitante?.sigla || "VIS"}`}
         </span>
       </div>
 
@@ -2742,7 +2741,13 @@ const placarExibicaoVisitante =
       <div className="flex items-center justify-start gap-2 pt-1.5 border-t border-slate-800/80">
         <span className="text-slate-400 font-semibold">Seu palpite:</span>
         <span className="font-black text-sky-300 tabular-nums">
-          {palpiteExibicaoPL?.mandante ?? "-"} x {palpiteExibicaoPL?.visitante ?? "-"}
+          {palpiteExibicaoPL?.mandante !== "" && palpiteExibicaoPL?.mandante !== undefined
+            ? palpiteExibicaoPL.mandante
+            : "-"}{" "}
+          x{" "}
+          {palpiteExibicaoPL?.visitante !== "" && palpiteExibicaoPL?.visitante !== undefined
+            ? palpiteExibicaoPL.visitante
+            : "-"}
         </span>
       </div>
     </div>
