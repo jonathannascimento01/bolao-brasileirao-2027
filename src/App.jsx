@@ -2590,15 +2590,6 @@ export default function App() {
           <section className="max-w-5xl mx-auto px-3 sm:px-6 mt-3">
             <div className="rounded-2xl border border-amber-400/30 bg-slate-950/85 p-3.5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-emerald-300 border border-emerald-400/40">
-                    <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                    Premier League Ao Vivo
-                  </span>
-                  <span className="text-xs text-slate-300">
-                    Placar oficial em cima • Seu palpite logo abaixo
-                  </span>
-                </div>
                 {isAdmin && (
                   <span className="text-[11px] font-semibold text-amber-300">
                     Modo ADM (fora do ranking)
