@@ -2819,7 +2819,72 @@ export default function App() {
                       <div className="flex-1 min-w-0 flex justify-end">
                         <EscudoComNome clube={visitante} invertido />
                       </div>
+                    
+              {/* Resumo ao vivo + marcadores + palpite (apenas Premier League, sem ocultar comandos) */}
+              {divisao === 'PL' && (() => {
+                const chave = jogo?.chave || `${jogo?.rodada || rodadaAtivaReal || 1}_${jogo?.id}`;
+                const ev = eventosAoVivoPL?.[jogo?.id] || eventosAoVivoPL?.[chave] || {};
+                const gols = Array.isArray(ev?.gols) ? ev.gols : [];
+                const real = placaresReais?.PL?.[jogo?.id] || placaresReais?.PL?.[chave] || {};
+                const mapaPL = palpitesUsuarios?.PL || {};
+                const compId = usuarioLogado?.id || usuarioLogado?.login || usuarioLogado?.nome;
+                const meuPalpite = isAdmin
+                  ? null
+                  : (mapaPL?.[compId]?.[chave] || mapaPL?.[compId]?.[jogo?.id] || mapaPL?.[chave] || mapaPL?.[jogo?.id] || {});
+                const palpitesCompetidores = competidoresFiltrados.map((comp) => {
+                  const idC = comp?.id || comp?.login || comp?.nome;
+                  const pC = mapaPL?.[idC]?.[chave] || mapaPL?.[idC]?.[jogo?.id] || {};
+                  const sigla = (comp?.nome || comp?.login || 'C').slice(0, 2).toUpperCase();
+                  return { id: idC, sigla, m: pC?.mandante ?? '-', v: pC?.visitante ?? '-' };
+                });
+
+                return (
+                  <div className="mt-2 rounded-xl border border-slate-800 bg-slate-950/80 p-2.5 space-y-1.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-emerald-300">
+                        {ev?.status || 'AO VIVO'} {ev?.minuto ? `• ${ev.minuto}'` : ''}
+                      </span>
+                      <span className="font-black text-amber-300 tabular-nums">
+                        Ao vivo: {(real?.mandante ?? '-')} x {(real?.visitante ?? '-')}
+                      </span>
                     </div>
+
+                    {gols.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {gols.map((g, i) => (
+                          <span
+                            key={i}
+                            className="rounded bg-slate-900 px-1.5 py-0.5 text-[10px] text-slate-200 border border-slate-700"
+                          >
+                            ⚽ {g?.jogador} {g?.minuto ? `${g.minuto}'` : ''}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80">
+                      <span className="text-slate-400 font-semibold">Seu palpite:</span>
+                      {isAdmin ? (
+                        <div className="flex flex-wrap gap-1">
+                          {palpitesCompetidores.map((p) => (
+                            <span
+                              key={p.id}
+                              className="rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-black text-sky-300 border border-slate-700 tabular-nums"
+                            >
+                              {p.sigla}: {p.m}x{p.v}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="font-black text-sky-300 tabular-nums">
+                          {(meuPalpite?.mandante ?? '-')} x {(meuPalpite?.visitante ?? '-')}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
+</div>
 
                     {placarReal &&
                       ehPlacarPreenchido(placarReal.mandante) &&
