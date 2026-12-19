@@ -565,6 +565,13 @@ function calcularPontosSurpresas(aposta, gabarito, regras) {
   return { total, alvos, aleatorios };
 }
 
+const ehCompetidorElegivel = (u) => {
+  if (!u) return false;
+  if (u.isAdmin === true || u.naoCompetidor === true) return false;
+  const role = String(u.role || u.perfil || '').toLowerCase();
+  return role !== 'admin' && role !== 'adm';
+};
+
 function calcularTabelaClassificacao(clubes, partidasDivisao, placaresReaisDivisao) {
   const mapa = {};
   clubes.forEach((c) => {
@@ -973,6 +980,7 @@ export default function App() {
     B: estadoSalvo?.placaresReais?.B || {},
     PL: estadoSalvo?.placaresReais?.PL || {}
   }));
+  const [eventosAoVivoPL, setEventosAoVivoPL] = useState(() => estadoSalvo?.eventosAoVivoPL || {});
   const [palpitesUsuarios, setPalpitesUsuarios] = useState(() => ({
     A: estadoSalvo?.palpitesUsuarios?.A || {},
     B: estadoSalvo?.palpitesUsuarios?.B || {},
@@ -2106,7 +2114,7 @@ export default function App() {
   };
 
   if (mostrarAbertura) {
-  const competidoresFiltrados = Array.isArray(competidores) ? competidores.filter(Boolean) : [];
+  const competidoresFiltrados = Array.isArray(competidores) ? competidores.filter(ehCompetidorElegivel) : [];
 
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden">
@@ -2153,7 +2161,7 @@ export default function App() {
   }
 
   if (!usuarioLogado) {
-  const competidoresFiltrados = Array.isArray(competidores) ? competidores.filter(Boolean) : [];
+  const competidoresFiltrados = Array.isArray(competidores) ? competidores.filter(ehCompetidorElegivel) : [];
 
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-4 relative overflow-hidden">
@@ -2429,7 +2437,7 @@ export default function App() {
     ...(isAdmin ? [{ id: 'pontuacao', label: 'Pontuação', icon: Hash }] : []),
     { id: 'regras', label: 'Regras', icon: Settings }
   ];
-  const competidoresFiltrados = Array.isArray(competidores) ? competidores.filter(Boolean) : [];
+  const competidoresFiltrados = Array.isArray(competidores) ? competidores.filter(ehCompetidorElegivel) : [];
 
 
   return (
