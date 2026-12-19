@@ -2696,9 +2696,9 @@ const compId = usuarioLogado?.id;
 const palpiteExibicaoPL = isAdmin
   ? null
   : mapaPL?.[compId]?.[jogo?.id] || {};
-                            mapaPL?.[compId]?.[chave] ||
+                            ||
                             mapaPL?.[jogo?.id] ||
-                            mapaPL?.[chave] ||
+                            ||
                             {};
                         const palpitesCompetidores = competidoresFiltrados.map((comp) => {
                           const idC = comp?.id || comp?.login || comp?.nome;
