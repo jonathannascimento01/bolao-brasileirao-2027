@@ -3510,7 +3510,28 @@ export default function App() {
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={dadosGraficoEvolucao}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                        <XAxis dataKey="rodada" stroke="#94a3b8" fontSize={11} />
+                        <XAxis
+  dataKey="rodada"
+  stroke="#94a3b8"
+  fontSize={11}
+  ticks={
+    divisao === "PL"
+      ? [
+          "Rodada 17",
+          "Rodada 19",
+          "Rodada 21",
+          "Rodada 23",
+          "Rodada 25",
+          "Rodada 27",
+          "Rodada 29",
+          "Rodada 31",
+          "Rodada 33",
+          "Rodada 35",
+          "Rodada 38"
+        ]
+      : undefined
+  }
+/>
                         <YAxis stroke="#94a3b8" fontSize={11} />
                         <Tooltip
                           contentStyle={{
