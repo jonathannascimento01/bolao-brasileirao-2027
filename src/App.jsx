@@ -2155,6 +2155,27 @@ export default function App() {
       PL: { ...(prev?.PL || {}), ...oficiaisR16 }
     }));
 
+    setPartidas((prev) => {
+      const oficiaisPartidasR16 = [
+        { id: "PL-r16-j1", rodada: 16, data: "2026-12-19", hora: "09:30", mandanteId: "bre", visitanteId: "new", jogoDificil: true, bonusExtra: 3, adiado: false },
+        { id: "PL-r16-j2", rodada: 16, data: "2026-12-19", hora: "12:00", mandanteId: "bou", visitanteId: "cov", jogoDificil: false, bonusExtra: 0, adiado: false },
+        { id: "PL-r16-j3", rodada: 16, data: "2026-12-19", hora: "12:00", mandanteId: "lee", visitanteId: "ful", jogoDificil: false, bonusExtra: 0, adiado: false },
+        { id: "PL-r16-j4", rodada: 16, data: "2026-12-19", hora: "12:00", mandanteId: "mci", visitanteId: "hul", jogoDificil: true, bonusExtra: 3, adiado: false },
+        { id: "PL-r16-j5", rodada: 16, data: "2026-12-19", hora: "14:30", mandanteId: "liv", visitanteId: "tot", jogoDificil: true, bonusExtra: 3, adiado: false },
+        { id: "PL-r16-j6", rodada: 16, data: "2026-12-20", hora: "11:00", mandanteId: "bha", visitanteId: "ips", jogoDificil: false, bonusExtra: 0, adiado: false },
+        { id: "PL-r16-j7", rodada: 16, data: "2026-12-20", hora: "11:00", mandanteId: "nfo", visitanteId: "eve", jogoDificil: false, bonusExtra: 0, adiado: false },
+        { id: "PL-r16-j8", rodada: 16, data: "2026-12-20", hora: "11:00", mandanteId: "sun", visitanteId: "cry", jogoDificil: false, bonusExtra: 0, adiado: false },
+        { id: "PL-r16-j9", rodada: 16, data: "2026-12-20", hora: "13:30", mandanteId: "ars", visitanteId: "mun", jogoDificil: true, bonusExtra: 3, adiado: false },
+        { id: "PL-r16-j10", rodada: 16, data: "2026-12-21", hora: "17:00", mandanteId: "che", visitanteId: "avl", jogoDificil: true, bonusExtra: 3, adiado: false }
+      ];
+      const listaAtual = Array.isArray(prev?.PL) ? prev.PL : [];
+      const novaPL = listaAtual.map((j) => {
+        const sub = oficiaisPartidasR16.find((o) => o.id === j.id);
+        return sub || j;
+      });
+      return { ...prev, PL: novaPL };
+    });
+
     setEventosAoVivoPL((prev) => ({
       ...prev,
       "PL-r16-j1": { status: "ENCERRADO" },
