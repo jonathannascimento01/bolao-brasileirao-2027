@@ -2674,7 +2674,8 @@ export default function App() {
     { id: "tabela", label: "Tabela", icon: Trophy },
     { id: "surpresas", label: "Surpresas", icon: Sparkles },
     { id: "ranking", label: "Ranking", icon: BarChart3 },
-    ...(isAdmin ? [{ id: "pontuacao", label: "Pontuação", icon: Hash }, { id: "historico", label: "Histórico", icon: Hash }] : []),
+    ...(isAdmin ? [{ id: "pontuacao", label: "Pontuação", icon: Hash }] : []),
+    { id: "historico", label: "Histórico", icon: Hash },
     { id: "regras", label: "Regras", icon: Settings }
   ];
   const competidoresFiltrados = Array.isArray(competidores) ? competidores.filter(ehCompetidorElegivel) : [];
@@ -4172,7 +4173,7 @@ export default function App() {
           </div>
         )}
 
-        {abaAtiva === "historico" && isAdmin && (() => {
+        {abaAtiva === "historico" && (() => {
           const jogosDivisao = Array.isArray(partidas?.[divisao]) ? partidas[divisao] : [];
           const rodadasDisponiveis = Array.from(new Set(jogosDivisao.map((j) => Number(j.rodada)).filter(Boolean))).sort((a, b) => a - b);
           const jogosFiltradosHist = jogosDivisao.filter((j) => {
@@ -4180,39 +4181,46 @@ export default function App() {
             if (filtroHistRodada === "ATUAL") return Number(j.rodada) === Number(rodadaSelecionada);
             return Number(j.rodada) === Number(filtroHistRodada);
           });
-          const compsAlvoHist =
-            filtroHistCompetidor === "TODOS"
-              ? competidoresFiltrados
-              : competidoresFiltrados.filter((c) => c.id === filtroHistCompetidor);
+          const compsAlvoHist = isAdmin
+            ? (filtroHistCompetidor === "TODOS"
+                ? competidoresFiltrados
+                : competidoresFiltrados.filter((c) => c.id === filtroHistCompetidor))
+            : competidoresFiltrados.filter((c) => c.id === usuarioLogadoId);
 
           return (
             <div className="space-y-4">
               <div className="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-base sm:text-lg font-black text-white">Histórico de Jogos & Palpites (ADM)</h2>
+                    <h2 className="text-base sm:text-lg font-black text-white">
+                      {isAdmin ? "Histórico de Jogos & Palpites (ADM)" : "Meu Histórico de Jogos & Palpites"}
+                    </h2>
                     <p className="text-xs text-slate-400">
-                      Visualize os palpites, placares oficiais e pontuação por competidor ({tituloCompeticaoAtual}).
+                      {isAdmin
+                        ? `Visualize os palpites, placares oficiais e pontuação por competidor (${tituloCompeticaoAtual}).`
+                        : `Acompanhe seus palpites, placares oficiais e pontuação (${tituloCompeticaoAtual}).`}
                     </p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-400 mb-1 uppercase">Filtrar por competidor</label>
-                    <select
-                      value={filtroHistCompetidor}
-                      onChange={(e) => setFiltroHistCompetidor(e.target.value)}
-                      className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-white focus:border-emerald-400 focus:outline-none"
-                    >
-                      <option value="TODOS">Todos os competidores</option>
-                      {competidoresFiltrados.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.nome} ({obterIniciais(c.nome)})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                <div className={`grid grid-cols-1 ${isAdmin ? "sm:grid-cols-2" : ""} gap-3`}>
+                  {isAdmin && (
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-400 mb-1 uppercase">Filtrar por competidor</label>
+                      <select
+                        value={filtroHistCompetidor}
+                        onChange={(e) => setFiltroHistCompetidor(e.target.value)}
+                        className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-white focus:border-emerald-400 focus:outline-none"
+                      >
+                        <option value="TODOS">Todos os competidores</option>
+                        {competidoresFiltrados.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.nome} ({obterIniciais(c.nome)})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
 
                   <div>
                     <label className="block text-[11px] font-bold text-slate-400 mb-1 uppercase">Filtrar por rodada</label>
