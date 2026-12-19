@@ -2289,48 +2289,53 @@ export default function App() {
     ctx.fillText("BOLÃO DOS AMIGOS • EDIÇÃO ESPECIAL 10 ANOS", 60, 80);
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 42px sans-serif";
-    ctx.fillText(`Relatório Oficial & Desempenho • ${tituloCompeticaoAtual}`, 60, 135);
+    ctx.font = "bold 32px sans-serif";
+    ctx.fillText(`Relatório Oficial & Desempenho • ${tituloCompeticaoAtual}`, 60, 135, 960);
 
     ctx.fillStyle = "#94a3b8";
-    ctx.font = "22px sans-serif";
-    ctx.fillText(`Gerado em ${new Date().toLocaleString("pt-BR")} • Rodada ${rodadaSelecionada}`, 60, 175);
+    ctx.font = "20px sans-serif";
+    ctx.fillText(`Gerado em ${new Date().toLocaleString("pt-BR")} • Rodada ${rodadaSelecionada}`, 60, 172, 960);
 
-    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-    ctx.fillRect(60, 215, 960, 620);
+    const alturaClassificacao = Math.max(180, 110 + rankingCalculado.length * 60);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+    ctx.fillRect(60, 205, 960, alturaClassificacao);
 
     ctx.fillStyle = "#34d399";
-    ctx.font = "bold 26px sans-serif";
-    ctx.fillText("CLASSIFICAÇÃO GERAL DOS COMPETIDORES", 90, 265);
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText("CLASSIFICAÇÃO GERAL DOS COMPETIDORES", 90, 250);
 
     rankingCalculado.forEach((comp, idx) => {
-      const y = 325 + idx * 68;
+      const y = 305 + idx * 60;
       ctx.fillStyle = idx === 0 ? "#fbbf24" : "#e2e8f0";
-      ctx.font = "bold 26px sans-serif";
-      ctx.fillText(`${idx + 1}º  ${comp.nome} (${obterIniciais(comp.nome)})`, 90, y);
+      ctx.font = "bold 24px sans-serif";
+      ctx.fillText(`${idx + 1}º  ${comp.nome} (${obterIniciais(comp.nome)})`, 90, y, 540);
 
       ctx.fillStyle = "#34d399";
-      ctx.fillText(`${comp.totalPontos} pts`, 700, y);
+      ctx.fillText(`${comp.totalPontos} pts`, 660, y);
 
       ctx.fillStyle = "#94a3b8";
-      ctx.font = "20px sans-serif";
-      ctx.fillText(`Exatos: ${comp.exatos} | Casad.: ${comp.casadinhas}`, 820, y);
+      ctx.font = "19px sans-serif";
+      ctx.fillText(`Exatos: ${comp.exatos} | Casad.: ${comp.casadinhas}`, 785, y, 210);
     });
 
-    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-    ctx.fillRect(60, 870, 960, 400);
+    const yGrafico = 205 + alturaClassificacao + 35;
+    const listaGrafico = rankingCalculado.slice(0, 6);
+    const alturaGrafico = Math.max(160, 95 + listaGrafico.length * 48);
+
+    ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+    ctx.fillRect(60, yGrafico, 960, alturaGrafico);
     ctx.fillStyle = "#fbbf24";
     ctx.font = "bold 24px sans-serif";
-    ctx.fillText(`EVOLUÇÃO ACUMULADA ATÉ A RODADA ${rodadaSelecionada}`, 90, 920);
+    ctx.fillText(`EVOLUÇÃO ACUMULADA ATÉ A RODADA ${rodadaSelecionada}`, 90, yGrafico + 48);
 
     const maxPts = Math.max(10, ...rankingCalculado.map((c) => c.totalPontos));
-    rankingCalculado.slice(0, 6).forEach((comp, idx) => {
-      const y = 975 + idx * 46;
+    listaGrafico.forEach((comp, idx) => {
+      const y = yGrafico + 100 + idx * 46;
       ctx.fillStyle = "#e2e8f0";
       ctx.font = "bold 20px sans-serif";
       ctx.fillText(obterIniciais(comp.nome), 90, y);
 
-      const largura = Math.max(20, (comp.totalPontos / maxPts) * 680);
+      const largura = Math.max(20, (comp.totalPontos / maxPts) * 650);
       ctx.fillStyle = idx === 0 ? "#fbbf24" : "#10b981";
       ctx.fillRect(170, y - 18, largura, 24);
 
