@@ -1006,6 +1006,8 @@ export default function App() {
 
   const [abaAtiva, setAbaAtiva] = useState("partidas");
   const [divisao, setDivisao] = useState("A");
+  const [filtroHistCompetidor, setFiltroHistCompetidor] = useState("TODOS");
+  const [filtroHistRodada, setFiltroHistRodada] = useState("ATUAL");
 
   useEffect(() => {
     try {
@@ -2672,7 +2674,7 @@ export default function App() {
     { id: "tabela", label: "Tabela", icon: Trophy },
     { id: "surpresas", label: "Surpresas", icon: Sparkles },
     { id: "ranking", label: "Ranking", icon: BarChart3 },
-    ...(isAdmin ? [{ id: "pontuacao", label: "Pontuação", icon: Hash }] : []),
+    ...(isAdmin ? [{ id: "pontuacao", label: "Pontuação", icon: Hash }, { id: "historico", label: "Histórico", icon: Hash }] : []),
     { id: "regras", label: "Regras", icon: Settings }
   ];
   const competidoresFiltrados = Array.isArray(competidores) ? competidores.filter(ehCompetidorElegivel) : [];
@@ -4169,6 +4171,140 @@ export default function App() {
             </div>
           </div>
         )}
+
+        {abaAtiva === "historico" && isAdmin && (() => {
+          const jogosDivisao = Array.isArray(partidas?.[divisao]) ? partidas[divisao] : [];
+          const rodadasDisponiveis = Array.from(new Set(jogosDivisao.map((j) => Number(j.rodada)).filter(Boolean))).sort((a, b) => a - b);
+          const jogosFiltradosHist = jogosDivisao.filter((j) => {
+            if (filtroHistRodada === "TODAS") return true;
+            if (filtroHistRodada === "ATUAL") return Number(j.rodada) === Number(rodadaSelecionada);
+            return Number(j.rodada) === Number(filtroHistRodada);
+          });
+          const compsAlvoHist =
+            filtroHistCompetidor === "TODOS"
+              ? competidoresFiltrados
+              : competidoresFiltrados.filter((c) => c.id === filtroHistCompetidor);
+
+          return (
+            <div className="space-y-4">
+              <div className="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-base sm:text-lg font-black text-white">Histórico de Jogos & Palpites (ADM)</h2>
+                    <p className="text-xs text-slate-400">
+                      Visualize os palpites, placares oficiais e pontuação por competidor ({tituloCompeticaoAtual}).
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-400 mb-1 uppercase">Filtrar por competidor</label>
+                    <select
+                      value={filtroHistCompetidor}
+                      onChange={(e) => setFiltroHistCompetidor(e.target.value)}
+                      className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-white focus:border-emerald-400 focus:outline-none"
+                    >
+                      <option value="TODOS">Todos os competidores</option>
+                      {competidoresFiltrados.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.nome} ({obterIniciais(c.nome)})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-400 mb-1 uppercase">Filtrar por rodada</label>
+                    <select
+                      value={filtroHistRodada}
+                      onChange={(e) => setFiltroHistRodada(e.target.value)}
+                      className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-white focus:border-emerald-400 focus:outline-none"
+                    >
+                      <option value="ATUAL">Rodada atual ({rodadaSelecionada})</option>
+                      <option value="TODAS">Todas as rodadas</option>
+                      {rodadasDisponiveis.map((r) => (
+                        <option key={r} value={String(r)}>
+                          Rodada {r}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead className="bg-slate-950/90 text-slate-400 uppercase text-[10px] tracking-wider">
+                      <tr>
+                        <th className="py-3 px-3">Rodada</th>
+                        <th className="py-3 px-3">Confronto</th>
+                        <th className="py-3 px-3 text-center">Oficial</th>
+                        <th className="py-3 px-3">Competidor</th>
+                        <th className="py-3 px-3 text-center">Palpite</th>
+                        <th className="py-3 px-3 text-right">Pts</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/80">
+                      {jogosFiltradosHist.length === 0 || compsAlvoHist.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="py-8 px-4 text-center text-slate-400">
+                            Nenhum registro encontrado para os filtros selecionados.
+                          </td>
+                        </tr>
+                      ) : (
+                        jogosFiltradosHist.flatMap((jogo) => {
+                          const real = gabaritoOficial?.[divisao]?.[jogo.id];
+                          const temReal = real && ehPlacarPreenchido(real.mandante) && ehPlacarPreenchido(real.visitante);
+                          const mand = obterClubePorId(divisao, jogo.mandanteId);
+                          const vist = obterClubePorId(divisao, jogo.visitanteId);
+                          return compsAlvoHist.map((comp) => {
+                            const palp = palpites?.[divisao]?.[comp.id]?.[jogo.id];
+                            const temPalp = palp && ehPlacarPreenchido(palp.mandante) && ehPlacarPreenchido(palp.visitante);
+                            const res = temReal && temPalp ? calcularPontosPartida(palp, real, jogo, regras) : { pontos: 0, tipo: "pendente" };
+                            return (
+                              <tr key={`${jogo.id}-${comp.id}`} className="hover:bg-slate-800/40">
+                                <td className="py-2.5 px-3 text-slate-400 whitespace-nowrap">R{jogo.rodada}</td>
+                                <td className="py-2.5 px-3 text-white font-semibold whitespace-nowrap">
+                                  {mand?.nomeCurto || mand?.nome || jogo.mandanteId} × {vist?.nomeCurto || vist?.nome || jogo.visitanteId}
+                                </td>
+                                <td className="py-2.5 px-3 text-center font-black text-emerald-300 tabular-nums whitespace-nowrap">
+                                  {temReal ? `${real.mandante} - ${real.visitante}` : "-"}
+                                </td>
+                                <td className="py-2.5 px-3 text-slate-200 whitespace-nowrap">
+                                  {comp.nome} <span className="text-slate-500">({obterIniciais(comp.nome)})</span>
+                                </td>
+                                <td className="py-2.5 px-3 text-center font-bold text-sky-300 tabular-nums whitespace-nowrap">
+                                  {temPalp ? `${palp.mandante} x ${palp.visitante}` : "-"}
+                                </td>
+                                <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                                  <span
+                                    className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-black ${
+                                      res.tipo === "exato"
+                                        ? "bg-amber-400/20 text-amber-300"
+                                        : res.tipo === "casadinha"
+                                        ? "bg-emerald-500/20 text-emerald-300"
+                                        : res.pontos > 0
+                                        ? "bg-sky-500/20 text-sky-300"
+                                        : "bg-slate-800 text-slate-400"
+                                    }`}
+                                  >
+                                    {temReal ? `+${res.pontos} pts` : "Pendente"}
+                                  </span>
+                                </td>
+                              </tr>
+                            );
+                          });
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {abaAtiva === "regras" && (
           <div className="space-y-4">
