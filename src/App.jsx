@@ -2586,6 +2586,86 @@ export default function App() {
           </div>
         </div>
       </header>
+        {divisao === 'PL' && (
+          <section className="max-w-5xl mx-auto px-3 sm:px-6 mt-3">
+            <div className="rounded-2xl border border-amber-400/30 bg-slate-950/85 p-3.5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-emerald-300 border border-emerald-400/40">
+                    <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                    Premier League Ao Vivo
+                  </span>
+                  <span className="text-xs text-slate-300">
+                    Placar oficial em cima • Seu palpite logo abaixo
+                  </span>
+                </div>
+                {isAdmin && (
+                  <span className="text-[11px] font-semibold text-amber-300">
+                    Modo ADM (fora do ranking)
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {(partidas?.PL || []).map((jogo) => {
+                  const chave = jogo.chave || `${jogo.rodada || 1}_${jogo.id}`;
+                  const real = placaresReais?.PL?.[jogo.id] || placaresReais?.PL?.[chave] || {};
+                  const palpite =
+                    palpitesUsuarios?.PL?.[usuarioLogado?.id]?.[chave] ||
+                    palpitesUsuarios?.PL?.[chave] ||
+                    palpitesUsuarios?.PL?.[jogo.id] ||
+                    {};
+                  const evento = eventosAoVivoPL?.[jogo.id] || eventosAoVivoPL?.[chave] || {};
+                  const gols = Array.isArray(evento.gols) ? evento.gols : [];
+
+                  return (
+                    <div
+                      key={jogo.id || chave}
+                      className="rounded-xl border border-slate-800 bg-slate-900/85 p-3 space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs sm:text-sm font-black text-white truncate">
+                          {jogo.mandanteNome || jogo.mandante}
+                        </span>
+                        <div className="flex flex-col items-center shrink-0">
+                          <span className="text-sm sm:text-base font-black text-amber-300 tabular-nums">
+                            {(real.mandante ?? '-')} x {(real.visitante ?? '-')}
+                          </span>
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                            {evento.status || 'AO VIVO'} {evento.minuto ? `• ${evento.minuto}'` : ''}
+                          </span>
+                        </div>
+                        <span className="text-xs sm:text-sm font-black text-white text-right truncate">
+                          {jogo.visitanteNome || jogo.visitante}
+                        </span>
+                      </div>
+
+                      {gols.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 text-[11px] text-slate-200">
+                          {gols.map((g, i) => (
+                            <span
+                              key={i}
+                              className="rounded-md bg-slate-800/90 px-2 py-0.5 border border-slate-700"
+                            >
+                              ⚽ {g.jogador} {g.minuto ? `${g.minuto}'` : ''} ({g.lado === 'V' ? 'FOR' : 'CASA'})
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between rounded-lg bg-slate-950/90 px-3 py-1.5 border border-slate-800 text-xs">
+                        <span className="text-slate-400 font-semibold">Seu palpite:</span>
+                        <span className="font-black text-sky-300 tabular-nums">
+                          {(palpite.mandante ?? '-')} x {(palpite.visitante ?? '-')}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )}
 
       <main className="max-w-5xl mx-auto px-3 sm:px-6 pt-4 space-y-4">
         {abaAtiva === 'partidas' && (
