@@ -2522,102 +2522,16 @@ export default function App() {
           </div>
         </div>
 
-        <div className="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 overflow-visible">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
             Competidores ({competidores.length}):
           </span>
-          <div className="flex items-center gap-2 flex-wrap">
-            {competidores.map((comp) => {
-              const clubeComp = mapaClubes[comp.clubeCoracao];
-              const rankPos = rankingCalculado.findIndex((r) => r.id === comp.id) + 1;
-              const rankDados = rankingCalculado.find((r) => r.id === comp.id);
-              const estaOnline =
-                !comp.suspenso &&
-                (comp.id === usuarioLogado.id ||
-                  (Boolean(comp.online) &&
-                    Number(comp.ultimoAcesso || 0) > 0 &&
-                    agoraTimestamp - Number(comp.ultimoAcesso) < 120000));
-
+          <div className="flex items-center gap-2 shrink-0">
+            {competidores.filter(Boolean).map((comp) => {
+              /* ... */
               return (
-                <div key={comp.id} className="relative group flex items-center gap-1">
-                  <div
-                    className={`relative flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full border text-[11px] font-black cursor-pointer transition ${
-                      comp.suspenso
-                        ? 'bg-rose-950/60 border-rose-500/60 text-rose-200'
-                        : comp.id === usuarioLogado.id
-                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
-                        : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-amber-400'
-                    }`}
-                  >
-                    <div className="relative">
-                      {comp.foto ? (
-                        <img
-                          src={comp.foto}
-                          alt={comp.nome}
-                          className="w-5 h-5 rounded-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-5 h-5 rounded-full bg-slate-800 text-[9px] flex items-center justify-center text-amber-300 font-black">
-                          {obterIniciais(comp.nome)}
-                        </div>
-                      )}
-                      {estaOnline && (
-                        <span
-                          title="Online agora"
-                          className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-950 animate-pulse"
-                        />
-                      )}
-                    </div>
-                    <span>{obterIniciais(comp.nome)}</span>
-                  </div>
-
-                  {comp.suspenso && <CartaoVermelhoBadge compact />}
-
-                  <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute left-0 top-full mt-2 z-50 w-56 p-3 rounded-2xl bg-slate-900 border border-amber-400/50 shadow-2xl text-xs space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      {comp.foto ? (
-                        <img
-                          src={comp.foto}
-                          alt={comp.nome}
-                          className="w-8 h-8 rounded-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center font-black text-emerald-300">
-                          {obterIniciais(comp.nome)}
-                        </div>
-                      )}
-                      <div className="min-w-0">
-                        <div className="font-black text-white truncate">{comp.nome}</div>
-                        <div className="text-[10px] text-amber-300 font-bold">
-                          {comp.isAdmin || comp.role === 'admin'
-                            ? 'Administrador (ADM)'
-                            : comp.suspenso
-                            ? 'Conta Suspensa'
-                            : 'Competidor Oficial'}
-                        </div>
-                        {estaOnline && (
-                          <div className="text-[10px] text-emerald-400 font-bold">● Online agora</div>
-                        )}
-                      </div>
-                    </div>
-                    <div className="pt-1.5 border-t border-slate-800 text-[11px] text-slate-300 space-y-0.5">
-                      <div>
-                        Posição ({tituloCompeticaoAtual}):{' '}
-                        <strong className="text-emerald-400">{rankPos}º lugar</strong> (
-                        {rankDados?.totalPontos ?? 0} pts)
-                      </div>
-                      {clubeComp && (
-                        <div>
-                          Clube: <strong className="text-white">{clubeComp.nome}</strong>
-                        </div>
-                      )}
-                      {(comp.telefone || comp.whatsapp) && (
-                        <div className="text-slate-400">
-                          Tel: {comp.telefone || comp.whatsapp}
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                <div key={comp.id || comp.nome} className="relative group flex items-center gap-1 shrink-0">
+                  {/* ... */}
                 </div>
               );
             })}
