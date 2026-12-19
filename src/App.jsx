@@ -223,8 +223,11 @@ const REGRAS_INICIAIS = {
 };
 
 const PLACARES_INICIAIS_PL = {
-  "PL-r16-j1": { mandante: 1, visitante: 4 },
-  "PL-r16-j4": { mandante: 0, visitante: 0 }
+  "PL-r16-j1": { mandante: 1, visitante: 4 }, // Brentford 1 x 4 Newcastle (FT)
+  "PL-r16-j2": { mandante: 1, visitante: 1 }, // Bournemouth 1 x 1 Coventry City (FT)
+  "PL-r16-j3": { mandante: 3, visitante: 0 }, // Leeds United 3 x 0 Fulham (FT)
+  "PL-r16-j4": { mandante: 2, visitante: 1 }, // Manchester City 2 x 1 Hull City (FT)
+  "PL-r16-j5": { mandante: 1, visitante: 0 }  // Liverpool 1 x 0 Tottenham (Ao vivo - 52')
 };
 
 function gerarPartidasIniciais() {
@@ -327,27 +330,29 @@ function gerarPartidasIniciais() {
   };
 
   const partidasPremierLeague = [
+    // Rodada 16 (Oficial - 19 a 21/12/2026 - Horário de Brasília)
     { id: "PL-r16-j1", rodada: 16, data: "2026-12-19", hora: "09:30", mandanteId: "bre", visitanteId: "new", jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: "PL-r16-j2", rodada: 16, data: "2026-12-19", hora: "12:00", mandanteId: "mci", visitanteId: "ful", jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: "PL-r16-j3", rodada: 16, data: "2026-12-19", hora: "12:00", mandanteId: "che", visitanteId: "eve", jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: "PL-r16-j4", rodada: 16, data: "2026-12-19", hora: "14:30", mandanteId: "liv", visitanteId: "tot", jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: "PL-r16-j5", rodada: 16, data: "2026-12-19", hora: "17:00", mandanteId: "bou", visitanteId: "bha", jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: "PL-r16-j6", rodada: 16, data: "2026-12-20", hora: "11:00", mandanteId: "avl", visitanteId: "cry", jogoDificil: false, bonusExtra: 0, adiado: false },
-    { id: "PL-r16-j7", rodada: 16, data: "2026-12-20", hora: "13:30", mandanteId: "ars", visitanteId: "mun", jogoDificil: false, bonusExtra: 0, adiado: false },
-    { id: "PL-r16-j8", rodada: 16, data: "2026-12-20", hora: "13:30", mandanteId: "nfo", visitanteId: "lee", jogoDificil: false, bonusExtra: 0, adiado: false },
-    { id: "PL-r16-j9", rodada: 16, data: "2026-12-20", hora: "16:00", mandanteId: "sun", visitanteId: "ips", jogoDificil: false, bonusExtra: 0, adiado: false },
-    { id: "PL-r16-j10", rodada: 16, data: "2026-12-21", hora: "17:00", mandanteId: "cov", visitanteId: "hul", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r16-j2", rodada: 16, data: "2026-12-19", hora: "12:00", mandanteId: "bou", visitanteId: "cov", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r16-j3", rodada: 16, data: "2026-12-19", hora: "12:00", mandanteId: "lee", visitanteId: "ful", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r16-j4", rodada: 16, data: "2026-12-19", hora: "12:00", mandanteId: "mci", visitanteId: "hul", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r16-j5", rodada: 16, data: "2026-12-19", hora: "14:30", mandanteId: "liv", visitanteId: "tot", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r16-j6", rodada: 16, data: "2026-12-20", hora: "11:00", mandanteId: "bha", visitanteId: "ips", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r16-j7", rodada: 16, data: "2026-12-20", hora: "11:00", mandanteId: "nfo", visitanteId: "eve", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r16-j8", rodada: 16, data: "2026-12-20", hora: "11:00", mandanteId: "sun", visitanteId: "cry", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r16-j9", rodada: 16, data: "2026-12-20", hora: "13:30", mandanteId: "ars", visitanteId: "mun", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r16-j10", rodada: 16, data: "2026-12-21", hora: "17:00", mandanteId: "che", visitanteId: "avl", jogoDificil: true, bonusExtra: 3, adiado: false },
 
-    { id: "PL-r17-j1", rodada: 17, data: "2026-12-26", hora: "09:30", mandanteId: "avl", visitanteId: "lee", jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: "PL-r17-j2", rodada: 17, data: "2026-12-26", hora: "12:00", mandanteId: "ars", visitanteId: "bha", jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: "PL-r17-j3", rodada: 17, data: "2026-12-26", hora: "12:00", mandanteId: "che", visitanteId: "bou", jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: "PL-r17-j4", rodada: 17, data: "2026-12-26", hora: "14:30", mandanteId: "mun", visitanteId: "liv", jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: "PL-r17-j5", rodada: 17, data: "2026-12-26", hora: "17:00", mandanteId: "new", visitanteId: "mci", jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: "PL-r17-j6", rodada: 17, data: "2026-12-27", hora: "11:00", mandanteId: "tot", visitanteId: "bre", jogoDificil: false, bonusExtra: 0, adiado: false },
-    { id: "PL-r17-j7", rodada: 17, data: "2026-12-27", hora: "13:30", mandanteId: "eve", visitanteId: "nfo", jogoDificil: false, bonusExtra: 0, adiado: false },
-    { id: "PL-r17-j8", rodada: 17, data: "2026-12-27", hora: "13:30", mandanteId: "ful", visitanteId: "cry", jogoDificil: false, bonusExtra: 0, adiado: false },
-    { id: "PL-r17-j9", rodada: 17, data: "2026-12-27", hora: "16:00", mandanteId: "ips", visitanteId: "cov", jogoDificil: false, bonusExtra: 0, adiado: false },
-    { id: "PL-r17-j10", rodada: 17, data: "2026-12-27", hora: "16:00", mandanteId: "hul", visitanteId: "sun", jogoDificil: false, bonusExtra: 0, adiado: false },
+    // Rodada 17 (Boxing Day - 26 e 27/12/2026 - Horário de Brasília)
+    { id: "PL-r17-j1", rodada: 17, data: "2026-12-26", hora: "09:30", mandanteId: "avl", visitanteId: "lee", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r17-j2", rodada: 17, data: "2026-12-26", hora: "12:00", mandanteId: "eve", visitanteId: "sun", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r17-j3", rodada: 17, data: "2026-12-26", hora: "12:00", mandanteId: "ful", visitanteId: "bha", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r17-j4", rodada: 17, data: "2026-12-26", hora: "12:00", mandanteId: "ips", visitanteId: "bre", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r17-j5", rodada: 17, data: "2026-12-26", hora: "12:00", mandanteId: "tot", visitanteId: "bou", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r17-j6", rodada: 17, data: "2026-12-26", hora: "14:30", mandanteId: "hul", visitanteId: "liv", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r17-j7", rodada: 17, data: "2026-12-26", hora: "17:00", mandanteId: "new", visitanteId: "mci", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r17-j8", rodada: 17, data: "2026-12-27", hora: "11:00", mandanteId: "cov", visitanteId: "che", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r17-j9", rodada: 17, data: "2026-12-27", hora: "13:30", mandanteId: "mun", visitanteId: "nfo", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r17-j10", rodada: 17, data: "2026-12-27", hora: "16:00", mandanteId: "cry", visitanteId: "ars", jogoDificil: true, bonusExtra: 3, adiado: false },
 
     ...criarRodadasRestantesPL()
   ];
