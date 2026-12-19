@@ -2002,6 +2002,110 @@ export default function App() {
     regras
   ]);
 
+  
+  // Sincronização automática da Premier League via /api/premier-league
+  useEffect(() => {
+    if (divisao !== "PL") return;
+
+    const MAPA_CLUBES_PL = {
+      "Arsenal FC": "ars",
+      "Aston Villa FC": "avl",
+      "AFC Bournemouth": "bou",
+      "Brentford FC": "bre",
+      "Brighton & Hove Albion FC": "bha",
+      "Chelsea FC": "che",
+      "Coventry City FC": "cov",
+      "Crystal Palace FC": "cry",
+      "Everton FC": "eve",
+      "Fulham FC": "ful",
+      "Hull City AFC": "hul",
+      "Ipswich Town FC": "ips",
+      "Leeds United FC": "lee",
+      "Liverpool FC": "liv",
+      "Manchester City FC": "mci",
+      "Manchester United FC": "mun",
+      "Newcastle United FC": "new",
+      "Nottingham Forest FC": "nfo",
+      "Sunderland AFC": "sun",
+      "Tottenham Hotspur FC": "tot"
+    };
+
+    let ativo = true;
+
+    const sincronizarPlacaresPL = async () => {
+      try {
+        const resp = await fetch("/api/premier-league");
+        if (!resp.ok) return;
+        const json = await resp.json();
+        const jogosApi = Array.isArray(json.matches) ? json.matches : [];
+        const jogosLocais = Array.isArray(partidas?.PL) ? partidas.PL : [];
+
+        const novosPlacares = {};
+        const novosEventos = {};
+
+        jogosApi.forEach((m) => {
+          const homeId = MAPA_CLUBES_PL[m?.homeTeam?.name];
+          const awayId = MAPA_CLUBES_PL[m?.awayTeam?.name];
+          const rodada = Number(m?.matchday);
+          if (!homeId || !awayId || !rodada) return;
+
+          const local = jogosLocais.find(
+            (j) =>
+              Number(j.rodada) === rodada &&
+              j.mandanteId === homeId &&
+              j.visitanteId === awayId
+          );
+          if (!local) return;
+
+          const scoreHome = m?.score?.fullTime?.home ?? m?.score?.regularTime?.home;
+          const scoreAway = m?.score?.fullTime?.away ?? m?.score?.regularTime?.away;
+
+          if (scoreHome !== null && scoreHome !== undefined && scoreAway !== null && scoreAway !== undefined) {
+            novosPlacares[local.id] = {
+              mandante: Number(scoreHome),
+              visitante: Number(scoreAway)
+            };
+          }
+
+          const statusApi = String(m?.status || "").toUpperCase();
+          novosEventos[local.id] = {
+            status:
+              statusApi === "FINISHED"
+                ? "ENCERRADO"
+                : statusApi === "IN_PLAY" || statusApi === "PAUSED"
+                ? "AO_VIVO"
+                : "AGENDADO"
+          };
+        });
+
+        if (!ativo) return;
+
+        if (Object.keys(novosPlacares).length > 0) {
+          setPlacaresReais((prev) => ({
+            ...prev,
+            PL: { ...(prev?.PL || {}), ...novosPlacares }
+          }));
+        }
+
+        if (Object.keys(novosEventos).length > 0) {
+          setEventosAoVivoPL((prev) => ({
+            ...prev,
+            ...novosEventos
+          }));
+        }
+      } catch (e) {
+        console.warn("Falha ao sincronizar Premier League:", e);
+      }
+    };
+
+    sincronizarPlacaresPL();
+    const timer = setInterval(sincronizarPlacaresPL, 60000);
+
+    return () => {
+      ativo = false;
+      clearInterval(timer);
+    };
+  }, [divisao, partidas?.PL]);
   const dadosGraficoEvolucao = useMemo(() => {
     const listaJogos = Array.isArray(partidas?.[divisao]) ? partidas[divisao] : [];
     const reaisDiv = placaresReais?.[divisao] || {};
