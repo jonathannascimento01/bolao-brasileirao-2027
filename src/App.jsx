@@ -3517,7 +3517,7 @@ export default function App() {
   ticks={
     divisao === "PL"
       ? [
-          "Rodada 17",
+          "Rodada 16", "Rodada 17",
           "Rodada 19",
           "Rodada 21",
           "Rodada 23",
