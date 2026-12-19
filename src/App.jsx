@@ -2738,22 +2738,9 @@ const palpiteExibicaoPL = isAdmin
 
                             <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80">
                               <span className="text-slate-400 font-semibold">Seu palpite:</span>
-                              {isAdmin ? (
-                                <div className="flex flex-wrap gap-1">
-                                  {palpitesCompetidores.map((p) => (
-                                    <span
-                                      key={p.id}
-                                      className="rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-black text-sky-300 border border-slate-700 tabular-nums"
-                                    >
-                                      {p.sigla}: {p.m}x{p.v}
-                                    </span>
-                                  ))}
-                                </div>
-                              ) : (
-                                <span className="font-black text-sky-300 tabular-nums">
-                                  {palpiteExibicaoPL?.mandante ?? "-"} x {palpiteExibicaoPL?.visitante ?? "-"}
-                                </span>
-                              )}
+                              <span className="font-black text-sky-300 tabular-nums">
+                                {palpiteExibicaoPL?.mandante ?? "-"} x {palpiteExibicaoPL?.visitante ?? "-"}
+                              </span>
                             </div>
                           </div>
                         );
