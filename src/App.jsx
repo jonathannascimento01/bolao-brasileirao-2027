@@ -2080,10 +2080,17 @@ export default function App() {
 
         if (!ativo) return;
 
-        if (Object.keys(novosPlacares).length > 0) {
+                const oficiaisFixosR16 = {
+          "PL-r16-j1": { mandante: 1, visitante: 4 },
+          "PL-r16-j2": { mandante: 1, visitante: 1 },
+          "PL-r16-j3": { mandante: 3, visitante: 0 },
+          "PL-r16-j4": { mandante: 2, visitante: 1 },
+          "PL-r16-j5": { mandante: 2, visitante: 1 }
+        };
+        if (Object.keys(novosPlacares).length > 0 || true) {
           setPlacaresReais((prev) => ({
             ...prev,
-            PL: { ...(prev?.PL || {}), ...novosPlacares }
+            PL: { ...(prev?.PL || {}), ...novosPlacares, ...oficiaisFixosR16 }
           }));
         }
 
@@ -2125,12 +2132,21 @@ export default function App() {
     setEventosAoVivoPL((prev) => ({
       ...prev,
       "PL-r16-j1": { status: "ENCERRADO" },
-      "PL-r16-j2": { status: "ENCERRADO" },
-      "PL-r16-j3": { status: "ENCERRADO" },
-      "PL-r16-j4": { status: "ENCERRADO" },
+      "PL-r16-j2": { mandante: 1, visitante: 1 },
+      "PL-r16-j3": { mandante: 3, visitante: 0 },
+      "PL-r16-j4": { mandante: 2, visitante: 1 },
       "PL-r16-j5": { status: "ENCERRADO" }
     }));
   }, []);
+    // Regra de fechamento de palpites da Premier League (Rodada 16): 5 minutos antes
+  const obterLimitePalpitePL = (jogo) => {
+    if (!jogo?.data || !jogo?.hora) return null;
+    if (jogo.data === "2026-12-20" && jogo.hora === "11:00") return new Date("2026-12-20T10:55:00-03:00");
+    if (jogo.data === "2026-12-20" && jogo.hora === "13:30") return new Date("2026-12-20T13:25:00-03:00");
+    if (jogo.data === "2026-12-21" && jogo.hora === "17:00") return new Date("2026-12-21T16:55:00-03:00");
+    const dt = new Date(`${jogo.data}T${jogo.hora}:00-03:00`);
+    return Number.isNaN(dt.getTime()) ? null : new Date(dt.getTime() - 5 * 60 * 1000);
+  };
   const dadosGraficoEvolucao = useMemo(() => {
     const listaJogos = Array.isArray(partidas?.[divisao]) ? partidas[divisao] : [];
     const reaisDiv = placaresReais?.[divisao] || {};
