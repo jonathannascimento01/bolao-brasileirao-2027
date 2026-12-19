@@ -3532,7 +3532,7 @@ export default function App() {
       : undefined
   }
 />
-                        <YAxis stroke="#94a3b8" fontSize={11} />
+                        <YAxis stroke="#94a3b8" fontSize={11} domain={[0, (dataMax) => Math.max(20, (dataMax || 0) + 4)]} />
                         <Tooltip
                           contentStyle={{
                             backgroundColor: "#0f172a",
