@@ -2989,8 +2989,8 @@ export default function App() {
                           type="number"
                           min="0"
                           max="99"
-                          disabled={statusPrazoRodadaAtual.travado}
-                          value={statusPrazoRodadaAtual.travado && temPlacarRealPL ? placarExibicaoMandante : meuPalpite.mandante}
+                          disabled={divisao === "PL" && Number(rodadaSelecionada) === 16 ? jogoPL16Travado(jogo, agoraTimestamp) : statusPrazoRodadaAtual.travado}
+                          value={(divisao === "PL" && Number(rodadaSelecionada) === 16 ? jogoPL16Travado(jogo, agoraTimestamp) : statusPrazoRodadaAtual.travado) && temPlacarRealPL ? placarExibicaoMandante : meuPalpite.mandante}
                           onChange={(e) => atualizarPalpiteUsuario(jogo.id, "mandante", e.target.value)}
                           placeholder="-"
                           className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700 text-center text-base font-black text-white focus:border-emerald-400 focus:outline-none disabled:opacity-80"
@@ -3000,8 +3000,8 @@ export default function App() {
                           type="number"
                           min="0"
                           max="99"
-                          disabled={statusPrazoRodadaAtual.travado}
-                          value={statusPrazoRodadaAtual.travado && temPlacarRealPL ? placarExibicaoVisitante : meuPalpite.visitante}
+                          disabled={divisao === "PL" && Number(rodadaSelecionada) === 16 ? jogoPL16Travado(jogo, agoraTimestamp) : statusPrazoRodadaAtual.travado}
+                          value={(divisao === "PL" && Number(rodadaSelecionada) === 16 ? jogoPL16Travado(jogo, agoraTimestamp) : statusPrazoRodadaAtual.travado) && temPlacarRealPL ? placarExibicaoVisitante : meuPalpite.visitante}
                           onChange={(e) => atualizarPalpiteUsuario(jogo.id, "visitante", e.target.value)}
                           placeholder="-"
                           className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700 text-center text-base font-black text-white focus:border-emerald-400 focus:outline-none disabled:opacity-80"
