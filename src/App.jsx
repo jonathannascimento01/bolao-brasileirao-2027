@@ -222,6 +222,11 @@ const REGRAS_INICIAIS = {
   ]
 };
 
+const PLACARES_INICIAIS_PL = {
+  "PL-r16-j1": { mandante: 1, visitante: 4 },
+  "PL-r16-j4": { mandante: 0, visitante: 0 }
+};
+
 function gerarPartidasIniciais() {
   const criarJogosDivisao = (clubes, prefixo) => {
     const lista = [];
@@ -846,6 +851,32 @@ function EscudoComNome({ clube, invertido = false, compacto = false }) {
 }
 
 // ============================================================================
+// BASE OFICIAL DA TABELA PREMIER LEAGUE 2026-27
+// ============================================================================
+const TABELA_BASE_PREMIER_LEAGUE = {
+  ars: { pts: 34, pj: 15, vit: 10, emp: 4, der: 1, gp: 25, gc: 12, sg: 13 },
+  mci: { pts: 31, pj: 16, vit: 9,  emp: 4, der: 3, gp: 32, gc: 21, sg: 11 },
+  bha: { pts: 27, pj: 15, vit: 8,  emp: 3, der: 4, gp: 28, gc: 11, sg: 17 },
+  lee: { pts: 27, pj: 16, vit: 7,  emp: 6, der: 3, gp: 22, gc: 12, sg: 10 },
+  liv: { pts: 26, pj: 15, vit: 7,  emp: 5, der: 3, gp: 21, gc: 15, sg: 6  },
+  bre: { pts: 25, pj: 16, vit: 6,  emp: 7, der: 3, gp: 29, gc: 17, sg: 12 },
+  new: { pts: 25, pj: 16, vit: 7,  emp: 4, der: 5, gp: 25, gc: 21, sg: 4  },
+  hul: { pts: 24, pj: 16, vit: 6,  emp: 6, der: 4, gp: 22, gc: 16, sg: 6  },
+  che: { pts: 23, pj: 15, vit: 7,  emp: 2, der: 6, gp: 30, gc: 27, sg: 3  },
+  bou: { pts: 23, pj: 16, vit: 6,  emp: 5, der: 5, gp: 22, gc: 22, sg: 0  },
+  avl: { pts: 22, pj: 15, vit: 5,  emp: 7, der: 3, gp: 27, gc: 23, sg: 4  },
+  tot: { pts: 20, pj: 15, vit: 5,  emp: 5, der: 5, gp: 16, gc: 15, sg: 1  },
+  eve: { pts: 18, pj: 15, vit: 4,  emp: 6, der: 5, gp: 17, gc: 21, sg: -4 },
+  cov: { pts: 16, pj: 16, vit: 5,  emp: 1, der: 10, gp: 17, gc: 34, sg: -17 },
+  nfo: { pts: 15, pj: 15, vit: 3,  emp: 6, der: 6, gp: 15, gc: 20, sg: -5 },
+  ful: { pts: 13, pj: 16, vit: 2,  emp: 7, der: 7, gp: 15, gc: 23, sg: -8 },
+  sun: { pts: 13, pj: 15, vit: 3,  emp: 4, der: 8, gp: 12, gc: 23, sg: -11 },
+  ips: { pts: 12, pj: 15, vit: 3,  emp: 3, der: 9, gp: 18, gc: 31, sg: -13 },
+  mun: { pts: 11, pj: 15, vit: 2,  emp: 5, der: 8, gp: 19, gc: 32, sg: -13 },
+  cry: { pts: 11, pj: 15, vit: 3,  emp: 2, der: 10, gp: 20, gc: 36, sg: -16 }
+};
+
+// ============================================================================
 // COMPONENTE PRINCIPAL DO APLICATIVO
 // ============================================================================
 export default function App() {
@@ -973,12 +1004,8 @@ export default function App() {
     B: Array.isArray(estadoSalvo?.partidas?.B) && estadoSalvo.partidas.B.length > 0 ? estadoSalvo.partidas.B : PARTIDAS_INICIAIS.B,
     PL: Array.isArray(estadoSalvo?.partidas?.PL) && estadoSalvo.partidas.PL.length > 0 ? estadoSalvo.partidas.PL : PARTIDAS_INICIAIS.PL
   }));
-  const PLACARES_INICIAIS_PL = {
-  "PL-r16-j1": { mandante: 1, visitante: 4 },
-  "PL-r16-j4": { mandante: 0, visitante: 0 }
-};
 
-const [placaresReais, setPlacaresReais] = useState(() => ({
+  const [placaresReais, setPlacaresReais] = useState(() => ({
     A: estadoSalvo?.placaresReais?.A || {},
     B: estadoSalvo?.placaresReais?.B || {},
     PL: {
@@ -1110,7 +1137,10 @@ const [placaresReais, setPlacaresReais] = useState(() => ({
             setPlacaresReais((prev) => ({
               A: dadosRemotos.placaresReais.A || prev.A,
               B: dadosRemotos.placaresReais.B || prev.B,
-              PL: dadosRemotos.placaresReais.PL || prev.PL
+              PL: {
+                ...PLACARES_INICIAIS_PL,
+                ...(dadosRemotos.placaresReais.PL || prev.PL)
+              }
             }));
           }
           if (dadosRemotos.eventosAoVivoPL && typeof dadosRemotos.eventosAoVivoPL === "object") {
@@ -1156,42 +1186,41 @@ const [placaresReais, setPlacaresReais] = useState(() => ({
     };
   }, []);
 
-  // 1. Debounce no auto-save do Supabase (evita corrida ao digitar placares)
-useEffect(() => {
-  if (!SUPABASE_CONFIGURADO || !sincronizouNuvemRef.current) return;
+  useEffect(() => {
+    if (!SUPABASE_CONFIGURADO || !sincronizouNuvemRef.current) return;
 
-  const timer = setTimeout(() => {
-    salvarEstadoSupabase({
-      usuarios: competidores,
-      competidores,
-      partidas,
-      placaresReais,
-      eventosAoVivoPL,
-      palpitesUsuarios,
-      palpitesRodadas: palpitesUsuarios,
-      surpresasUsuarios,
-      apostasSurpresas: surpresasUsuarios,
-      gabaritoOficial,
-      resultadosOficiais: gabaritoOficial,
-      regras
-    })
-      .then((ok) => {
-        if (ok) setNuvemAtiva(true);
+    const timer = setTimeout(() => {
+      salvarEstadoSupabase({
+        usuarios: competidores,
+        competidores,
+        partidas,
+        placaresReais,
+        eventosAoVivoPL,
+        palpitesUsuarios,
+        palpitesRodadas: palpitesUsuarios,
+        surpresasUsuarios,
+        apostasSurpresas: surpresasUsuarios,
+        gabaritoOficial,
+        resultadosOficiais: gabaritoOficial,
+        regras
       })
-      .catch((err) => console.error("Erro ao sincronizar Supabase:", err));
-  }, 800);
+        .then((ok) => {
+          if (ok) setNuvemAtiva(true);
+        })
+        .catch((err) => console.error("Erro ao sincronizar Supabase:", err));
+    }, 800);
 
-  return () => clearTimeout(timer);
-}, [
-  competidores,
-  partidas,
-  placaresReais,
-  eventosAoVivoPL,
-  palpitesUsuarios,
-  surpresasUsuarios,
-  gabaritoOficial,
-  regras
-]);
+    return () => clearTimeout(timer);
+  }, [
+    competidores,
+    partidas,
+    placaresReais,
+    eventosAoVivoPL,
+    palpitesUsuarios,
+    surpresasUsuarios,
+    gabaritoOficial,
+    regras
+  ]);
 
   const mapaClubesGeral = useMemo(() => {
     const m = {};
@@ -1239,19 +1268,19 @@ useEffect(() => {
     }
   }, [placaresReais, partidas, somGolAtivo, mapaClubesGeral]);
 
- const toastTimerRef = useRef(null);
+  const toastTimerRef = useRef(null);
 
-const exibirToast = (texto) => {
-  setMensagemToast(texto);
-  if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-  toastTimerRef.current = setTimeout(() => setMensagemToast(""), 3500);
-};
-
-useEffect(() => {
-  return () => {
+  const exibirToast = (texto) => {
+    setMensagemToast(texto);
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setMensagemToast(""), 3500);
   };
-}, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const usuarioLogado = useMemo(
     () => competidores.find((c) => c.id === usuarioLogadoId) || null,
@@ -2004,10 +2033,31 @@ useEffect(() => {
     });
   }, [partidas, divisao, placaresReais, palpitesUsuarios, competidores, regras]);
 
-  const tabelaClassificacao = useMemo(
-    () => calcularTabelaClassificacao(clubesAtuais, partidas[divisao], placaresReais[divisao]),
-    [clubesAtuais, partidas, divisao, placaresReais]
-  );
+  const tabelaClassificacao = useMemo(() => {
+    if (divisao === "PL") {
+      return clubesAtuais
+        .map((c) => ({
+          ...c,
+          ...(TABELA_BASE_PREMIER_LEAGUE[c.id] || {
+            pts: 0,
+            pj: 0,
+            vit: 0,
+            emp: 0,
+            der: 0,
+            gp: 0,
+            gc: 0,
+            sg: 0
+          })
+        }))
+        .sort((a, b) => {
+          if (b.pts !== a.pts) return b.pts - a.pts;
+          if (b.sg !== a.sg) return b.sg - a.sg;
+          if (b.gp !== a.gp) return b.gp - a.gp;
+          return a.nome.localeCompare(b.nome, "pt-BR");
+        });
+    }
+    return calcularTabelaClassificacao(clubesAtuais, partidas[divisao], placaresReais[divisao]);
+  }, [clubesAtuais, partidas, divisao, placaresReais]);
 
   const handleExportarRelatorioImagem = () => {
     const canvas = document.createElement("canvas");
@@ -2637,16 +2687,16 @@ useEffect(() => {
                 const visitante = mapaClubes[jogo.visitanteId];
                 const meuPalpite = meusPalpitesRodada[jogo.id] || { mandante: "", visitante: "" };
                 const placarReal = placaresReais?.[divisao]?.[jogo.id];
+                const resultadoCalculado = calcularPontosPartida(meuPalpite, placarReal, jogo, regras);
 
-const placarExibicaoMandante =
-  divisao === "PL" && placarReal?.mandante !== undefined && placarReal?.mandante !== ""
-    ? placarReal.mandante
-    : meuPalpite?.mandante ?? "-";
+                const temPlacarRealPL =
+                  divisao === "PL" &&
+                  placarReal &&
+                  ehPlacarPreenchido(placarReal.mandante) &&
+                  ehPlacarPreenchido(placarReal.visitante);
 
-const placarExibicaoVisitante =
-  divisao === "PL" && placarReal?.visitante !== undefined && placarReal?.visitante !== ""
-    ? placarReal.visitante
-    : meuPalpite?.visitante ?? "-";
+                const placarExibicaoMandante = temPlacarRealPL ? placarReal.mandante : meuPalpite.mandante;
+                const placarExibicaoVisitante = temPlacarRealPL ? placarReal.visitante : meuPalpite.visitante;
 
                 return (
                   <div
@@ -2686,10 +2736,10 @@ const placarExibicaoVisitante =
                           min="0"
                           max="99"
                           disabled={statusPrazoRodadaAtual.travado}
-                          value={meuPalpite.mandante}
+                          value={statusPrazoRodadaAtual.travado && temPlacarRealPL ? placarExibicaoMandante : meuPalpite.mandante}
                           onChange={(e) => atualizarPalpiteUsuario(jogo.id, "mandante", e.target.value)}
                           placeholder="-"
-                          className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700 text-center text-base font-black text-white focus:border-emerald-400 focus:outline-none disabled:opacity-60"
+                          className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700 text-center text-base font-black text-white focus:border-emerald-400 focus:outline-none disabled:opacity-80"
                         />
                         <span className="text-xs font-black text-slate-500">X</span>
                         <input
@@ -2697,10 +2747,10 @@ const placarExibicaoVisitante =
                           min="0"
                           max="99"
                           disabled={statusPrazoRodadaAtual.travado}
-                          value={meuPalpite.visitante}
+                          value={statusPrazoRodadaAtual.travado && temPlacarRealPL ? placarExibicaoVisitante : meuPalpite.visitante}
                           onChange={(e) => atualizarPalpiteUsuario(jogo.id, "visitante", e.target.value)}
                           placeholder="-"
-                          className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700 text-center text-base font-black text-white focus:border-emerald-400 focus:outline-none disabled:opacity-60"
+                          className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700 text-center text-base font-black text-white focus:border-emerald-400 focus:outline-none disabled:opacity-80"
                         />
                       </div>
 
@@ -2709,58 +2759,55 @@ const placarExibicaoVisitante =
                       </div>
                     </div>
 
-                   {divisao === "PL" && (() => {
-  const ev = eventosAoVivoPL?.[jogo?.id] || {};
-  const gols = Array.isArray(ev?.gols) ? ev.gols : [];
-  const real = placaresReais?.PL?.[jogo?.id] || {};
-  const posseMandante = ev?.posseMandante ?? ev?.pctMandante ?? null;
-  const posseVisitante = ev?.posseVisitante ?? ev?.pctVisitante ?? null;
-  const palpiteExibicaoPL = meuPalpite || {};
+                    {divisao === "PL" && (() => {
+                      const ev = eventosAoVivoPL?.[jogo?.id] || {};
+                      const gols = Array.isArray(ev?.gols) ? ev.gols : [];
+                      const posseMandante = ev?.posseMandante ?? ev?.pctMandante ?? null;
+                      const posseVisitante = ev?.posseVisitante ?? ev?.pctVisitante ?? null;
+                      const palpiteExibicaoPL = meuPalpite || {};
 
-  return (
-    <div className="mt-2.5 rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-2 text-[11px]">
-      {/* Linha AO VIVO: Goleadores com sigla + % de cada equipe */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-          <span className="font-black text-emerald-400 tracking-wide">AO VIVO</span>
-          {gols.length > 0 ? (
-            <span className="text-slate-200 font-medium truncate">
-              {gols
-                .map((g) => {
-                  const sigla = g?.sigla || (g?.time === "mandante" ? mandante?.sigla : visitante?.sigla) || "";
-                  const min = g?.minuto ? `${g.minuto}'` : "";
-                  return `${g?.jogador || "Gol"} ${min}${sigla ? ` (${sigla})` : ""}`.trim();
-                })
-                .join(" • ")}
-            </span>
-          ) : (
-            <span className="text-slate-500">Sem gols registrados</span>
-          )}
-        </div>
+                      return (
+                        <div className="mt-2.5 rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-2 text-[11px]">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                              <span className="font-black text-emerald-400 tracking-wide">AO VIVO</span>
+                              {gols.length > 0 ? (
+                                <span className="text-slate-200 font-medium truncate">
+                                  {gols
+                                    .map((g) => {
+                                      const sigla = g?.sigla || (g?.time === "mandante" ? mandante?.sigla : visitante?.sigla) || "";
+                                      const min = g?.minuto ? `${g.minuto}'` : "";
+                                      return `${g?.jogador || "Gol"} ${min}${sigla ? ` (${sigla})` : ""}`.trim();
+                                    })
+                                    .join(" • ")}
+                                </span>
+                              ) : (
+                                <span className="text-slate-500">Sem gols registrados</span>
+                              )}
+                            </div>
 
-       <span className="font-bold text-amber-300 tabular-nums whitespace-nowrap">
-          {posseMandante !== null && posseVisitante !== null
-            ? `${posseMandante}% × ${posseVisitante}%`
-            : `${mandante?.sigla || "MAN"} -% × -% ${visitante?.sigla || "VIS"}`}
-        </span>
-      </div>
+                            <span className="font-bold text-amber-300 tabular-nums whitespace-nowrap">
+                              {posseMandante !== null && posseVisitante !== null
+                                ? `${posseMandante}% × ${posseVisitante}%`
+                                : `${mandante?.sigla || "MAN"} -% × -% ${visitante?.sigla || "VIS"}`}
+                            </span>
+                          </div>
 
-      {/* Linha Seu palpite: placar colado ao nome */}
-      <div className="flex items-center justify-start gap-2 pt-1.5 border-t border-slate-800/80">
-        <span className="text-slate-400 font-semibold">Seu palpite:</span>
-        <span className="font-black text-sky-300 tabular-nums">
-          {palpiteExibicaoPL?.mandante !== "" && palpiteExibicaoPL?.mandante !== undefined
-            ? palpiteExibicaoPL.mandante
-            : "-"}{" "}
-          x{" "}
-          {palpiteExibicaoPL?.visitante !== "" && palpiteExibicaoPL?.visitante !== undefined
-            ? palpiteExibicaoPL.visitante
-            : "-"}
-        </span>
-      </div>
-    </div>
-  );
-})()}
+                          <div className="flex items-center justify-start gap-2 pt-1.5 border-t border-slate-800/80">
+                            <span className="text-slate-400 font-semibold">Seu palpite:</span>
+                            <span className="font-black text-sky-300 tabular-nums">
+                              {palpiteExibicaoPL?.mandante !== "" && palpiteExibicaoPL?.mandante !== undefined
+                                ? palpiteExibicaoPL.mandante
+                                : "-"}{" "}
+                              x{" "}
+                              {palpiteExibicaoPL?.visitante !== "" && palpiteExibicaoPL?.visitante !== undefined
+                                ? palpiteExibicaoPL.visitante
+                                : "-"}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })()}
 
                     {placarReal &&
                       ehPlacarPreenchido(placarReal.mandante) &&
