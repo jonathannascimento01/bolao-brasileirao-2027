@@ -2106,6 +2106,8 @@ export default function App() {
   };
 
   if (mostrarAbertura) {
+  const competidoresFiltrados = Array.isArray(competidores) ? competidores.filter(Boolean) : [];
+
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden">
         <div
@@ -2151,6 +2153,8 @@ export default function App() {
   }
 
   if (!usuarioLogado) {
+  const competidoresFiltrados = Array.isArray(competidores) ? competidores.filter(Boolean) : [];
+
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-4 relative overflow-hidden">
         <div
@@ -2425,6 +2429,8 @@ export default function App() {
     ...(isAdmin ? [{ id: 'pontuacao', label: 'Pontuação', icon: Hash }] : []),
     { id: 'regras', label: 'Regras', icon: Settings }
   ];
+  const competidoresFiltrados = Array.isArray(competidores) ? competidores.filter(Boolean) : [];
+
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 pb-28 relative">
@@ -2524,10 +2530,10 @@ export default function App() {
 
                 <div className="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto min-h-[36px]">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
-            Competidores ({competidoresValidos.length}):
+            Competidores ({competidoresFiltrados.length}):
           </span>
           <div className="flex items-center gap-2 flex-nowrap shrink-0">
-            {competidoresValidos.map((comp, idx) => {
+            {competidoresFiltrados.map((comp, idx) => {
               const nomeExibicao = comp.nome || comp.login || "Competidor";
               const iniciais = obterIniciais(nomeExibicao);
               const estaOnline =
