@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { formatTeamName } from "./teamNames";
 import { tocarEfeitoSonoro } from "./audioEffects";
-import { 
-  
+import {
   Trophy,
   Calendar,
   Flame,
@@ -30,7 +29,7 @@ import {
   Camera,
   Check,
   Cloud
-} from 'lucide-react';
+} from "lucide-react";
 import {
   ResponsiveContainer,
   AreaChart,
@@ -40,168 +39,168 @@ import {
   Tooltip,
   CartesianGrid,
   Legend
-} from 'recharts';
+} from "recharts";
 
 // ============================================================================
 // CONSTANTES E CONFIGURAÇÕES GLOBAIS DO BOLÃO
 // ============================================================================
-const STORAGE_KEY = 'bolao_brasileirao_2027_oficial_v7_pl';
-const SUPABASE_ROW_ID = 'oficial';
-const PRAZO_SURPRESAS_MS = new Date('2027-01-26T23:59:59').getTime();
-const PRAZO_SURPRESAS_TEXTO = '26/01/2027 às 23:59';
+const STORAGE_KEY = "bolao_brasileirao_2027_oficial_v7_pl";
+const SUPABASE_ROW_ID = "oficial";
+const PRAZO_SURPRESAS_MS = new Date("2027-01-26T23:59:59").getTime();
+const PRAZO_SURPRESAS_TEXTO = "26/01/2027 às 23:59";
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "";
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || "";
 const SUPABASE_CONFIGURADO = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
-const LOGO_OFICIAL_SRC = '/edicao-10-anos.jpg';
-const LOGO_FALLBACK_SRC = '/edicao-10-anos.jpg';
+const LOGO_OFICIAL_SRC = "/edicao-10-anos.jpg";
+const LOGO_FALLBACK_SRC = "/edicao-10-anos.jpg";
 
 const CLUBES_SERIE_A = [
-  { id: 'fla', nome: 'Flamengo', sigla: 'FLA', cor: '#C52613', cor2: '#000000' },
-  { id: 'pal', nome: 'Palmeiras', sigla: 'PAL', cor: '#006437', cor2: '#FFFFFF' },
-  { id: 'for', nome: 'Fortaleza', sigla: 'FOR', cor: '#11519A', cor2: '#D71920' },
-  { id: 'sao', nome: 'São Paulo', sigla: 'SAO', cor: '#FE0000', cor2: '#000000' },
-  { id: 'cor', nome: 'Corinthians', sigla: 'COR', cor: '#111111', cor2: '#FFFFFF' },
-  { id: 'bah', nome: 'Bahia', sigla: 'BAH', cor: '#005CA9', cor2: '#E30613' },
-  { id: 'cru', nome: 'Cruzeiro', sigla: 'CRU', cor: '#003A70', cor2: '#FFFFFF' },
-  { id: 'vas', nome: 'Vasco', sigla: 'VAS', cor: '#111111', cor2: '#FFFFFF' },
-  { id: 'cam', nome: 'Atlético-MG', sigla: 'CAM', cor: '#111111', cor2: '#FFFFFF' },
-  { id: 'flu', nome: 'Fluminense', sigla: 'FLU', cor: '#8A1538', cor2: '#00613C' },
-  { id: 'gre', nome: 'Grêmio', sigla: 'GRE', cor: '#0D80BF', cor2: '#000000' },
-  { id: 'vit', nome: 'Vitória', sigla: 'VIT', cor: '#E11B22', cor2: '#000000' },
-  { id: 'rbb', nome: 'RB Bragantino', sigla: 'RBB', cor: '#D2003C', cor2: '#FFFFFF' },
-  { id: 'cap', nome: 'Athletico-PR', sigla: 'CAP', cor: '#CE181E', cor2: '#000000' },
-  { id: 'san', nome: 'Santos', sigla: 'SAN', cor: '#111111', cor2: '#FFFFFF' },
-  { id: 'ctb', nome: 'Coritiba', sigla: 'CTB', cor: '#00543D', cor2: '#FFFFFF' },
-  { id: 'mir', nome: 'Mirassol', sigla: 'MIR', cor: '#F7D117', cor2: '#006837' },
-  { id: 'nov', nome: 'Novorizontino', sigla: 'NOV', cor: '#F7D117', cor2: '#000000' },
-  { id: 'juv', nome: 'Juventude', sigla: 'JUV', cor: '#008C45', cor2: '#FFFFFF' },
-  { id: 'vil', nome: 'Vila Nova', sigla: 'VIL', cor: '#E30613', cor2: '#FFFFFF' }
+  { id: "fla", nome: "Flamengo", sigla: "FLA", cor: "#C52613", cor2: "#000000" },
+  { id: "pal", nome: "Palmeiras", sigla: "PAL", cor: "#006437", cor2: "#FFFFFF" },
+  { id: "for", nome: "Fortaleza", sigla: "FOR", cor: "#11519A", cor2: "#D71920" },
+  { id: "sao", nome: "São Paulo", sigla: "SAO", cor: "#FE0000", cor2: "#000000" },
+  { id: "cor", nome: "Corinthians", sigla: "COR", cor: "#111111", cor2: "#FFFFFF" },
+  { id: "bah", nome: "Bahia", sigla: "BAH", cor: "#005CA9", cor2: "#E30613" },
+  { id: "cru", nome: "Cruzeiro", sigla: "CRU", cor: "#003A70", cor2: "#FFFFFF" },
+  { id: "vas", nome: "Vasco", sigla: "VAS", cor: "#111111", cor2: "#FFFFFF" },
+  { id: "cam", nome: "Atlético-MG", sigla: "CAM", cor: "#111111", cor2: "#FFFFFF" },
+  { id: "flu", nome: "Fluminense", sigla: "FLU", cor: "#8A1538", cor2: "#00613C" },
+  { id: "gre", nome: "Grêmio", sigla: "GRE", cor: "#0D80BF", cor2: "#000000" },
+  { id: "vit", nome: "Vitória", sigla: "VIT", cor: "#E11B22", cor2: "#000000" },
+  { id: "rbb", nome: "RB Bragantino", sigla: "RBB", cor: "#D2003C", cor2: "#FFFFFF" },
+  { id: "cap", nome: "Athletico-PR", sigla: "CAP", cor: "#CE181E", cor2: "#000000" },
+  { id: "san", nome: "Santos", sigla: "SAN", cor: "#111111", cor2: "#FFFFFF" },
+  { id: "ctb", nome: "Coritiba", sigla: "CTB", cor: "#00543D", cor2: "#FFFFFF" },
+  { id: "mir", nome: "Mirassol", sigla: "MIR", cor: "#F7D117", cor2: "#006837" },
+  { id: "nov", nome: "Novorizontino", sigla: "NOV", cor: "#F7D117", cor2: "#000000" },
+  { id: "juv", nome: "Juventude", sigla: "JUV", cor: "#008C45", cor2: "#FFFFFF" },
+  { id: "vil", nome: "Vila Nova", sigla: "VIL", cor: "#E30613", cor2: "#FFFFFF" }
 ];
 
 const CLUBES_SERIE_B = [
-  { id: 'bot', nome: 'Botafogo', sigla: 'BOT', cor: '#111111', cor2: '#FFFFFF' },
-  { id: 'int', nome: 'Internacional', sigla: 'INT', cor: '#E5050F', cor2: '#FFFFFF' },
-  { id: 'spt', nome: 'Sport', sigla: 'SPT', cor: '#D4001A', cor2: '#000000' },
-  { id: 'cea', nome: 'Ceará', sigla: 'CEA', cor: '#111111', cor2: '#FFFFFF' },
-  { id: 'cri', nome: 'Criciúma', sigla: 'CRI', cor: '#FDD100', cor2: '#000000' },
-  { id: 'acg', nome: 'Atlético-GO', sigla: 'ACG', cor: '#E30613', cor2: '#000000' },
-  { id: 'cui', nome: 'Cuiabá', sigla: 'CUI', cor: '#006837', cor2: '#F7D117' },
-  { id: 'goi', nome: 'Goiás', sigla: 'GOI', cor: '#006837', cor2: '#FFFFFF' },
-  { id: 'ame', nome: 'América-MG', sigla: 'AME', cor: '#007A33', cor2: '#000000' },
-  { id: 'ava', nome: 'Avaí', sigla: 'AVA', cor: '#005CA9', cor2: '#FFFFFF' },
-  { id: 'ope', nome: 'Operário-PR', sigla: 'OPE', cor: '#111111', cor2: '#FFFFFF' },
-  { id: 'pon', nome: 'Ponte Preta', sigla: 'PON', cor: '#111111', cor2: '#FFFFFF' },
-  { id: 'crb', nome: 'CRB', sigla: 'CRB', cor: '#E30613', cor2: '#FFFFFF' },
-  { id: 'pay', nome: 'Paysandu', sigla: 'PAY', cor: '#0088CC', cor2: '#FFFFFF' },
-  { id: 'cha', nome: 'Chapecoense', sigla: 'CHA', cor: '#007A33', cor2: '#FFFFFF' },
-  { id: 'gua', nome: 'Guarani', sigla: 'GUA', cor: '#006837', cor2: '#FFFFFF' },
-  { id: 'ama', nome: 'Amazonas', sigla: 'AMA', cor: '#F7D117', cor2: '#000000' },
-  { id: 'itu', nome: 'Ituano', sigla: 'ITU', cor: '#E30613', cor2: '#000000' },
-  { id: 'bru', nome: 'Brusque', sigla: 'BRU', cor: '#F7D117', cor2: '#006837' },
-  { id: 'rem', nome: 'Remo', sigla: 'REM', cor: '#0D2240', cor2: '#FFFFFF' }
+  { id: "bot", nome: "Botafogo", sigla: "BOT", cor: "#111111", cor2: "#FFFFFF" },
+  { id: "int", nome: "Internacional", sigla: "INT", cor: "#E5050F", cor2: "#FFFFFF" },
+  { id: "spt", nome: "Sport", sigla: "SPT", cor: "#D4001A", cor2: "#000000" },
+  { id: "cea", nome: "Ceará", sigla: "CEA", cor: "#111111", cor2: "#FFFFFF" },
+  { id: "cri", nome: "Criciúma", sigla: "CRI", cor: "#FDD100", cor2: "#000000" },
+  { id: "acg", nome: "Atlético-GO", sigla: "ACG", cor: "#E30613", cor2: "#000000" },
+  { id: "cui", nome: "Cuiabá", sigla: "CUI", cor: "#006837", cor2: "#F7D117" },
+  { id: "goi", nome: "Goiás", sigla: "GOI", cor: "#006837", cor2: "#FFFFFF" },
+  { id: "ame", nome: "América-MG", sigla: "AME", cor: "#007A33", cor2: "#000000" },
+  { id: "ava", nome: "Avaí", sigla: "AVA", cor: "#005CA9", cor2: "#FFFFFF" },
+  { id: "ope", nome: "Operário-PR", sigla: "OPE", cor: "#111111", cor2: "#FFFFFF" },
+  { id: "pon", nome: "Ponte Preta", sigla: "PON", cor: "#111111", cor2: "#FFFFFF" },
+  { id: "crb", nome: "CRB", sigla: "CRB", cor: "#E30613", cor2: "#FFFFFF" },
+  { id: "pay", nome: "Paysandu", sigla: "PAY", cor: "#0088CC", cor2: "#FFFFFF" },
+  { id: "cha", nome: "Chapecoense", sigla: "CHA", cor: "#007A33", cor2: "#FFFFFF" },
+  { id: "gua", nome: "Guarani", sigla: "GUA", cor: "#006837", cor2: "#FFFFFF" },
+  { id: "ama", nome: "Amazonas", sigla: "AMA", cor: "#F7D117", cor2: "#000000" },
+  { id: "itu", nome: "Ituano", sigla: "ITU", cor: "#E30613", cor2: "#000000" },
+  { id: "bru", nome: "Brusque", sigla: "BRU", cor: "#F7D117", cor2: "#006837" },
+  { id: "rem", nome: "Remo", sigla: "REM", cor: "#0D2240", cor2: "#FFFFFF" }
 ];
 
 const CLUBES_PREMIER_LEAGUE = [
-  { id: 'ars', nome: 'Arsenal', sigla: 'ARS', cor: '#EF0107', cor2: '#FFFFFF' },
-  { id: 'avl', nome: 'Aston Villa', sigla: 'AVL', cor: '#670E36', cor2: '#95BFE5' },
-  { id: 'bou', nome: 'Bournemouth', sigla: 'BOU', cor: '#DA291C', cor2: '#000000' },
-  { id: 'bre', nome: 'Brentford', sigla: 'BRE', cor: '#E30613', cor2: '#FFFFFF' },
-  { id: 'bha', nome: 'Brighton', sigla: 'BHA', cor: '#0057B8', cor2: '#FFFFFF' },
-  { id: 'che', nome: 'Chelsea', sigla: 'CHE', cor: '#034694', cor2: '#FFFFFF' },
-  { id: 'cov', nome: 'Coventry City', sigla: 'COV', cor: '#00AEEF', cor2: '#002855' },
-  { id: 'cry', nome: 'Crystal Palace', sigla: 'CRY', cor: '#1B458F', cor2: '#C4122E' },
-  { id: 'eve', nome: 'Everton', sigla: 'EVE', cor: '#003399', cor2: '#FFFFFF' },
-  { id: 'ful', nome: 'Fulham', sigla: 'FUL', cor: '#111111', cor2: '#FFFFFF' },
-  { id: 'hul', nome: 'Hull City', sigla: 'HUL', cor: '#F5A12D', cor2: '#111111' },
-  { id: 'ips', nome: 'Ipswich Town', sigla: 'IPS', cor: '#0044FF', cor2: '#FFFFFF' },
-  { id: 'lee', nome: 'Leeds United', sigla: 'LEE', cor: '#FFCD00', cor2: '#1D428A' },
-  { id: 'liv', nome: 'Liverpool', sigla: 'LIV', cor: '#C8102E', cor2: '#FFFFFF' },
-  { id: 'mci', nome: 'Manchester City', sigla: 'MCI', cor: '#6CABDD', cor2: '#1C2C5B' },
-  { id: 'mun', nome: 'Manchester United', sigla: 'MUN', cor: '#DA291C', cor2: '#FBE122' },
-  { id: 'new', nome: 'Newcastle', sigla: 'NEW', cor: '#241F20', cor2: '#FFFFFF' },
-  { id: 'nfo', nome: 'Nottingham Forest', sigla: 'NFO', cor: '#DD0000', cor2: '#FFFFFF' },
-  { id: 'sun', nome: 'Sunderland', sigla: 'SUN', cor: '#EB172B', cor2: '#FFFFFF' },
-  { id: 'tot', nome: 'Tottenham', sigla: 'TOT', cor: '#132257', cor2: '#FFFFFF' }
+  { id: "ars", nome: "Arsenal", sigla: "ARS", cor: "#EF0107", cor2: "#FFFFFF" },
+  { id: "avl", nome: "Aston Villa", sigla: "AVL", cor: "#670E36", cor2: "#95BFE5" },
+  { id: "bou", nome: "Bournemouth", sigla: "BOU", cor: "#DA291C", cor2: "#000000" },
+  { id: "bre", nome: "Brentford", sigla: "BRE", cor: "#E30613", cor2: "#FFFFFF" },
+  { id: "bha", nome: "Brighton", sigla: "BHA", cor: "#0057B8", cor2: "#FFFFFF" },
+  { id: "che", nome: "Chelsea", sigla: "CHE", cor: "#034694", cor2: "#FFFFFF" },
+  { id: "cov", nome: "Coventry City", sigla: "COV", cor: "#00AEEF", cor2: "#002855" },
+  { id: "cry", nome: "Crystal Palace", sigla: "CRY", cor: "#1B458F", cor2: "#C4122E" },
+  { id: "eve", nome: "Everton", sigla: "EVE", cor: "#003399", cor2: "#FFFFFF" },
+  { id: "ful", nome: "Fulham", sigla: "FUL", cor: "#111111", cor2: "#FFFFFF" },
+  { id: "hul", nome: "Hull City", sigla: "HUL", cor: "#F5A12D", cor2: "#111111" },
+  { id: "ips", nome: "Ipswich Town", sigla: "IPS", cor: "#0044FF", cor2: "#FFFFFF" },
+  { id: "lee", nome: "Leeds United", sigla: "LEE", cor: "#FFCD00", cor2: "#1D428A" },
+  { id: "liv", nome: "Liverpool", sigla: "LIV", cor: "#C8102E", cor2: "#FFFFFF" },
+  { id: "mci", nome: "Manchester City", sigla: "MCI", cor: "#6CABDD", cor2: "#1C2C5B" },
+  { id: "mun", nome: "Manchester United", sigla: "MUN", cor: "#DA291C", cor2: "#FBE122" },
+  { id: "new", nome: "Newcastle", sigla: "NEW", cor: "#241F20", cor2: "#FFFFFF" },
+  { id: "nfo", nome: "Nottingham Forest", sigla: "NFO", cor: "#DD0000", cor2: "#FFFFFF" },
+  { id: "sun", nome: "Sunderland", sigla: "SUN", cor: "#EB172B", cor2: "#FFFFFF" },
+  { id: "tot", nome: "Tottenham", sigla: "TOT", cor: "#132257", cor2: "#FFFFFF" }
 ];
 
 const ELENCOS_ARTILHEIROS_POR_CLUBE = {
-  fla: ['Pedro', 'Bruno Henrique', 'Arrascaeta', 'Luiz Araújo', 'Plata', 'Gerson'],
-  pal: ['Estêvão', 'Flaco López', 'Raphael Veiga', 'Rony', 'Felipe Anderson', 'Maurício'],
-  bot: ['Igor Jesus', 'Luiz Henrique', 'Savarino', 'Almada', 'Tiquinho Soares', 'Matheus Martins'],
-  for: ['Lucero', 'Moisés', 'Marinho', 'Pikachu', 'Pochettino', 'Breno Lopes'],
-  int: ['Borré', 'Enner Valencia', 'Alan Patrick', 'Wesley', 'Bruno Tabata', 'Wanderson'],
-  sao: ['Calleri', 'Lucas Moura', 'Luciano', 'Ferreirinha', 'André Silva', 'Wellington Rato'],
-  cor: ['Yuri Alberto', 'Memphis Depay', 'Garro', 'Romero', 'Talles Magno', 'Coronado'],
-  bah: ['Everaldo', 'Thaciano', 'Cauly', 'Lucho Rodríguez', 'Jean Lucas', 'Biel'],
-  cru: ['Matheus Pereira', 'Kaio Jorge', 'Gabriel Veron', 'Lautaro Díaz', 'Barreal', 'Dinenno'],
-  vas: ['Vegetti', 'Coutinho', 'Payet', 'David', 'Rayan', 'Adson'],
-  cam: ['Hulk', 'Paulinho', 'Gustavo Scarpa', 'Deyverson', 'Arana', 'Vargas'],
-  flu: ['Germán Cano', 'Kauã Elias', 'Jhon Arias', 'Ganso', 'Keno', 'Serna'],
-  gre: ['Braithwaite', 'Cristaldo', 'Soteldo', 'Monsalve', 'Diego Costa', 'Aravena'],
-  vit: ['Alerrandro', 'Matheuzinho', 'Osvaldo', 'Janderson', 'Willian Oliveira', 'Zé Hugo'],
-  rbb: ['Eduardo Sasha', 'Helinho', 'Vitinho', 'Mosquera', 'Lincoln', 'Jhon Jhon'],
-  cap: ['Pablo', 'Mastriani', 'Canobbio', 'Zapelli', 'Julimar', 'Cuello'],
-  san: ['Guilherme', 'Wendel Silva', 'Otero', 'Pituca', 'Furch', 'Willian Bigode'],
-  spt: ['Gustavo Coutinho', 'Zé Roberto', 'Lucas Lima', 'Barletta', 'Tití Ortíz', 'Fabricio Domínguez'],
-  cea: ['Erick Pulga', 'Aylon', 'Saulo Mineiro', 'Lucas Mugni', 'Recalde', 'Barceló'],
-  mir: ['Dellatorre', 'Fernandinho', 'Gabriel', 'Chico Kim', 'Iury Castilho', 'Negueba'],
-  juv: ['Gilberto', 'Lucas Barbosa', 'Nenê', 'Carrillo', 'Erick Farias', 'Marcelinho'],
-  cri: ['Bolasie', 'Arthur Caíke', 'Allano', 'Fellipe Mateus', 'Vizeu', 'Marquinhos Gabriel'],
-  acg: ['Luiz Fernando', 'Derek', 'Shaylon', 'Alejo Cruz', 'Janderson', 'Campbell'],
-  cui: ['Isidro Pitta', 'Clayson', 'Derik Lacerda', 'Fernando Sobral', 'Max', 'Eliel'],
-  goi: ['Thiago Galhardo', 'Marcão', 'Welliton', 'Paulo Baya', 'Rildo', 'Edu'],
-  ame: ['Brenner', 'Fabinho', 'Juninho', 'Adyson', 'Renato Marques', 'Moisés'],
-  ctb: ['Robson', 'Matheus Frizzo', 'Alef Manga', 'Figueiredo', 'Brumado', 'Ronier'],
-  ava: ['Vagner Love', 'Hygor', 'Giovanni', 'Garcez', 'Poveda', 'Pedrinho'],
-  nov: ['Neto Pessoa', 'Rodolfo', 'Waguininho', 'Lucca', 'Marlon', 'Geovane'],
-  vil: ['Alesson', 'Henrique Almeida', 'Junior Todinho', 'Juan Christian', 'Igor Henrique', 'Emerson'],
-  ope: ['Ronaldo', 'Maxwell', 'Boschilia', 'Daniel Lima', 'Rodrigo Rodrigues', 'Felipe Augusto'],
-  pon: ['Jeh', 'Gabriel Novaes', 'Elvis', 'Dodô', 'Iago Dias', 'Renato'],
-  crb: ['Anselmo Ramon', 'Léo Pereira', 'Gegê', 'Mike', 'Getúlio', 'Labandeira'],
-  pay: ['Nicolas', 'Esli García', 'Jean Dias', 'Borasi', 'Ruan Ribeiro', 'Robinho'],
-  cha: ['Mário Sérgio', 'Perotti', 'Giovanni Augusto', 'Marcinho', 'Thomás', 'Italo'],
-  gua: ['Caio Dantas', 'João Victor', 'Luan Dias', 'Airton', 'Bruno Mendes', 'Reinaldo'],
-  ama: ['Sassá', 'Matheus Serafim', 'Ênio', 'Diego Torres', 'Jô', 'Luan Silva'],
-  itu: ['Bruno Xavier', 'Thonny Anderson', 'Salatiel', 'Vinícius Paiva', 'Leozinho', 'José Aldo'],
-  bru: ['Queiróz', 'Dentinho', 'Keké', 'Pollero', 'Paulista', 'Marcos Serrato'],
-  rem: ['Ytalo', 'Pedro Vitor', 'Ribamar', 'Jaderson', 'Kelvin', 'Marco Antônio'],
-  ars: ['Bukayo Saka', 'Kai Havertz', 'Gabriel Martinelli', 'Martin Ødegaard', 'Leandro Trossard', 'Declan Rice'],
-  avl: ['Ollie Watkins', 'Jhon Durán', 'Morgan Rogers', 'Youri Tielemans', 'Leon Bailey', 'Jacob Ramsey'],
-  bou: ['Evanilson', 'Justin Kluivert', 'Antoine Semenyo', 'Marcus Tavernier', 'Ryan Christie', 'Dango Ouattara'],
-  bre: ['Bryan Mbeumo', 'Yoane Wissa', 'Kevin Schade', 'Mikkel Damsgaard', 'Fabio Carvalho', 'Igor Thiago'],
-  bha: ['Danny Welbeck', 'João Pedro', 'Kaoru Mitoma', 'Georginio Rutter', 'Yankuba Minteh', 'Evan Ferguson'],
-  che: ['Cole Palmer', 'Nicolas Jackson', 'Christopher Nkunku', 'Noni Madueke', 'Enzo Fernández', 'Pedro Neto'],
-  cov: ['Haji Wright', 'Ellis Simms', 'Jack Rudoni', 'Brandon Thomas-Asante', 'Ephron Mason-Clark', 'Ben Sheaf'],
-  cry: ['Jean-Philippe Mateta', 'Eberechi Eze', 'Eddie Nketiah', 'Ismaïla Sarr', 'Daichi Kamada', 'Marc Guéhi'],
-  eve: ['Dominic Calvert-Lewin', 'Iliman Ndiaye', 'Dwight McNeil', 'Beto', 'Jack Harrison', 'Abdoulaye Doucouré'],
-  ful: ['Raúl Jiménez', 'Rodrigo Muniz', 'Alex Iwobi', 'Adama Traoré', 'Emile Smith Rowe', 'Harry Wilson'],
-  hul: ['Liam Delap', 'Abdülkadir Ömür', 'Mohamed Belloumi', 'Mason Burstow', 'Kasey Palmer', 'Marvin Mehlem'],
-  ips: ['Liam Delap', 'Omari Hutchinson', 'Sammie Szmodics', 'Jack Clarke', 'George Hirst', 'Conor Chaplin'],
-  lee: ['Joel Piroe', 'Wilfried Gnonto', 'Georginio Rutter', 'Daniel James', 'Brenden Aaronson', 'Mateo Joseph'],
-  liv: ['Mohamed Salah', 'Luis Díaz', 'Cody Gakpo', 'Diogo Jota', 'Darwin Núñez', 'Dominik Szoboszlai'],
-  mci: ['Erling Haaland', 'Phil Foden', 'Jeremy Doku', 'Savinho', 'Bernardo Silva', 'Ilkay Gündoğan'],
-  mun: ['Bruno Fernandes', 'Rasmus Højlund', 'Alejandro Garnacho', 'Amad Diallo', 'Marcus Rashford', 'Mason Mount'],
-  new: ['Alexander Isak', 'Anthony Gordon', 'Harvey Barnes', 'Bruno Guimarães', 'Joelinton', 'Sandro Tonali'],
-  nfo: ['Chris Wood', 'Morgan Gibbs-White', 'Callum Hudson-Odoi', 'Anthony Elanga', 'Taiwo Awoniyi', 'Jota Silva'],
-  sun: ['Wilson Isidor', 'Jobe Bellingham', 'Romaine Mundle', 'Patrick Roberts', 'Aaron Connolly', 'Dan Ballard'],
-  tot: ['Son Heung-min', 'Dominic Solanke', 'James Maddison', 'Dejan Kulusevski', 'Brennan Johnson', 'Richarlison']
+  fla: ["Pedro", "Bruno Henrique", "Arrascaeta", "Luiz Araújo", "Plata", "Gerson"],
+  pal: ["Estêvão", "Flaco López", "Raphael Veiga", "Rony", "Felipe Anderson", "Maurício"],
+  bot: ["Igor Jesus", "Luiz Henrique", "Savarino", "Almada", "Tiquinho Soares", "Matheus Martins"],
+  for: ["Lucero", "Moisés", "Marinho", "Pikachu", "Pochettino", "Breno Lopes"],
+  int: ["Borré", "Enner Valencia", "Alan Patrick", "Wesley", "Bruno Tabata", "Wanderson"],
+  sao: ["Calleri", "Lucas Moura", "Luciano", "Ferreirinha", "André Silva", "Wellington Rato"],
+  cor: ["Yuri Alberto", "Memphis Depay", "Garro", "Romero", "Talles Magno", "Coronado"],
+  bah: ["Everaldo", "Thaciano", "Cauly", "Lucho Rodríguez", "Jean Lucas", "Biel"],
+  cru: ["Matheus Pereira", "Kaio Jorge", "Gabriel Veron", "Lautaro Díaz", "Barreal", "Dinenno"],
+  vas: ["Vegetti", "Coutinho", "Payet", "David", "Rayan", "Adson"],
+  cam: ["Hulk", "Paulinho", "Gustavo Scarpa", "Deyverson", "Arana", "Vargas"],
+  flu: ["Germán Cano", "Kauã Elias", "Jhon Arias", "Ganso", "Keno", "Serna"],
+  gre: ["Braithwaite", "Cristaldo", "Soteldo", "Monsalve", "Diego Costa", "Aravena"],
+  vit: ["Alerrandro", "Matheuzinho", "Osvaldo", "Janderson", "Willian Oliveira", "Zé Hugo"],
+  rbb: ["Eduardo Sasha", "Helinho", "Vitinho", "Mosquera", "Lincoln", "Jhon Jhon"],
+  cap: ["Pablo", "Mastriani", "Canobbio", "Zapelli", "Julimar", "Cuello"],
+  san: ["Guilherme", "Wendel Silva", "Otero", "Pituca", "Furch", "Willian Bigode"],
+  spt: ["Gustavo Coutinho", "Zé Roberto", "Lucas Lima", "Barletta", "Tití Ortíz", "Fabricio Domínguez"],
+  cea: ["Erick Pulga", "Aylon", "Saulo Mineiro", "Lucas Mugni", "Recalde", "Barceló"],
+  mir: ["Dellatorre", "Fernandinho", "Gabriel", "Chico Kim", "Iury Castilho", "Negueba"],
+  juv: ["Gilberto", "Lucas Barbosa", "Nenê", "Carrillo", "Erick Farias", "Marcelinho"],
+  cri: ["Bolasie", "Arthur Caíke", "Allano", "Fellipe Mateus", "Vizeu", "Marquinhos Gabriel"],
+  acg: ["Luiz Fernando", "Derek", "Shaylon", "Alejo Cruz", "Janderson", "Campbell"],
+  cui: ["Isidro Pitta", "Clayson", "Derik Lacerda", "Fernando Sobral", "Max", "Eliel"],
+  goi: ["Thiago Galhardo", "Marcão", "Welliton", "Paulo Baya", "Rildo", "Edu"],
+  ame: ["Brenner", "Fabinho", "Juninho", "Adyson", "Renato Marques", "Moisés"],
+  ctb: ["Robson", "Matheus Frizzo", "Alef Manga", "Figueiredo", "Brumado", "Ronier"],
+  ava: ["Vagner Love", "Hygor", "Giovanni", "Garcez", "Poveda", "Pedrinho"],
+  nov: ["Neto Pessoa", "Rodolfo", "Waguininho", "Lucca", "Marlon", "Geovane"],
+  vil: ["Alesson", "Henrique Almeida", "Junior Todinho", "Juan Christian", "Igor Henrique", "Emerson"],
+  ope: ["Ronaldo", "Maxwell", "Boschilia", "Daniel Lima", "Rodrigo Rodrigues", "Felipe Augusto"],
+  pon: ["Jeh", "Gabriel Novaes", "Elvis", "Dodô", "Iago Dias", "Renato"],
+  crb: ["Anselmo Ramon", "Léo Pereira", "Gegê", "Mike", "Getúlio", "Labandeira"],
+  pay: ["Nicolas", "Esli García", "Jean Dias", "Borasi", "Ruan Ribeiro", "Robinho"],
+  cha: ["Mário Sérgio", "Perotti", "Giovanni Augusto", "Marcinho", "Thomás", "Italo"],
+  gua: ["Caio Dantas", "João Victor", "Luan Dias", "Airton", "Bruno Mendes", "Reinaldo"],
+  ama: ["Sassá", "Matheus Serafim", "Ênio", "Diego Torres", "Jô", "Luan Silva"],
+  itu: ["Bruno Xavier", "Thonny Anderson", "Salatiel", "Vinícius Paiva", "Leozinho", "José Aldo"],
+  bru: ["Queiróz", "Dentinho", "Keké", "Pollero", "Paulista", "Marcos Serrato"],
+  rem: ["Ytalo", "Pedro Vitor", "Ribamar", "Jaderson", "Kelvin", "Marco Antônio"],
+  ars: ["Bukayo Saka", "Kai Havertz", "Gabriel Martinelli", "Martin Ødegaard", "Leandro Trossard", "Declan Rice"],
+  avl: ["Ollie Watkins", "Jhon Durán", "Morgan Rogers", "Youri Tielemans", "Leon Bailey", "Jacob Ramsey"],
+  bou: ["Evanilson", "Justin Kluivert", "Antoine Semenyo", "Marcus Tavernier", "Ryan Christie", "Dango Ouattara"],
+  bre: ["Bryan Mbeumo", "Yoane Wissa", "Kevin Schade", "Mikkel Damsgaard", "Fabio Carvalho", "Igor Thiago"],
+  bha: ["Danny Welbeck", "João Pedro", "Kaoru Mitoma", "Georginio Rutter", "Yankuba Minteh", "Evan Ferguson"],
+  che: ["Cole Palmer", "Nicolas Jackson", "Christopher Nkunku", "Noni Madueke", "Enzo Fernández", "Pedro Neto"],
+  cov: ["Haji Wright", "Ellis Simms", "Jack Rudoni", "Brandon Thomas-Asante", "Ephron Mason-Clark", "Ben Sheaf"],
+  cry: ["Jean-Philippe Mateta", "Eberechi Eze", "Eddie Nketiah", "Ismaïla Sarr", "Daichi Kamada", "Marc Guéhi"],
+  eve: ["Dominic Calvert-Lewin", "Iliman Ndiaye", "Dwight McNeil", "Beto", "Jack Harrison", "Abdoulaye Doucouré"],
+  ful: ["Raúl Jiménez", "Rodrigo Muniz", "Alex Iwobi", "Adama Traoré", "Emile Smith Rowe", "Harry Wilson"],
+  hul: ["Liam Delap", "Abdülkadir Ömür", "Mohamed Belloumi", "Mason Burstow", "Kasey Palmer", "Marvin Mehlem"],
+  ips: ["Liam Delap", "Omari Hutchinson", "Sammie Szmodics", "Jack Clarke", "George Hirst", "Conor Chaplin"],
+  lee: ["Joel Piroe", "Wilfried Gnonto", "Georginio Rutter", "Daniel James", "Brenden Aaronson", "Mateo Joseph"],
+  liv: ["Mohamed Salah", "Luis Díaz", "Cody Gakpo", "Diogo Jota", "Darwin Núñez", "Dominik Szoboszlai"],
+  mci: ["Erling Haaland", "Phil Foden", "Jeremy Doku", "Savinho", "Bernardo Silva", "Ilkay Gündoğan"],
+  mun: ["Bruno Fernandes", "Rasmus Højlund", "Alejandro Garnacho", "Amad Diallo", "Marcus Rashford", "Mason Mount"],
+  new: ["Alexander Isak", "Anthony Gordon", "Harvey Barnes", "Bruno Guimarães", "Joelinton", "Sandro Tonali"],
+  nfo: ["Chris Wood", "Morgan Gibbs-White", "Callum Hudson-Odoi", "Anthony Elanga", "Taiwo Awoniyi", "Jota Silva"],
+  sun: ["Wilson Isidor", "Jobe Bellingham", "Romaine Mundle", "Patrick Roberts", "Aaron Connolly", "Dan Ballard"],
+  tot: ["Son Heung-min", "Dominic Solanke", "James Maddison", "Dejan Kulusevski", "Brennan Johnson", "Richarlison"]
 };
 
 const USUARIOS_INICIAIS = [
   {
-    id: 'adm-bolao-2027',
-    nome: 'ADM Bolão',
-    login: 'adm bolao',
-    senha: 'Jonath@n1989',
-    role: 'admin',
+    id: "adm-bolao-2027",
+    nome: "ADM Bolão",
+    login: "adm bolao",
+    senha: "Jonath@n1989",
+    role: "admin",
     isAdmin: true,
     suspenso: false,
-    whatsapp: '',
-    telefone: '',
-    clubeCoracao: '',
-    foto: '',
+    whatsapp: "",
+    telefone: "",
+    clubeCoracao: "",
+    foto: "",
     online: false,
     ultimoAcesso: 0
   }
@@ -218,16 +217,16 @@ const REGRAS_INICIAIS = {
   surpresaAleatorio: 5,
   turnoEncerrado: false,
   regulamentoExtra: [
-    'Enviar as apostas surpresas até o dia 26/01/2027 às 23:59 (com ajustes permitidos até este prazo).',
-    'Enviar as simulações dos jogos até cinco minutos antes de iniciar a primeira partida da rodada. Ex: Se a partida for começar às 16:30, as apostas precisam ser enviadas para o sistema via app, até às 16:25. Atenção, vamos seguir os horários oficiais definidos pela CBF / tabela oficial. Após o limite do horário, as apostas serão travadas, impedindo de qualquer pessoa manipular os placares, inclusive o ADM.'
+    "Enviar as apostas surpresas até o dia 26/01/2027 às 23:59 (com ajustes permitidos até este prazo).",
+    "Enviar as simulações dos jogos até cinco minutos antes de iniciar a primeira partida da rodada. Ex: Se a partida for começar às 16:30, as apostas precisam ser enviadas para o sistema via app, até às 16:25. Atenção, vamos seguir os horários oficiais definidos pela CBF / tabela oficial. Após o limite do horário, as apostas serão travadas, impedindo de qualquer pessoa manipular os placares, inclusive o ADM."
   ]
 };
 
 function gerarPartidasIniciais() {
   const criarJogosDivisao = (clubes, prefixo) => {
     const lista = [];
-    const dataBaseR1 = '2027-04-17';
-    const horariosR1 = ['16:30', '16:30', '18:30', '18:30', '21:00', '16:00', '16:00', '18:30', '18:30', '20:00'];
+    const dataBaseR1 = "2027-04-17";
+    const horariosR1 = ["16:30", "16:30", "18:30", "18:30", "21:00", "16:00", "16:00", "18:30", "18:30", "20:00"];
 
     for (let i = 0; i < 10; i++) {
       const mandante = clubes[i * 2];
@@ -245,7 +244,7 @@ function gerarPartidasIniciais() {
       });
     }
 
-    const dataBaseR2 = '2027-04-24';
+    const dataBaseR2 = "2027-04-24";
     for (let i = 0; i < 10; i++) {
       const mandante = clubes[(i * 2 + 1) % 20];
       const visitante = clubes[(i * 2 + 2) % 20];
@@ -262,7 +261,7 @@ function gerarPartidasIniciais() {
       });
     }
 
-    const dataBaseR3 = '2027-05-01';
+    const dataBaseR3 = "2027-05-01";
     for (let i = 0; i < 10; i++) {
       const mandante = clubes[(i * 2 + 3) % 20];
       const visitante = clubes[(i * 2 + 4) % 20];
@@ -284,7 +283,7 @@ function gerarPartidasIniciais() {
 
   const criarRodadasRestantesPL = () => {
     const extras = [];
-    const horariosBase = ['09:30', '12:00', '12:00', '14:30', '17:00', '11:00', '13:30', '13:30', '16:00', '16:00'];
+    const horariosBase = ["09:30", "12:00", "12:00", "14:30", "17:00", "11:00", "13:30", "13:30", "16:00", "16:00"];
     const inicioR18 = new Date(2027, 0, 2);
 
     for (let rodada = 18; rodada <= 38; rodada++) {
@@ -301,9 +300,9 @@ function gerarPartidasIniciais() {
         if (idxM === idxV) idxV = (idxV + 1) % CLUBES_PREMIER_LEAGUE.length;
 
         const dRef = i >= 5 ? new Date(base.getFullYear(), base.getMonth(), base.getDate() + 1) : base;
-        const dataFmt = `${dRef.getFullYear()}-${String(dRef.getMonth() + 1).padStart(2, '0')}-${String(
+        const dataFmt = `${dRef.getFullYear()}-${String(dRef.getMonth() + 1).padStart(2, "0")}-${String(
           dRef.getDate()
-        ).padStart(2, '0')}`;
+        ).padStart(2, "0")}`;
         const ehDificil = i < 5;
 
         extras.push({
@@ -323,34 +322,34 @@ function gerarPartidasIniciais() {
   };
 
   const partidasPremierLeague = [
-    { id: 'PL-r16-j1', rodada: 16, data: '2026-12-19', hora: '09:30', mandanteId: 'bre', visitanteId: 'new', jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: 'PL-r16-j2', rodada: 16, data: '2026-12-19', hora: '12:00', mandanteId: 'mci', visitanteId: 'ful', jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: 'PL-r16-j3', rodada: 16, data: '2026-12-19', hora: '12:00', mandanteId: 'che', visitanteId: 'eve', jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: 'PL-r16-j4', rodada: 16, data: '2026-12-19', hora: '14:30', mandanteId: 'liv', visitanteId: 'tot', jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: 'PL-r16-j5', rodada: 16, data: '2026-12-19', hora: '17:00', mandanteId: 'bou', visitanteId: 'bha', jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: 'PL-r16-j6', rodada: 16, data: '2026-12-20', hora: '11:00', mandanteId: 'avl', visitanteId: 'cry', jogoDificil: false, bonusExtra: 0, adiado: false },
-    { id: 'PL-r16-j7', rodada: 16, data: '2026-12-20', hora: '13:30', mandanteId: 'ars', visitanteId: 'mun', jogoDificil: false, bonusExtra: 0, adiado: false },
-    { id: 'PL-r16-j8', rodada: 16, data: '2026-12-20', hora: '13:30', mandanteId: 'nfo', visitanteId: 'lee', jogoDificil: false, bonusExtra: 0, adiado: false },
-    { id: 'PL-r16-j9', rodada: 16, data: '2026-12-20', hora: '16:00', mandanteId: 'sun', visitanteId: 'ips', jogoDificil: false, bonusExtra: 0, adiado: false },
-    { id: 'PL-r16-j10', rodada: 16, data: '2026-12-21', hora: '17:00', mandanteId: 'cov', visitanteId: 'hul', jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r16-j1", rodada: 16, data: "2026-12-19", hora: "09:30", mandanteId: "bre", visitanteId: "new", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r16-j2", rodada: 16, data: "2026-12-19", hora: "12:00", mandanteId: "mci", visitanteId: "ful", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r16-j3", rodada: 16, data: "2026-12-19", hora: "12:00", mandanteId: "che", visitanteId: "eve", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r16-j4", rodada: 16, data: "2026-12-19", hora: "14:30", mandanteId: "liv", visitanteId: "tot", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r16-j5", rodada: 16, data: "2026-12-19", hora: "17:00", mandanteId: "bou", visitanteId: "bha", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r16-j6", rodada: 16, data: "2026-12-20", hora: "11:00", mandanteId: "avl", visitanteId: "cry", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r16-j7", rodada: 16, data: "2026-12-20", hora: "13:30", mandanteId: "ars", visitanteId: "mun", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r16-j8", rodada: 16, data: "2026-12-20", hora: "13:30", mandanteId: "nfo", visitanteId: "lee", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r16-j9", rodada: 16, data: "2026-12-20", hora: "16:00", mandanteId: "sun", visitanteId: "ips", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r16-j10", rodada: 16, data: "2026-12-21", hora: "17:00", mandanteId: "cov", visitanteId: "hul", jogoDificil: false, bonusExtra: 0, adiado: false },
 
-    { id: 'PL-r17-j1', rodada: 17, data: '2026-12-26', hora: '09:30', mandanteId: 'avl', visitanteId: 'lee', jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: 'PL-r17-j2', rodada: 17, data: '2026-12-26', hora: '12:00', mandanteId: 'ars', visitanteId: 'bha', jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: 'PL-r17-j3', rodada: 17, data: '2026-12-26', hora: '12:00', mandanteId: 'che', visitanteId: 'bou', jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: 'PL-r17-j4', rodada: 17, data: '2026-12-26', hora: '14:30', mandanteId: 'mun', visitanteId: 'liv', jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: 'PL-r17-j5', rodada: 17, data: '2026-12-26', hora: '17:00', mandanteId: 'new', visitanteId: 'mci', jogoDificil: true, bonusExtra: 3, adiado: false },
-    { id: 'PL-r17-j6', rodada: 17, data: '2026-12-27', hora: '11:00', mandanteId: 'tot', visitanteId: 'bre', jogoDificil: false, bonusExtra: 0, adiado: false },
-    { id: 'PL-r17-j7', rodada: 17, data: '2026-12-27', hora: '13:30', mandanteId: 'eve', visitanteId: 'nfo', jogoDificil: false, bonusExtra: 0, adiado: false },
-    { id: 'PL-r17-j8', rodada: 17, data: '2026-12-27', hora: '13:30', mandanteId: 'ful', visitanteId: 'cry', jogoDificil: false, bonusExtra: 0, adiado: false },
-    { id: 'PL-r17-j9', rodada: 17, data: '2026-12-27', hora: '16:00', mandanteId: 'ips', visitanteId: 'cov', jogoDificil: false, bonusExtra: 0, adiado: false },
-    { id: 'PL-r17-j10', rodada: 17, data: '2026-12-27', hora: '16:00', mandanteId: 'hul', visitanteId: 'sun', jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r17-j1", rodada: 17, data: "2026-12-26", hora: "09:30", mandanteId: "avl", visitanteId: "lee", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r17-j2", rodada: 17, data: "2026-12-26", hora: "12:00", mandanteId: "ars", visitanteId: "bha", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r17-j3", rodada: 17, data: "2026-12-26", hora: "12:00", mandanteId: "che", visitanteId: "bou", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r17-j4", rodada: 17, data: "2026-12-26", hora: "14:30", mandanteId: "mun", visitanteId: "liv", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r17-j5", rodada: 17, data: "2026-12-26", hora: "17:00", mandanteId: "new", visitanteId: "mci", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r17-j6", rodada: 17, data: "2026-12-27", hora: "11:00", mandanteId: "tot", visitanteId: "bre", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r17-j7", rodada: 17, data: "2026-12-27", hora: "13:30", mandanteId: "eve", visitanteId: "nfo", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r17-j8", rodada: 17, data: "2026-12-27", hora: "13:30", mandanteId: "ful", visitanteId: "cry", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r17-j9", rodada: 17, data: "2026-12-27", hora: "16:00", mandanteId: "ips", visitanteId: "cov", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r17-j10", rodada: 17, data: "2026-12-27", hora: "16:00", mandanteId: "hul", visitanteId: "sun", jogoDificil: false, bonusExtra: 0, adiado: false },
 
     ...criarRodadasRestantesPL()
   ];
 
   return {
-    A: criarJogosDivisao(CLUBES_SERIE_A, 'A'),
-    B: criarJogosDivisao(CLUBES_SERIE_B, 'B'),
+    A: criarJogosDivisao(CLUBES_SERIE_A, "A"),
+    B: criarJogosDivisao(CLUBES_SERIE_B, "B"),
     PL: partidasPremierLeague
   };
 }
@@ -359,22 +358,22 @@ const PARTIDAS_INICIAIS = gerarPartidasIniciais();
 
 const GABARITO_OFICIAL_INICIAL = {
   A: {
-    g4: ['fla', 'pal', 'for', 'cru'],
-    z4: ['nov', 'juv', 'vil', 'mir'],
-    artilheiroClube: 'fla',
-    artilheiroNome: 'Pedro'
+    g4: ["fla", "pal", "for", "cru"],
+    z4: ["nov", "juv", "vil", "mir"],
+    artilheiroClube: "fla",
+    artilheiroNome: "Pedro"
   },
   B: {
-    g4: ['bot', 'int', 'spt', 'cea'],
-    z4: ['bru', 'rem', 'itu', 'ama'],
-    artilheiroClube: 'bot',
-    artilheiroNome: 'Igor Jesus'
+    g4: ["bot", "int", "spt", "cea"],
+    z4: ["bru", "rem", "itu", "ama"],
+    artilheiroClube: "bot",
+    artilheiroNome: "Igor Jesus"
   },
   PL: {
-    g4: ['liv', 'ars', 'mci', 'che'],
-    z4: ['hul', 'cov', 'sun', 'ips'],
-    artilheiroClube: 'mci',
-    artilheiroNome: 'Erling Haaland'
+    g4: ["liv", "ars", "mci", "che"],
+    z4: ["hul", "cov", "sun", "ips"],
+    artilheiroClube: "mci",
+    artilheiroNome: "Erling Haaland"
   }
 };
 
@@ -402,12 +401,12 @@ async function salvarEstadoSupabase(payloadDados) {
   if (!SUPABASE_CONFIGURADO) return false;
   const url = `${SUPABASE_URL}/rest/v1/bolao_estado_2027?on_conflict=id`;
   const resp = await fetch(url, {
-    method: 'POST',
+    method: "POST",
     headers: {
       apikey: SUPABASE_ANON_KEY,
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-      'Content-Type': 'application/json',
-      Prefer: 'resolution=merge-duplicates,return=minimal'
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates,return=minimal"
     },
     body: JSON.stringify([
       {
@@ -418,8 +417,8 @@ async function salvarEstadoSupabase(payloadDados) {
     ])
   });
   if (!resp.ok) {
-    const detalhe = await resp.text().catch(() => '');
-    console.error('Supabase POST falhou:', resp.status, detalhe);
+    const detalhe = await resp.text().catch(() => "");
+    console.error("Supabase POST falhou:", resp.status, detalhe);
     return false;
   }
   return true;
@@ -429,18 +428,18 @@ async function salvarEstadoSupabase(payloadDados) {
 // FUNÇÕES UTILITÁRIAS DE CÁLCULO, HORÁRIO E FORMATAÇÃO
 // ============================================================================
 function ehPlacarPreenchido(val) {
-  return val !== '' && val !== null && val !== undefined && !Number.isNaN(Number(val));
+  return val !== "" && val !== null && val !== undefined && !Number.isNaN(Number(val));
 }
 
-function obterIniciais(nomeCompleto = '') {
+function obterIniciais(nomeCompleto = "") {
   const partes = nomeCompleto.trim().split(/\s+/).filter(Boolean);
-  if (partes.length === 0) return 'BA';
+  if (partes.length === 0) return "BA";
   if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
   return `${partes[0][0]}${partes[partes.length - 1][0]}`.toUpperCase();
 }
 
 function formatarCelular(valor) {
-  const nums = (valor || '').replace(/\D/g, '').slice(0, 11);
+  const nums = (valor || "").replace(/\D/g, "").slice(0, 11);
   if (nums.length <= 2) return nums;
   if (nums.length <= 7) return `(${nums.slice(0, 2)}) ${nums.slice(2)}`;
   return `(${nums.slice(0, 2)}) ${nums.slice(2, 7)}-${nums.slice(7)}`;
@@ -449,33 +448,33 @@ function formatarCelular(valor) {
 function verificarPrazoRodadaCBF(partidasDivisao, numeroRodada, agoraTimestamp) {
   const jogosRodada = (partidasDivisao || []).filter((p) => p.rodada === numeroRodada && !p.adiado);
   if (jogosRodada.length === 0) {
-    return { travado: false, limiteTexto: 'Sem horário definido', primeiraPartidaTexto: '--' };
+    return { travado: false, limiteTexto: "Sem horário definido", primeiraPartidaTexto: "--" };
   }
 
   let menorTimestamp = Infinity;
-  let primeiraDataHoraStr = '';
+  let primeiraDataHoraStr = "";
 
   jogosRodada.forEach((p) => {
     if (p.data && p.hora) {
       const ts = new Date(`${p.data}T${p.hora}:00`).getTime();
       if (!Number.isNaN(ts) && ts < menorTimestamp) {
         menorTimestamp = ts;
-        const [ano, mes, dia] = p.data.split('-');
+        const [ano, mes, dia] = p.data.split("-");
         primeiraDataHoraStr = `${dia}/${mes}/${ano} às ${p.hora}`;
       }
     }
   });
 
   if (menorTimestamp === Infinity) {
-    return { travado: false, limiteTexto: 'Aberto', primeiraPartidaTexto: '--' };
+    return { travado: false, limiteTexto: "Aberto", primeiraPartidaTexto: "--" };
   }
 
   const limiteMs = menorTimestamp - 5 * 60 * 1000;
   const limiteDate = new Date(limiteMs);
-  const hh = String(limiteDate.getHours()).padStart(2, '0');
-  const mm = String(limiteDate.getMinutes()).padStart(2, '0');
-  const dd = String(limiteDate.getDate()).padStart(2, '0');
-  const mo = String(limiteDate.getMonth() + 1).padStart(2, '0');
+  const hh = String(limiteDate.getHours()).padStart(2, "0");
+  const mm = String(limiteDate.getMinutes()).padStart(2, "0");
+  const dd = String(limiteDate.getDate()).padStart(2, "0");
+  const mo = String(limiteDate.getMonth() + 1).padStart(2, "0");
 
   return {
     travado: agoraTimestamp >= limiteMs,
@@ -485,12 +484,12 @@ function verificarPrazoRodadaCBF(partidasDivisao, numeroRodada, agoraTimestamp) 
 }
 
 function calcularPontosPartida(palpite, real, jogo, regras) {
-  if (!palpite || !real) return { pontos: 0, tipo: 'pendente' };
+  if (!palpite || !real) return { pontos: 0, tipo: "pendente" };
   if (!ehPlacarPreenchido(palpite.mandante) || !ehPlacarPreenchido(palpite.visitante)) {
-    return { pontos: 0, tipo: 'pendente' };
+    return { pontos: 0, tipo: "pendente" };
   }
   if (!ehPlacarPreenchido(real.mandante) || !ehPlacarPreenchido(real.visitante)) {
-    return { pontos: 0, tipo: 'pendente' };
+    return { pontos: 0, tipo: "pendente" };
   }
 
   const pm = Number(palpite.mandante);
@@ -501,27 +500,27 @@ function calcularPontosPartida(palpite, real, jogo, regras) {
   const bonus = jogo?.jogoDificil ? Number(jogo?.bonusExtra ?? regras.bonusJogoDificil ?? 3) : 0;
 
   if (pm === rm && pv === rv) {
-    return { pontos: Number(regras.placarExato) + bonus, tipo: 'exato' };
+    return { pontos: Number(regras.placarExato) + bonus, tipo: "exato" };
   }
 
-  const resPalpite = pm > pv ? 'M' : pm < pv ? 'V' : 'E';
-  const resReal = rm > rv ? 'M' : rm < rv ? 'V' : 'E';
+  const resPalpite = pm > pv ? "M" : pm < pv ? "V" : "E";
+  const resReal = rm > rv ? "M" : rm < rv ? "V" : "E";
   const acertouResultado = resPalpite === resReal;
   const acertouUmGol = pm === rm || pv === rv;
 
   if (acertouResultado && acertouUmGol) {
-    return { pontos: Number(regras.casadinha) + bonus, tipo: 'casadinha' };
+    return { pontos: Number(regras.casadinha) + bonus, tipo: "casadinha" };
   }
 
   if (acertouResultado) {
-    return { pontos: Number(regras.placarCerto) + bonus, tipo: 'certo' };
+    return { pontos: Number(regras.placarCerto) + bonus, tipo: "certo" };
   }
 
   if (acertouUmGol) {
-    return { pontos: Number(regras.golCerto) + bonus, tipo: 'gol' };
+    return { pontos: Number(regras.golCerto) + bonus, tipo: "gol" };
   }
 
-  return { pontos: Number(regras.placarErrado || 0), tipo: 'errado' };
+  return { pontos: Number(regras.placarErrado || 0), tipo: "errado" };
 }
 
 function calcularPontosSurpresas(aposta, gabarito, regras) {
@@ -568,8 +567,8 @@ function calcularPontosSurpresas(aposta, gabarito, regras) {
 const ehCompetidorElegivel = (u) => {
   if (!u) return false;
   if (u.isAdmin === true || u.naoCompetidor === true) return false;
-  const role = String(u.role || u.perfil || '').toLowerCase();
-  return role !== 'admin' && role !== 'adm';
+  const role = String(u.role || u.perfil || "").toLowerCase();
+  return role !== "admin" && role !== "adm";
 };
 
 function calcularTabelaClassificacao(clubes, partidasDivisao, placaresReaisDivisao) {
@@ -628,7 +627,7 @@ function calcularTabelaClassificacao(clubes, partidasDivisao, placaresReaisDivis
       if (b.vit !== a.vit) return b.vit - a.vit;
       if (b.sg !== a.sg) return b.sg - a.sg;
       if (b.gp !== a.gp) return b.gp - a.gp;
-      return a.nome.localeCompare(b.nome, 'pt-BR');
+      return a.nome.localeCompare(b.nome, "pt-BR");
     });
 }
 
@@ -638,7 +637,7 @@ function calcularTabelaClassificacao(clubes, partidasDivisao, placaresReaisDivis
 function tocarSomGol(somAtivo) {
   if (!somAtivo) return;
   try {
-    const audio = new Audio('/sounds/torcida-gol.mp3');
+    const audio = new Audio("/sounds/torcida-gol.mp3");
     audio.volume = 0.75;
     audio.play().catch(() => {
       try {
@@ -651,7 +650,7 @@ function tocarSomGol(somAtivo) {
         notas.forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = 'triangle';
+          osc.type = "triangle";
           osc.frequency.setValueAtTime(freq, now + i * 0.11);
           gain.gain.setValueAtTime(0.001, now + i * 0.11);
           gain.gain.exponentialRampToValueAtTime(0.2, now + i * 0.11 + 0.03);
@@ -670,9 +669,9 @@ function EfeitoGolBolinha({ eventoGol }) {
   if (!eventoGol) return null;
 
   const nomesLiga = {
-    PL: 'Premier League',
-    A: 'Série A',
-    B: 'Série B'
+    PL: "Premier League",
+    A: "Série A",
+    B: "Série B"
   };
 
   return (
@@ -699,12 +698,12 @@ function CartaoVermelhoBadge({ compact = false }) {
     <span
       title="Usuário suspenso pelo ADM"
       className={`inline-flex items-center gap-1 rounded-md bg-rose-600/25 border border-rose-500 text-rose-200 font-black uppercase tracking-wider shrink-0 ${
-        compact ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-0.5 text-[10px]'
+        compact ? "px-1.5 py-0.5 text-[9px]" : "px-2 py-0.5 text-[10px]"
       }`}
     >
       <span
         className={`inline-block rounded-[2px] bg-rose-600 border border-rose-300/70 shadow-sm ${
-          compact ? 'w-2 h-3' : 'w-2.5 h-3.5'
+          compact ? "w-2 h-3" : "w-2.5 h-3.5"
         }`}
       />
       <span>Suspenso</span>
@@ -712,7 +711,7 @@ function CartaoVermelhoBadge({ compact = false }) {
   );
 }
 
-function BrasaoOficial10Anos({ tamanho = 'hero' }) {
+function BrasaoOficial10Anos({ tamanho = "hero" }) {
   const [rotacao, setRotacao] = useState({ x: 0, y: 0 });
   const [imgSrc, setImgSrc] = useState(LOGO_OFICIAL_SRC);
   const [falhouImagem, setFalhouImagem] = useState(false);
@@ -734,7 +733,7 @@ function BrasaoOficial10Anos({ tamanho = 'hero' }) {
 
   const handleReset = () => setRotacao({ x: 0, y: 0 });
 
-  if (tamanho === 'mini') {
+  if (tamanho === "mini") {
     return (
       <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden border border-amber-400/50 bg-black shadow-lg shadow-emerald-950/60 flex items-center justify-center shrink-0">
         {!falhouImagem ? (
@@ -760,23 +759,23 @@ function BrasaoOficial10Anos({ tamanho = 'hero' }) {
       onTouchMove={handleTouchMove}
       onMouseLeave={handleReset}
       onTouchEnd={handleReset}
-      style={{ perspective: '1100px' }}
+      style={{ perspective: "1100px" }}
       className="relative flex items-center justify-center select-none cursor-pointer py-2"
     >
       <div
         className="absolute inset-0 rounded-full blur-2xl opacity-75 animate-pulse pointer-events-none"
         style={{
           background:
-            'radial-gradient(circle, rgba(16,185,129,0.55) 0%, rgba(245,158,11,0.45) 48%, rgba(0,0,0,0) 75%)'
+            "radial-gradient(circle, rgba(16,185,129,0.55) 0%, rgba(245,158,11,0.45) 48%, rgba(0,0,0,0) 75%)"
         }}
       />
       <div
         className="absolute -inset-4 rounded-full opacity-35 pointer-events-none"
         style={{
-          backgroundImage: 'radial-gradient(rgba(250, 204, 21, 0.7) 1.2px, transparent 1.2px)',
-          backgroundSize: '10px 10px',
-          maskImage: 'radial-gradient(circle, black 45%, transparent 72%)',
-          WebkitMaskImage: 'radial-gradient(circle, black 45%, transparent 72%)'
+          backgroundImage: "radial-gradient(rgba(250, 204, 21, 0.7) 1.2px, transparent 1.2px)",
+          backgroundSize: "10px 10px",
+          maskImage: "radial-gradient(circle, black 45%, transparent 72%)",
+          WebkitMaskImage: "radial-gradient(circle, black 45%, transparent 72%)"
         }}
       />
 
@@ -784,7 +783,7 @@ function BrasaoOficial10Anos({ tamanho = 'hero' }) {
         style={{
           transform: `rotateX(${rotacao.x}deg) rotateY(${rotacao.y}deg)`,
           transition:
-            rotacao.x === 0 && rotacao.y === 0 ? 'transform 0.6s ease-out' : 'transform 0.08s linear'
+            rotacao.x === 0 && rotacao.y === 0 ? "transform 0.6s ease-out" : "transform 0.08s linear"
         }}
         className="relative w-56 h-56 sm:w-64 sm:h-64 rounded-3xl overflow-hidden border-2 border-amber-400/70 bg-black shadow-[0_20px_60px_rgba(16,185,129,0.35)]"
       >
@@ -825,19 +824,19 @@ function BrasaoOficial10Anos({ tamanho = 'hero' }) {
 function EscudoComNome({ clube, invertido = false, compacto = false }) {
   if (!clube) return null;
   return (
-    <div className={`flex items-center gap-2 ${invertido ? 'flex-row-reverse text-right' : 'text-left'}`}>
+    <div className={`flex items-center gap-2 ${invertido ? "flex-row-reverse text-right" : "text-left"}`}>
       <div
         style={{
           background: `linear-gradient(135deg, ${clube.cor} 55%, ${clube.cor2} 140%)`
         }}
         className={`${
-          compacto ? 'w-7 h-7 text-[10px]' : 'w-9 h-9 sm:w-10 sm:h-10 text-xs'
+          compacto ? "w-7 h-7 text-[10px]" : "w-9 h-9 sm:w-10 sm:h-10 text-xs"
         } rounded-xl border border-white/25 shadow-md flex items-center justify-center font-black text-white shrink-0 tracking-tighter`}
       >
         {clube.sigla}
       </div>
       <div className="min-w-0">
-        <div className={`font-bold text-slate-100 truncate ${compacto ? 'text-xs' : 'text-xs sm:text-sm'}`}>
+        <div className={`font-bold text-slate-100 truncate ${compacto ? "text-xs" : "text-xs sm:text-sm"}`}>
           {formatTeamName(clube.nome)}
         </div>
         {!compacto && <div className="text-[10px] font-semibold text-slate-400">{clube.sigla}</div>}
@@ -854,37 +853,38 @@ export default function App() {
   const [fichaCompetidorId, setFichaCompetidorId] = useState(null);
   const [notificacaoWhatsappSurpresa, setNotificacaoWhatsappSurpresa] = useState(null);
 
-  // === Configurações de Efeito Sonoro (Checkboxes), Ecrã por Liga e Volume ===
   const [modalConfigAberto, setModalConfigAberto] = useState(false);
   const [configApp, setConfigApp] = useState(() => {
     const padrao = {
       volume: 0.75,
-      temaEcra: 'seriea',
+      brilhoEcra: 0.75,
+      temaEcra: "seriea",
       sonsAtivosPorLiga: {
-        A: ['apito_gol', 'apito_fim'],
-        B: ['apito_curto'],
-        PL: ['apito_torcida'],
+        A: ["apito_gol", "apito_fim"],
+        B: ["apito_curto"],
+        PL: ["apito_torcida"]
       },
       ecraPorLiga: {
-        A: 'seriea',
-        B: 'estadio',
-        PL: 'premier',
-      },
+        A: "seriea",
+        B: "estadio",
+        PL: "premier"
+      }
     };
     try {
-      const salvo = JSON.parse(localStorage.getItem('bolao2027_config_v1') || 'null');
+      const salvo = JSON.parse(localStorage.getItem("bolao2027_config_v1") || "null");
       if (!salvo) return padrao;
       return {
-        volume: typeof salvo.volume === 'number' ? salvo.volume : padrao.volume,
+        volume: typeof salvo.volume === "number" ? salvo.volume : padrao.volume,
+        brilhoEcra: typeof salvo.brilhoEcra === "number" ? salvo.brilhoEcra : padrao.brilhoEcra,
         temaEcra: salvo.temaEcra || padrao.temaEcra,
         sonsAtivosPorLiga: {
           ...padrao.sonsAtivosPorLiga,
-          ...(salvo.sonsAtivosPorLiga || {}),
+          ...(salvo.sonsAtivosPorLiga || {})
         },
         ecraPorLiga: {
           ...padrao.ecraPorLiga,
-          ...(salvo.ecraPorLiga || {}),
-        },
+          ...(salvo.ecraPorLiga || {})
+        }
       };
     } catch {
       return padrao;
@@ -898,7 +898,7 @@ export default function App() {
       const novos = existe ? atuais.filter((s) => s !== somId) : [...atuais, somId];
       return {
         ...prev,
-        sonsAtivosPorLiga: { ...prev.sonsAtivosPorLiga, [ligaId]: novos },
+        sonsAtivosPorLiga: { ...prev.sonsAtivosPorLiga, [ligaId]: novos }
       };
     });
   };
@@ -913,14 +913,12 @@ export default function App() {
     });
   };
 
-
-
   const carregarEstadoInicial = () => {
     try {
       const salvo = localStorage.getItem(STORAGE_KEY);
       if (salvo) return JSON.parse(salvo);
     } catch (e) {
-      console.error('Erro ao ler dados locais:', e);
+      console.error("Erro ao ler dados locais:", e);
     }
     return null;
   };
@@ -935,41 +933,41 @@ export default function App() {
   );
   const [usuarioLogadoId, setUsuarioLogadoId] = useState(estadoSalvo?.usuarioLogadoId || null);
 
-  const [modoAuth, setModoAuth] = useState('login');
-  const [loginInput, setLoginInput] = useState('');
-  const [senhaInput, setSenhaInput] = useState('');
+  const [modoAuth, setModoAuth] = useState("login");
+  const [loginInput, setLoginInput] = useState("");
+  const [senhaInput, setSenhaInput] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
-  const [erroAuth, setErroAuth] = useState('');
+  const [erroAuth, setErroAuth] = useState("");
 
-  const [recuperarNome, setRecuperarNome] = useState('');
-  const [recuperarNovaSenha, setRecuperarNovaSenha] = useState('');
-  const [recuperarConfirmarSenha, setRecuperarConfirmarSenha] = useState('');
+  const [recuperarNome, setRecuperarNome] = useState("");
+  const [recuperarNovaSenha, setRecuperarNovaSenha] = useState("");
+  const [recuperarConfirmarSenha, setRecuperarConfirmarSenha] = useState("");
 
-  const [novoNome, setNovoNome] = useState('');
-  const [novaSenha, setNovaSenha] = useState('');
-  const [novoTelefone, setNovoTelefone] = useState('');
-  const [novaFoto, setNovaFoto] = useState('');
+  const [novoNome, setNovoNome] = useState("");
+  const [novaSenha, setNovaSenha] = useState("");
+  const [novoTelefone, setNovoTelefone] = useState("");
+  const [novaFoto, setNovaFoto] = useState("");
 
-  const [abaAtiva, setAbaAtiva] = useState('partidas');
-  const [divisao, setDivisao] = useState('A');
+  const [abaAtiva, setAbaAtiva] = useState("partidas");
+  const [divisao, setDivisao] = useState("A");
 
   useEffect(() => {
     try {
-      localStorage.setItem('bolao2027_config_v1', JSON.stringify(configApp));
+      localStorage.setItem("bolao2027_config_v1", JSON.stringify(configApp));
     } catch {}
     document.body.classList.remove(
-      'theme-classico',
-      'theme-estadio',
-      'theme-ouro',
-      'theme-premier',
-      'theme-seriea'
+      "theme-classico",
+      "theme-estadio",
+      "theme-ouro",
+      "theme-premier",
+      "theme-seriea"
     );
-    const temaDaLigaAtual =
-      configApp.ecraPorLiga?.[divisao] || configApp.temaEcra || 'classico';
+    const temaDaLigaAtual = configApp.ecraPorLiga?.[divisao] || configApp.temaEcra || "classico";
     document.body.classList.add(`theme-${temaDaLigaAtual}`);
-    const brilhoEcra = typeof configApp.brilhoEcra === 'number' ? configApp.brilhoEcra : 0.75;
-    document.documentElement.style.setProperty('--ecra-brilho', String(brilhoEcra));
+    const brilhoEcra = typeof configApp.brilhoEcra === "number" ? configApp.brilhoEcra : 0.75;
+    document.documentElement.style.setProperty("--ecra-brilho", String(brilhoEcra));
   }, [configApp, divisao]);
+
   const [partidas, setPartidas] = useState(() => ({
     A: Array.isArray(estadoSalvo?.partidas?.A) && estadoSalvo.partidas.A.length > 0 ? estadoSalvo.partidas.A : PARTIDAS_INICIAIS.A,
     B: Array.isArray(estadoSalvo?.partidas?.B) && estadoSalvo.partidas.B.length > 0 ? estadoSalvo.partidas.B : PARTIDAS_INICIAIS.B,
@@ -1006,43 +1004,43 @@ export default function App() {
   const [somGolAtivo, setSomGolAtivo] = useState(true);
 
   const [rodadaSelecionada, setRodadaSelecionada] = useState(1);
-  const [filtroDataPartidas] = useState('');
+  const [filtroDataPartidas] = useState("");
   const [agoraTimestamp, setAgoraTimestamp] = useState(Date.now());
-  const [mensagemToast, setMensagemToast] = useState('');
+  const [mensagemToast, setMensagemToast] = useState("");
 
   const [novaRodadaNumero, setNovaRodadaNumero] = useState(4);
-  const [novaRodadaDataBase, setNovaRodadaDataBase] = useState('2027-05-08');
-  const [novaRodadaHoraBase, setNovaRodadaHoraBase] = useState('16:00');
+  const [novaRodadaDataBase, setNovaRodadaDataBase] = useState("2027-05-08");
+  const [novaRodadaHoraBase, setNovaRodadaHoraBase] = useState("16:00");
   const [jogoEditandoId, setJogoEditandoId] = useState(null);
   const [edicaoJogoForm, setEdicaoJogoForm] = useState({
-    data: '',
-    hora: '',
+    data: "",
+    hora: "",
     adiado: false,
     jogoDificil: false
   });
 
   const [modalJogoAdiadoAberto, setModalJogoAdiadoAberto] = useState(false);
   const [novoJogoRodada, setNovoJogoRodada] = useState(1);
-  const [novoJogoData, setNovoJogoData] = useState('2027-05-12');
-  const [novoJogoHora, setNovoJogoHora] = useState('21:30');
-  const [novoJogoMandante, setNovoJogoMandante] = useState('fla');
-  const [novoJogoVisitante, setNovoJogoVisitante] = useState('pal');
+  const [novoJogoData, setNovoJogoData] = useState("2027-05-12");
+  const [novoJogoHora, setNovoJogoHora] = useState("21:30");
+  const [novoJogoMandante, setNovoJogoMandante] = useState("fla");
+  const [novoJogoVisitante, setNovoJogoVisitante] = useState("pal");
 
   const [editandoRegrasAdm, setEditandoRegrasAdm] = useState(false);
-  const [novaClausulaRegra, setNovaClausulaRegra] = useState('');
+  const [novaClausulaRegra, setNovaClausulaRegra] = useState("");
 
-  const normalizarTexto = (txt = '') =>
+  const normalizarTexto = (txt = "") =>
     txt
       .toString()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
       .trim()
-      .replace(/\s+/g, ' ')
+      .replace(/\s+/g, " ")
       .toLowerCase();
 
   useEffect(() => {
     const timer = setInterval(() => setAgoraTimestamp(Date.now()), 15000);
-  return () => clearInterval(timer);
+    return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
@@ -1072,7 +1070,7 @@ export default function App() {
         if (!ativo) return;
         setNuvemAtiva(true);
 
-        if (dadosRemotos && typeof dadosRemotos === 'object' && Object.keys(dadosRemotos).length > 0) {
+        if (dadosRemotos && typeof dadosRemotos === "object" && Object.keys(dadosRemotos).length > 0) {
           const listaRemota =
             Array.isArray(dadosRemotos.usuarios) && dadosRemotos.usuarios.length > 0
               ? dadosRemotos.usuarios
@@ -1107,6 +1105,9 @@ export default function App() {
               PL: dadosRemotos.placaresReais.PL || prev.PL
             }));
           }
+          if (dadosRemotos.eventosAoVivoPL && typeof dadosRemotos.eventosAoVivoPL === "object") {
+            setEventosAoVivoPL((prev) => ({ ...prev, ...dadosRemotos.eventosAoVivoPL }));
+          }
           const palpitesRemotos = dadosRemotos.palpitesUsuarios || dadosRemotos.palpitesRodadas;
           if (palpitesRemotos) {
             setPalpitesUsuarios((prev) => ({
@@ -1136,7 +1137,7 @@ export default function App() {
           }
         }
       } catch (e) {
-        console.error('Falha ao buscar dados no Supabase:', e);
+        console.error("Falha ao buscar dados no Supabase:", e);
       } finally {
         sincronizouNuvemRef.current = true;
       }
@@ -1147,13 +1148,17 @@ export default function App() {
     };
   }, []);
 
-  useEffect(() => {
-    const payload = {
-      competidores,
+  // 1. Debounce no auto-save do Supabase (evita corrida ao digitar placares)
+useEffect(() => {
+  if (!SUPABASE_CONFIGURADO || !sincronizouNuvemRef.current) return;
+
+  const timer = setTimeout(() => {
+    salvarEstadoSupabase({
       usuarios: competidores,
-      usuarioLogadoId,
+      competidores,
       partidas,
       placaresReais,
+      eventosAoVivoPL,
       palpitesUsuarios,
       palpitesRodadas: palpitesUsuarios,
       surpresasUsuarios,
@@ -1161,43 +1166,24 @@ export default function App() {
       gabaritoOficial,
       resultadosOficiais: gabaritoOficial,
       regras
-    };
-
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    } catch (e) {
-      console.error('Erro ao salvar estado local:', e);
-    }
-
-    if (SUPABASE_CONFIGURADO && sincronizouNuvemRef.current) {
-      salvarEstadoSupabase({
-        usuarios: competidores,
-        competidores,
-        partidas,
-        placaresReais,
-        palpitesUsuarios,
-        palpitesRodadas: palpitesUsuarios,
-        surpresasUsuarios,
-        apostasSurpresas: surpresasUsuarios,
-        gabaritoOficial,
-        resultadosOficiais: gabaritoOficial,
-        regras
+    })
+      .then((ok) => {
+        if (ok) setNuvemAtiva(true);
       })
-        .then((ok) => {
-          if (ok) setNuvemAtiva(true);
-        })
-        .catch((err) => console.error('Erro ao sincronizar Supabase:', err));
-    }
-  }, [
-    competidores,
-    usuarioLogadoId,
-    partidas,
-    placaresReais,
-    palpitesUsuarios,
-    surpresasUsuarios,
-    gabaritoOficial,
-    regras
-  ]);
+      .catch((err) => console.error("Erro ao sincronizar Supabase:", err));
+  }, 800);
+
+  return () => clearTimeout(timer);
+}, [
+  competidores,
+  partidas,
+  placaresReais,
+  eventosAoVivoPL,
+  palpitesUsuarios,
+  surpresasUsuarios,
+  gabaritoOficial,
+  regras
+]);
 
   const mapaClubesGeral = useMemo(() => {
     const m = {};
@@ -1208,7 +1194,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const ligasAlvo = ['PL', 'A', 'B'];
+    const ligasAlvo = ["PL", "A", "B"];
     let golDetectado = null;
 
     ligasAlvo.forEach((liga) => {
@@ -1223,8 +1209,8 @@ export default function App() {
           const anterior = placaresAnterioresRef.current[chave];
 
           if (anterior && (atual.casa > anterior.casa || atual.fora > anterior.fora)) {
-            const siglaCasa = mapaClubesGeral[jogo.mandanteId]?.sigla || jogo.mandanteId || 'CASA';
-            const siglaFora = mapaClubesGeral[jogo.visitanteId]?.sigla || jogo.visitanteId || 'FORA';
+            const siglaCasa = mapaClubesGeral[jogo.mandanteId]?.sigla || jogo.mandanteId || "CASA";
+            const siglaFora = mapaClubesGeral[jogo.visitanteId]?.sigla || jogo.visitanteId || "FORA";
             golDetectado = {
               liga,
               resumo: `${String(siglaCasa).toUpperCase()} ${atual.casa} x ${atual.fora} ${String(
@@ -1245,25 +1231,28 @@ export default function App() {
     }
   }, [placaresReais, partidas, somGolAtivo, mapaClubesGeral]);
 
-  const exibirToast = (texto) => {
-    setMensagemToast(texto);
-    setTimeout(() => setMensagemToast(''), 3500);
-  };
+  const toastTimerRef = useRef(null);
+
+const exibirToast = (texto) => {
+  setMensagemToast(texto);
+  if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+  toastTimerRef.current = setTimeout(() => setMensagemToast(""), 3500);
+};
 
   const usuarioLogado = useMemo(
     () => competidores.find((c) => c.id === usuarioLogadoId) || null,
     [competidores, usuarioLogadoId]
   );
-  const isAdmin = Boolean(usuarioLogado?.isAdmin || usuarioLogado?.role === 'admin');
+  const isAdmin = Boolean(usuarioLogado?.isAdmin || usuarioLogado?.role === "admin");
 
   const tituloCompeticaoAtual = useMemo(() => {
-    if (divisao === 'PL') return 'Premier League 2026–27 (Teste)';
+    if (divisao === "PL") return "Premier League 2026–27 (Teste)";
     return `Série ${divisao} 2027`;
   }, [divisao]);
 
   const clubesAtuais = useMemo(() => {
-    if (divisao === 'A') return CLUBES_SERIE_A;
-    if (divisao === 'B') return CLUBES_SERIE_B;
+    if (divisao === "A") return CLUBES_SERIE_A;
+    if (divisao === "B") return CLUBES_SERIE_B;
     return CLUBES_PREMIER_LEAGUE;
   }, [divisao]);
 
@@ -1279,9 +1268,9 @@ export default function App() {
     setRodadaSelecionada(primeiraRodada);
     setNovoJogoRodada(primeiraRodada);
     const clubesNovaDiv =
-      novaDivisao === 'A'
+      novaDivisao === "A"
         ? CLUBES_SERIE_A
-        : novaDivisao === 'B'
+        : novaDivisao === "B"
         ? CLUBES_SERIE_B
         : CLUBES_PREMIER_LEAGUE;
     if (clubesNovaDiv.length >= 2) {
@@ -1297,12 +1286,12 @@ export default function App() {
 
   const handleFazerLogin = (e) => {
     if (e && e.preventDefault) e.preventDefault();
-    setErroAuth('');
+    setErroAuth("");
     const termo = normalizarTexto(loginInput);
     const senhaLimpa = senhaInput.trim();
 
     if (!termo || !senhaLimpa) {
-      setErroAuth('Informe seu Nome e Sobrenome e a Senha para entrar.');
+      setErroAuth("Informe seu Nome e Sobrenome e a Senha para entrar.");
       return;
     }
 
@@ -1312,7 +1301,7 @@ export default function App() {
     const encontrado = listaBusca.find(
       (c) =>
         (normalizarTexto(c.nome) === termo || (c.login && normalizarTexto(c.login) === termo)) &&
-        String(c.senha || '').trim() === senhaLimpa
+        String(c.senha || "").trim() === senhaLimpa
     );
 
     if (!encontrado) {
@@ -1324,7 +1313,7 @@ export default function App() {
 
     if (encontrado.suspenso) {
       setErroAuth(
-        'Sua conta está temporariamente suspensa pelo ADM. Entre em contato com a administração do bolão.'
+        "Sua conta está temporariamente suspensa pelo ADM. Entre em contato com a administração do bolão."
       );
       return;
     }
@@ -1342,18 +1331,18 @@ export default function App() {
     );
 
     setUsuarioLogadoId(encontrado.id);
-    setAbaAtiva('partidas');
+    setAbaAtiva("partidas");
     exibirToast(`Bem-vindo(a), ${encontrado.nome}!`);
   };
 
   const handleCadastrarCompetidor = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
-    setErroAuth('');
-    const nomeLimpo = novoNome.trim().replace(/\s+/g, ' ');
+    setErroAuth("");
+    const nomeLimpo = novoNome.trim().replace(/\s+/g, " ");
     const senhaLimpa = novaSenha.trim();
 
     if (!nomeLimpo || !senhaLimpa) {
-      setErroAuth('Preencha Nome e Sobrenome e Senha para concluir o cadastro.');
+      setErroAuth("Preencha Nome e Sobrenome e Senha para concluir o cadastro.");
       return;
     }
     const jaExiste = competidores.some(
@@ -1371,10 +1360,10 @@ export default function App() {
       nome: nomeLimpo,
       login: normalizarTexto(nomeLimpo),
       senha: senhaLimpa,
-      role: 'competidor',
+      role: "competidor",
       isAdmin: false,
       suspenso: false,
-      clubeCoracao: '',
+      clubeCoracao: "",
       whatsapp: novoTelefone,
       telefone: novoTelefone,
       foto: novaFoto,
@@ -1402,17 +1391,17 @@ export default function App() {
         });
         listaAtualizada = Array.from(mapaPorChave.values());
       } catch (err) {
-        console.error('Erro ao mesclar usuários remotos no cadastro:', err);
+        console.error("Erro ao mesclar usuários remotos no cadastro:", err);
       }
     }
 
     setCompetidores(listaAtualizada);
     setUsuarioLogadoId(novoComp.id);
-    setAbaAtiva('partidas');
-    setNovoNome('');
-    setNovaSenha('');
-    setNovoTelefone('');
-    setNovaFoto('');
+    setAbaAtiva("partidas");
+    setNovoNome("");
+    setNovaSenha("");
+    setNovoTelefone("");
+    setNovaFoto("");
 
     if (SUPABASE_CONFIGURADO) {
       const payloadCompleto = {
@@ -1420,6 +1409,7 @@ export default function App() {
         competidores: listaAtualizada,
         partidas,
         placaresReais,
+        eventosAoVivoPL,
         palpitesUsuarios,
         palpitesRodadas: palpitesUsuarios,
         surpresasUsuarios,
@@ -1440,17 +1430,17 @@ export default function App() {
 
   const handleRedefinirSenha = (e) => {
     if (e && e.preventDefault) e.preventDefault();
-    setErroAuth('');
+    setErroAuth("");
     const termo = normalizarTexto(recuperarNome);
     const nova = recuperarNovaSenha.trim();
     const confirmacao = recuperarConfirmarSenha.trim();
 
     if (!termo || !nova || !confirmacao) {
-      setErroAuth('Informe seu Nome e Sobrenome e preencha a nova senha.');
+      setErroAuth("Informe seu Nome e Sobrenome e preencha a nova senha.");
       return;
     }
     if (nova !== confirmacao) {
-      setErroAuth('A nova senha e a confirmação não conferem.');
+      setErroAuth("A nova senha e a confirmação não conferem.");
       return;
     }
 
@@ -1460,35 +1450,29 @@ export default function App() {
 
     if (!usuarioAlvo) {
       setErroAuth(
-        'Competidor não encontrado. Verifique se digitou Nome e Sobrenome exatamente como cadastrado.'
+        "Competidor não encontrado. Verifique se digitou Nome e Sobrenome exatamente como cadastrado."
       );
       return;
     }
 
     if (usuarioAlvo.suspenso) {
-      setErroAuth(
-        'Esta conta está suspensa pelo ADM e não pode alterar a senha no momento.'
-      );
+      setErroAuth("Esta conta está suspensa pelo ADM e não pode alterar a senha no momento.");
       return;
     }
 
     setCompetidores((prev) =>
       prev.map((c) =>
-        c.id === usuarioAlvo.id
-          ? { ...c, senha: nova, online: true, ultimoAcesso: Date.now() }
-          : c
+        c.id === usuarioAlvo.id ? { ...c, senha: nova, online: true, ultimoAcesso: Date.now() } : c
       )
     );
 
     setUsuarioLogadoId(usuarioAlvo.id);
-    setAbaAtiva('partidas');
-    setRecuperarNome('');
-    setRecuperarNovaSenha('');
-    setRecuperarConfirmarSenha('');
-    setModoAuth('login');
-    exibirToast(
-      `Senha redefinida com sucesso! Suas apostas foram mantidas, ${usuarioAlvo.nome}!`
-    );
+    setAbaAtiva("partidas");
+    setRecuperarNome("");
+    setRecuperarNovaSenha("");
+    setRecuperarConfirmarSenha("");
+    setModoAuth("login");
+    exibirToast(`Senha redefinida com sucesso! Suas apostas foram mantidas, ${usuarioAlvo.nome}!`);
   };
 
   const handleUploadFoto = (e) => {
@@ -1496,7 +1480,7 @@ export default function App() {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === 'string') setNovaFoto(reader.result);
+      if (typeof reader.result === "string") setNovaFoto(reader.result);
     };
     reader.readAsDataURL(file);
   };
@@ -1504,31 +1488,29 @@ export default function App() {
   const handleLogout = () => {
     if (usuarioLogadoId) {
       setCompetidores((prev) =>
-        prev.map((c) =>
-          c.id === usuarioLogadoId ? { ...c, online: false, ultimoAcesso: 0 } : c
-        )
+        prev.map((c) => (c.id === usuarioLogadoId ? { ...c, online: false, ultimoAcesso: 0 } : c))
       );
     }
     setUsuarioLogadoId(null);
-    setLoginInput('');
-    setSenhaInput('');
-    setAbaAtiva('partidas');
+    setLoginInput("");
+    setSenhaInput("");
+    setAbaAtiva("partidas");
   };
 
   const atualizarPalpiteUsuario = (jogoId, lado, valor) => {
     if (!usuarioLogado) return;
     if (statusPrazoRodadaAtual.travado) {
       exibirToast(
-        'Prazo encerrado! As apostas foram travadas 5 minutos antes da 1ª partida da rodada.'
+        "Prazo encerrado! As apostas foram travadas 5 minutos antes da 1ª partida da rodada."
       );
       return;
     }
 
-    const limpo = valor === '' ? '' : Math.max(0, Math.min(99, Number(valor)));
+    const limpo = valor === "" ? "" : Math.max(0, Math.min(99, Number(valor)));
     setPalpitesUsuarios((prev) => {
       const divAtual = prev[divisao] || {};
       const userAtual = divAtual[usuarioLogado.id] || {};
-      const jogoAtual = userAtual[jogoId] || { mandante: '', visitante: '' };
+      const jogoAtual = userAtual[jogoId] || { mandante: "", visitante: "" };
       return {
         ...prev,
         [divisao]: {
@@ -1548,19 +1530,19 @@ export default function App() {
   const minhaApostaSurpresa = useMemo(() => {
     if (!usuarioLogado) {
       return {
-        g4: ['', '', '', ''],
-        z4: ['', '', '', ''],
-        artilheiroClube: '',
-        artilheiroNome: '',
+        g4: ["", "", "", ""],
+        z4: ["", "", "", ""],
+        artilheiroClube: "",
+        artilheiroNome: "",
         travado: false
       };
     }
     return (
       surpresasUsuarios?.[divisao]?.[usuarioLogado.id] || {
-        g4: ['', '', '', ''],
-        z4: ['', '', '', ''],
-        artilheiroClube: '',
-        artilheiroNome: '',
+        g4: ["", "", "", ""],
+        z4: ["", "", "", ""],
+        artilheiroClube: "",
+        artilheiroNome: "",
         travado: false
       }
     );
@@ -1573,15 +1555,15 @@ export default function App() {
     setSurpresasUsuarios((prev) => {
       const divAtual = prev[divisao] || {};
       const atual = divAtual[usuarioLogado.id] || {
-        g4: ['', '', '', ''],
-        z4: ['', '', '', ''],
-        artilheiroClube: '',
-        artilheiroNome: '',
+        g4: ["", "", "", ""],
+        z4: ["", "", "", ""],
+        artilheiroClube: "",
+        artilheiroNome: "",
         travado: false
       };
 
-      if (campo === 'g4' || campo === 'z4') {
-        const copia = [...(atual[campo] || ['', '', '', ''])];
+      if (campo === "g4" || campo === "z4") {
+        const copia = [...(atual[campo] || ["", "", "", ""])];
         copia[indice] = valor;
         return {
           ...prev,
@@ -1609,9 +1591,7 @@ export default function App() {
     const artOk = Boolean(minhaApostaSurpresa.artilheiroNome?.trim());
 
     if (!g4Ok || !z4Ok || !artOk) {
-      exibirToast(
-        'Preencha os 4 clubes do G4, os 4 clubes do Z4 e o Artilheiro antes de enviar!'
-      );
+      exibirToast("Preencha os 4 clubes do G4, os 4 clubes do Z4 e o Artilheiro antes de enviar!");
       return;
     }
 
@@ -1634,24 +1614,20 @@ export default function App() {
     navigator.clipboard?.writeText(mensagemWhatsapp).catch(() => {});
 
     const urlGrupo = `https://wa.me/?text=${encodeURIComponent(mensagemWhatsapp)}`;
-    window.open(urlGrupo, '_blank', 'noopener,noreferrer');
+    window.open(urlGrupo, "_blank", "noopener,noreferrer");
 
     const destinatarios = competidores
       .filter((c) => c.id !== usuarioLogado.id)
       .map((c) => {
-        const telBruto = (c.telefone || c.whatsapp || '').replace(/\D/g, '');
-        const telComDDI = telBruto
-          ? telBruto.startsWith('55')
-            ? telBruto
-            : `55${telBruto}`
-          : '';
+        const telBruto = (c.telefone || c.whatsapp || "").replace(/\D/g, "");
+        const telComDDI = telBruto ? (telBruto.startsWith("55") ? telBruto : `55${telBruto}`) : "";
         return {
           id: c.id,
           nome: c.nome,
-          telefoneFormatado: c.telefone || c.whatsapp || '',
+          telefoneFormatado: c.telefone || c.whatsapp || "",
           urlWhatsapp: telComDDI
             ? `https://wa.me/${telComDDI}?text=${encodeURIComponent(mensagemWhatsapp)}`
-            : ''
+            : ""
         };
       });
 
@@ -1661,14 +1637,14 @@ export default function App() {
       destinatarios
     });
 
-    exibirToast('Apostas salvas! Abrindo o WhatsApp automaticamente com o aviso.');
+    exibirToast("Apostas salvas! Abrindo o WhatsApp automaticamente com o aviso.");
   };
 
   const handleIncluirJogoAdiado = (e) => {
     e.preventDefault();
     if (!isAdmin) return;
     if (novoJogoMandante === novoJogoVisitante) {
-      exibirToast('Selecione clubes diferentes para Mandante e Visitante.');
+      exibirToast("Selecione clubes diferentes para Mandante e Visitante.");
       return;
     }
     const novoJogo = {
@@ -1687,15 +1663,15 @@ export default function App() {
       [divisao]: [...(prev[divisao] || []), novoJogo]
     }));
     setModalJogoAdiadoAberto(false);
-    exibirToast('Jogo adiado incluído na tabela oficial!');
+    exibirToast("Jogo adiado incluído na tabela oficial!");
   };
 
   const atualizarPlacarRealAdm = (jogoId, lado, valor) => {
     if (!isAdmin) return;
-    const limpo = valor === '' ? '' : Math.max(0, Math.min(99, Number(valor)));
+    const limpo = valor === "" ? "" : Math.max(0, Math.min(99, Number(valor)));
     setPlacaresReais((prev) => {
       const divAtual = prev[divisao] || {};
-      const jogoAtual = divAtual[jogoId] || { mandante: '', visitante: '' };
+      const jogoAtual = divAtual[jogoId] || { mandante: "", visitante: "" };
       return {
         ...prev,
         [divisao]: {
@@ -1727,9 +1703,7 @@ export default function App() {
     if (!isAdmin) return;
 
     const numRodada = Math.max(1, Math.min(38, Number(novaRodadaNumero)));
-    const existentes = (partidas[divisao] || []).filter(
-      (p) => Number(p.rodada) === numRodada
-    );
+    const existentes = (partidas[divisao] || []).filter((p) => Number(p.rodada) === numRodada);
     if (existentes.length > 0) {
       exibirToast(
         `A Rodada ${numRodada} já existe em ${tituloCompeticaoAtual}. Selecione-a para editar os jogos.`
@@ -1739,16 +1713,16 @@ export default function App() {
     }
 
     const horariosPadrao = [
-      '16:00',
-      '16:30',
-      '18:30',
-      '18:30',
-      '21:00',
-      '16:00',
-      '16:30',
-      '18:30',
-      '19:00',
-      '20:30'
+      "16:00",
+      "16:30",
+      "18:30",
+      "18:30",
+      "21:00",
+      "16:00",
+      "16:30",
+      "18:30",
+      "19:00",
+      "20:30"
     ];
     const deslocamento = (numRodada - 1) % clubesAtuais.length;
     const novosJogos = [];
@@ -1784,12 +1758,12 @@ export default function App() {
     setRodadaSelecionada(numRodada);
     setNovaRodadaNumero(Math.min(38, numRodada + 1));
 
-    const [ano, mes, dia] = novaRodadaDataBase.split('-');
+    const [ano, mes, dia] = novaRodadaDataBase.split("-");
     if (ano && mes && dia) {
       const proxData = new Date(Number(ano), Number(mes) - 1, Number(dia) + 7);
       const yyyy = proxData.getFullYear();
-      const mm = String(proxData.getMonth() + 1).padStart(2, '0');
-      const dd = String(proxData.getDate()).padStart(2, '0');
+      const mm = String(proxData.getMonth() + 1).padStart(2, "0");
+      const dd = String(proxData.getDate()).padStart(2, "0");
       setNovaRodadaDataBase(`${yyyy}-${mm}-${dd}`);
     }
 
@@ -1800,8 +1774,8 @@ export default function App() {
     if (!isAdmin) return;
     setJogoEditandoId(jogo.id);
     setEdicaoJogoForm({
-      data: jogo.data || '',
-      hora: jogo.hora || '16:00',
+      data: jogo.data || "",
+      hora: jogo.hora || "16:00",
       adiado: Boolean(jogo.adiado),
       jogoDificil: Boolean(jogo.jogoDificil)
     });
@@ -1824,7 +1798,7 @@ export default function App() {
       })
     }));
     setJogoEditandoId(null);
-    exibirToast('Data, horário e status da partida atualizados!');
+    exibirToast("Data, horário e status da partida atualizados!");
   };
 
   const excluirPartidaAdm = (jogoId) => {
@@ -1834,14 +1808,14 @@ export default function App() {
       [divisao]: (prev[divisao] || []).filter((p) => p.id !== jogoId)
     }));
     if (jogoEditandoId === jogoId) setJogoEditandoId(null);
-    exibirToast('Partida removida da rodada.');
+    exibirToast("Partida removida da rodada.");
   };
 
   const handleAlternarSuspensaoCompetidor = (compId) => {
     if (!isAdmin) return;
     const alvo = competidores.find((c) => c.id === compId);
-    if (!alvo || alvo.isAdmin || alvo.role === 'admin' || alvo.id === 'adm-bolao-2027') {
-      exibirToast('A conta do ADM não pode ser suspensa.');
+    if (!alvo || alvo.isAdmin || alvo.role === "admin" || alvo.id === "adm-bolao-2027") {
+      exibirToast("A conta do ADM não pode ser suspensa.");
       return;
     }
 
@@ -1872,8 +1846,8 @@ export default function App() {
   const handleExcluirCompetidorAdm = (compId) => {
     if (!isAdmin) return;
     const alvo = competidores.find((c) => c.id === compId);
-    if (!alvo || alvo.isAdmin || alvo.role === 'admin' || alvo.id === 'adm-bolao-2027') {
-      exibirToast('A conta do ADM não pode ser excluída.');
+    if (!alvo || alvo.isAdmin || alvo.role === "admin" || alvo.id === "adm-bolao-2027") {
+      exibirToast("A conta do ADM não pode ser excluída.");
       return;
     }
 
@@ -1886,7 +1860,7 @@ export default function App() {
 
     setPalpitesUsuarios((prev) => {
       const novo = { ...prev };
-      ['A', 'B', 'PL'].forEach((div) => {
+      ["A", "B", "PL"].forEach((div) => {
         if (novo[div]?.[compId]) {
           const copiaDiv = { ...novo[div] };
           delete copiaDiv[compId];
@@ -1898,7 +1872,7 @@ export default function App() {
 
     setSurpresasUsuarios((prev) => {
       const novo = { ...prev };
-      ['A', 'B', 'PL'].forEach((div) => {
+      ["A", "B", "PL"].forEach((div) => {
         if (novo[div]?.[compId]) {
           const copiaDiv = { ...novo[div] };
           delete copiaDiv[compId];
@@ -1920,7 +1894,7 @@ export default function App() {
     const palpitesDiv = palpitesUsuarios?.[divisao] || {};
     const surpresasDiv = surpresasUsuarios?.[divisao] || {};
     const gabaritoDiv = gabaritoOficial?.[divisao];
-    const listaComps = Array.isArray(competidores) ? competidores : [];
+    const listaComps = Array.isArray(competidores) ? competidores.filter(ehCompetidorElegivel) : [];
 
     const lista = listaComps.map((comp) => {
       let pontosPartidas = 0;
@@ -1932,28 +1906,21 @@ export default function App() {
       const palpitesDoComp = palpitesDiv[comp.id] || {};
       listaJogos.forEach((jogo) => {
         if (!jogo?.id) return;
-        const res = calcularPontosPartida(
-          palpitesDoComp[jogo.id],
-          reaisDiv[jogo.id],
-          jogo,
-          regras
-        );
+        const res = calcularPontosPartida(palpitesDoComp[jogo.id], reaisDiv[jogo.id], jogo, regras);
         pontosPartidas += Number(res?.pontos || 0);
-        if (res?.tipo === 'exato') exatos += 1;
-        else if (res?.tipo === 'casadinha') casadinhas += 1;
-        else if (res?.tipo === 'certo') certos += 1;
-        else if (res?.tipo === 'gol') gols += 1;
+        if (res?.tipo === "exato") exatos += 1;
+        else if (res?.tipo === "casadinha") casadinhas += 1;
+        else if (res?.tipo === "certo") certos += 1;
+        else if (res?.tipo === "gol") gols += 1;
       });
 
       const surpresaCalc = calcularPontosSurpresas(surpresasDiv[comp.id], gabaritoDiv, regras);
-      const pontosSurpresaSomados = regras?.turnoEncerrado
-        ? Number(surpresaCalc?.total || 0)
-        : 0;
+      const pontosSurpresaSomados = regras?.turnoEncerrado ? Number(surpresaCalc?.total || 0) : 0;
       const totalPontos = pontosPartidas + pontosSurpresaSomados;
 
       return {
         ...comp,
-        nome: comp?.nome || 'Competidor',
+        nome: comp?.nome || "Competidor",
         totalPontos,
         pontosPartidas,
         pontosSurpresaPrevistos: Number(surpresaCalc?.total || 0),
@@ -1974,7 +1941,7 @@ export default function App() {
       if (b.pontosSurpresaSomados !== a.pontosSurpresaSomados) {
         return b.pontosSurpresaSomados - a.pontosSurpresaSomados;
       }
-      return String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR');
+      return String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR");
     });
   }, [
     competidores,
@@ -1991,11 +1958,11 @@ export default function App() {
     const listaJogos = Array.isArray(partidas?.[divisao]) ? partidas[divisao] : [];
     const reaisDiv = placaresReais?.[divisao] || {};
     const palpitesDiv = palpitesUsuarios?.[divisao] || {};
-    const listaComps = Array.isArray(competidores) ? competidores : [];
+    const listaComps = Array.isArray(competidores) ? competidores.filter(ehCompetidorElegivel) : [];
 
-    const rodadasDisponiveis = [
-      ...new Set(listaJogos.map((j) => Number(j?.rodada || 1)))
-    ].sort((a, b) => a - b);
+    const rodadasDisponiveis = [...new Set(listaJogos.map((j) => Number(j?.rodada || 1)))].sort(
+      (a, b) => a - b
+    );
 
     const acumulados = {};
     listaComps.forEach((c) => {
@@ -2012,8 +1979,7 @@ export default function App() {
         const palpitesComp = palpitesDiv[comp.id] || {};
         jogosRod.forEach((jogo) => {
           ptsRodada += Number(
-            calcularPontosPartida(palpitesComp[jogo.id], reaisDiv[jogo.id], jogo, regras)
-              ?.pontos || 0
+            calcularPontosPartida(palpitesComp[jogo.id], reaisDiv[jogo.id], jogo, regras)?.pontos || 0
           );
         });
         acumulados[comp.id] = (acumulados[comp.id] || 0) + ptsRodada;
@@ -2030,99 +1996,93 @@ export default function App() {
   );
 
   const handleExportarRelatorioImagem = () => {
-    const canvas = document.createElement('canvas');
+    const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 1350;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
-    grad.addColorStop(0, '#020617');
-    grad.addColorStop(0.5, '#064e3b');
-    grad.addColorStop(1, '#020617');
+    grad.addColorStop(0, "#020617");
+    grad.addColorStop(0.5, "#064e3b");
+    grad.addColorStop(1, "#020617");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1080, 1350);
 
-    ctx.fillStyle = '#fbbf24';
-    ctx.font = 'bold 26px sans-serif';
-    ctx.fillText('BOLÃO DOS AMIGOS • EDIÇÃO ESPECIAL 10 ANOS', 60, 80);
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 26px sans-serif";
+    ctx.fillText("BOLÃO DOS AMIGOS • EDIÇÃO ESPECIAL 10 ANOS", 60, 80);
 
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 42px sans-serif';
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 42px sans-serif";
     ctx.fillText(`Relatório Oficial & Desempenho • ${tituloCompeticaoAtual}`, 60, 135);
 
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '22px sans-serif';
-    ctx.fillText(
-      `Gerado em ${new Date().toLocaleString('pt-BR')} • Rodada ${rodadaSelecionada}`,
-      60,
-      175
-    );
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "22px sans-serif";
+    ctx.fillText(`Gerado em ${new Date().toLocaleString("pt-BR")} • Rodada ${rodadaSelecionada}`, 60, 175);
 
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
     ctx.fillRect(60, 215, 960, 620);
 
-    ctx.fillStyle = '#34d399';
-    ctx.font = 'bold 26px sans-serif';
-    ctx.fillText('CLASSIFICAÇÃO GERAL DOS COMPETIDORES', 90, 265);
+    ctx.fillStyle = "#34d399";
+    ctx.font = "bold 26px sans-serif";
+    ctx.fillText("CLASSIFICAÇÃO GERAL DOS COMPETIDORES", 90, 265);
 
     rankingCalculado.forEach((comp, idx) => {
       const y = 325 + idx * 68;
-      ctx.fillStyle = idx === 0 ? '#fbbf24' : '#e2e8f0';
-      ctx.font = 'bold 26px sans-serif';
+      ctx.fillStyle = idx === 0 ? "#fbbf24" : "#e2e8f0";
+      ctx.font = "bold 26px sans-serif";
       ctx.fillText(`${idx + 1}º  ${comp.nome} (${obterIniciais(comp.nome)})`, 90, y);
 
-      ctx.fillStyle = '#34d399';
+      ctx.fillStyle = "#34d399";
       ctx.fillText(`${comp.totalPontos} pts`, 700, y);
 
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '20px sans-serif';
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "20px sans-serif";
       ctx.fillText(`Exatos: ${comp.exatos} | Casad.: ${comp.casadinhas}`, 820, y);
     });
 
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
     ctx.fillRect(60, 870, 960, 400);
-    ctx.fillStyle = '#fbbf24';
-    ctx.font = 'bold 24px sans-serif';
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 24px sans-serif";
     ctx.fillText(`EVOLUÇÃO ACUMULADA ATÉ A RODADA ${rodadaSelecionada}`, 90, 920);
 
     const maxPts = Math.max(10, ...rankingCalculado.map((c) => c.totalPontos));
     rankingCalculado.slice(0, 6).forEach((comp, idx) => {
       const y = 975 + idx * 46;
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = 'bold 20px sans-serif';
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "bold 20px sans-serif";
       ctx.fillText(obterIniciais(comp.nome), 90, y);
 
       const largura = Math.max(20, (comp.totalPontos / maxPts) * 680);
-      ctx.fillStyle = idx === 0 ? '#fbbf24' : '#10b981';
+      ctx.fillStyle = idx === 0 ? "#fbbf24" : "#10b981";
       ctx.fillRect(170, y - 18, largura, 24);
 
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = "#ffffff";
       ctx.fillText(`${comp.totalPontos} pts`, 170 + largura + 16, y);
     });
 
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.download = `relatorio-bolao-${divisao}-rodada-${rodadaSelecionada}.png`;
-    link.href = canvas.toDataURL('image/png');
+    link.href = canvas.toDataURL("image/png");
     link.click();
-    exibirToast('Imagem PNG do relatório baixada com sucesso!');
+    exibirToast("Imagem PNG do relatório baixada com sucesso!");
   };
 
   const handleExportarRelatorioPDF = () => {
     window.print();
-    exibirToast('Abrindo janela para salvar o relatório em PDF!');
+    exibirToast("Abrindo janela para salvar o relatório em PDF!");
   };
 
   if (mostrarAbertura) {
-  const competidoresFiltrados = Array.isArray(competidores) ? competidores.filter(ehCompetidorElegivel) : [];
-
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-4 sm:p-6 relative overflow-hidden">
         <div
           className="absolute inset-0 pointer-events-none opacity-40"
           style={{
             background:
-              'radial-gradient(circle at 50% 25%, rgba(16, 185, 129, 0.35), transparent 55%), radial-gradient(circle at 50% 80%, rgba(245, 158, 11, 0.25), transparent 60%)'
+              "radial-gradient(circle at 50% 25%, rgba(16, 185, 129, 0.35), transparent 55%), radial-gradient(circle at 50% 80%, rgba(245, 158, 11, 0.25), transparent 60%)"
           }}
         />
 
@@ -2139,9 +2099,9 @@ export default function App() {
               Bolão dos Amigos <span className="text-amber-400">2027</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
-              “Uma década de história em campo! Este bolão celebra{' '}
+              “Uma década de história em campo! Este bolão celebra{" "}
               <span className="text-emerald-400 font-bold">10 anos de amizade, resenha e parceria</span> — onde cada
-              palpite virou memória e cada rodada fortalece nossa{' '}
+              palpite virou memória e cada rodada fortalece nossa{" "}
               <span className="text-amber-300 font-bold">união</span>. Que 2027 seja épico: muita disputa sadia, boas
               risadas e emoção a cada gol!”
             </p>
@@ -2161,15 +2121,13 @@ export default function App() {
   }
 
   if (!usuarioLogado) {
-  const competidoresFiltrados = Array.isArray(competidores) ? competidores.filter(ehCompetidorElegivel) : [];
-
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-4 relative overflow-hidden">
         <div
           className="absolute inset-0 pointer-events-none opacity-30"
           style={{
             background:
-              'radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.35), transparent 50%), radial-gradient(circle at 80% 80%, rgba(245, 158, 11, 0.25), transparent 50%)'
+              "radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.35), transparent 50%), radial-gradient(circle at 80% 80%, rgba(245, 158, 11, 0.25), transparent 50%)"
           }}
         />
 
@@ -2191,18 +2149,18 @@ export default function App() {
             </button>
           </div>
 
-          {modoAuth !== 'recuperar' && (
+          {modoAuth !== "recuperar" && (
             <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-950 border border-slate-800">
               <button
                 type="button"
                 onClick={() => {
-                  setModoAuth('login');
-                  setErroAuth('');
+                  setModoAuth("login");
+                  setErroAuth("");
                 }}
                 className={`py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition ${
-                  modoAuth === 'login'
-                    ? 'bg-emerald-500 text-slate-950 shadow'
-                    : 'text-slate-400 hover:text-white'
+                  modoAuth === "login"
+                    ? "bg-emerald-500 text-slate-950 shadow"
+                    : "text-slate-400 hover:text-white"
                 }`}
               >
                 <LogIn className="w-3.5 h-3.5" />
@@ -2211,13 +2169,13 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
-                  setModoAuth('cadastro');
-                  setErroAuth('');
+                  setModoAuth("cadastro");
+                  setErroAuth("");
                 }}
                 className={`py-2 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition ${
-                  modoAuth === 'cadastro'
-                    ? 'bg-amber-400 text-slate-950 shadow'
-                    : 'text-slate-400 hover:text-white'
+                  modoAuth === "cadastro"
+                    ? "bg-amber-400 text-slate-950 shadow"
+                    : "text-slate-400 hover:text-white"
                 }`}
               >
                 <UserPlus className="w-3.5 h-3.5" />
@@ -2233,7 +2191,7 @@ export default function App() {
             </div>
           )}
 
-          {modoAuth === 'login' ? (
+          {modoAuth === "login" ? (
             <form onSubmit={handleFazerLogin} className="space-y-3.5">
               <div>
                 <label className="block text-xs font-bold text-slate-300 mb-1">Nome e Sobrenome</label>
@@ -2253,9 +2211,9 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => {
-                      setErroAuth('');
+                      setErroAuth("");
                       setRecuperarNome(loginInput);
-                      setModoAuth('recuperar');
+                      setModoAuth("recuperar");
                     }}
                     className="text-[11px] font-bold text-amber-400 hover:text-amber-300 underline"
                   >
@@ -2264,7 +2222,7 @@ export default function App() {
                 </div>
                 <div className="relative">
                   <input
-                    type={mostrarSenha ? 'text' : 'password'}
+                    type={mostrarSenha ? "text" : "password"}
                     value={senhaInput}
                     onChange={(e) => setSenhaInput(e.target.value)}
                     placeholder="Digite sua senha"
@@ -2288,10 +2246,10 @@ export default function App() {
                 Acessar Minhas Apostas
               </button>
             </form>
-          ) : modoAuth === 'recuperar' ? (
+          ) : modoAuth === "recuperar" ? (
             <form onSubmit={handleRedefinirSenha} className="space-y-3.5">
               <div className="p-3 rounded-xl bg-amber-400/10 border border-amber-400/30 text-[11px] text-amber-200 leading-relaxed">
-                Redefina sua senha sem criar outro cadastro. Todas as suas <strong>apostas das rodadas</strong> e{' '}
+                Redefina sua senha sem criar outro cadastro. Todas as suas <strong>apostas das rodadas</strong> e{" "}
                 <strong>apostas surpresas</strong> permanecerão salvas intactas.
               </div>
 
@@ -2344,8 +2302,8 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
-                  setErroAuth('');
-                  setModoAuth('login');
+                  setErroAuth("");
+                  setModoAuth("login");
                 }}
                 className="w-full py-2 text-xs font-bold text-slate-400 hover:text-white"
               >
@@ -2394,7 +2352,7 @@ export default function App() {
                 <label className="block text-xs font-bold text-slate-300 mb-1">Foto do Perfil (Opcional)</label>
                 <label className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-dashed border-slate-700 text-xs text-slate-300 hover:border-amber-400 cursor-pointer">
                   <Camera className="w-4 h-4 text-amber-400" />
-                  <span>{novaFoto ? 'Foto anexada com sucesso!' : 'Anexar foto do competidor'}</span>
+                  <span>{novaFoto ? "Foto anexada com sucesso!" : "Anexar foto do competidor"}</span>
                   <input type="file" accept="image/*" onChange={handleUploadFoto} className="hidden" />
                 </label>
               </div>
@@ -2430,15 +2388,14 @@ export default function App() {
   const totalRodadas = Math.max(1, ...jogosDaDivisao.map((p) => Number(p.rodada || 1)));
 
   const abasNavegacao = [
-    { id: 'partidas', label: 'Partidas', icon: Calendar },
-    { id: 'tabela', label: 'Tabela', icon: Trophy },
-    { id: 'surpresas', label: 'Surpresas', icon: Sparkles },
-    { id: 'ranking', label: 'Ranking', icon: BarChart3 },
-    ...(isAdmin ? [{ id: 'pontuacao', label: 'Pontuação', icon: Hash }] : []),
-    { id: 'regras', label: 'Regras', icon: Settings }
+    { id: "partidas", label: "Partidas", icon: Calendar },
+    { id: "tabela", label: "Tabela", icon: Trophy },
+    { id: "surpresas", label: "Surpresas", icon: Sparkles },
+    { id: "ranking", label: "Ranking", icon: BarChart3 },
+    ...(isAdmin ? [{ id: "pontuacao", label: "Pontuação", icon: Hash }] : []),
+    { id: "regras", label: "Regras", icon: Settings }
   ];
   const competidoresFiltrados = Array.isArray(competidores) ? competidores.filter(ehCompetidorElegivel) : [];
-
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 pb-28 relative">
@@ -2461,7 +2418,7 @@ export default function App() {
                 <span className="px-2 py-0.5 rounded-full badge-10-anos bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[10px] font-black uppercase">
                   10 Anos
                 </span>
-                {divisao === 'PL' && (
+                {divisao === "PL" && (
                   <span className="px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200 text-[10px] font-black uppercase">
                     Modo Teste PL
                   </span>
@@ -2487,17 +2444,17 @@ export default function App() {
           <div className="flex items-center gap-2 flex-wrap">
             <div className="flex p-1 rounded-xl bg-slate-900 border border-slate-800">
               {[
-                { id: 'A', label: 'Série A' },
-                { id: 'B', label: 'Série B' },
-                { id: 'PL', label: 'Premier League' }
+                { id: "A", label: "Série A" },
+                { id: "B", label: "Série B" },
+                { id: "PL", label: "Premier League" }
               ].map((serie) => (
                 <button
                   key={serie.id}
                   onClick={() => handleSelecionarDivisao(serie.id)}
                   className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-black transition ${
                     divisao === serie.id
-                      ? 'bg-gradient-to-r from-emerald-500 to-amber-400 text-slate-950 shadow'
-                      : 'text-slate-400 hover:text-white'
+                      ? "bg-gradient-to-r from-emerald-500 to-amber-400 text-slate-950 shadow"
+                      : "text-slate-400 hover:text-white"
                   }`}
                 >
                   {serie.label}
@@ -2510,12 +2467,12 @@ export default function App() {
               onClick={() => setSomGolAtivo((prev) => !prev)}
               className={`px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border transition ${
                 somGolAtivo
-                  ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-600/30'
-                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:bg-slate-800'
+                  ? "bg-emerald-600/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-600/30"
+                  : "bg-slate-900 text-slate-400 border-slate-800 hover:bg-slate-800"
               }`}
-              title={somGolAtivo ? 'Desativar som de gol' : 'Ativar som de gol'}
+              title={somGolAtivo ? "Desativar som de gol" : "Ativar som de gol"}
             >
-              {somGolAtivo ? '🔊 Gol: ON' : '🔇 Gol: OFF'}
+              {somGolAtivo ? "🔊 Gol: ON" : "🔇 Gol: OFF"}
             </button>
 
             <button
@@ -2525,18 +2482,18 @@ export default function App() {
             >
               <LogOut className="w-4 h-4" />
             </button>
-              <button
-                type="button"
-                onClick={() => setModalConfigAberto(true)}
-                className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-amber-300 hover:border-amber-400/50 hover:bg-amber-500/10 transition-all active:scale-95"
-                title="Configurações"
-              >
-                <Settings className="w-4 h-4" />
-              </button>
+            <button
+              type="button"
+              onClick={() => setModalConfigAberto(true)}
+              className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-amber-300 hover:border-amber-400/50 hover:bg-amber-500/10 transition-all active:scale-95"
+              title="Configurações"
+            >
+              <Settings className="w-4 h-4" />
+            </button>
           </div>
         </div>
 
-                <div className="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto min-h-[36px]">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto min-h-[36px]">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
             Competidores ({competidoresFiltrados.length}):
           </span>
@@ -2586,104 +2543,23 @@ export default function App() {
           </div>
         </div>
       </header>
-        {divisao === 'PL' && (
-          <section className="max-w-5xl mx-auto px-3 sm:px-6 mt-3">
-            <div className="rounded-2xl border border-amber-400/30 bg-slate-950/85 p-3.5 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                {isAdmin && (
-                  <span className="text-[11px] font-semibold text-amber-300">
-                    Modo ADM (fora do ranking)
-                  </span>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-               {(Array.isArray(partidas?.PL) ? partidas.PL : []).map((jogo) => {
-  const rodadaNum = jogo?.rodada || rodadaAtivaReal || 1;
-  const chave = jogo?.chave || `${rodadaNum}_${jogo?.id}`;
-  const clubeCasa = mapaClubesGeral?.[jogo?.mandanteId] || mapaClubesGeral?.[jogo?.mandante] || null;
-  const clubeFora = mapaClubesGeral?.[jogo?.visitanteId] || mapaClubesGeral?.[jogo?.visitante] || null;
-  const nomeCasa = jogo?.mandanteNome || clubeCasa?.nome || jogo?.mandante || 'Casa';
-  const nomeFora = jogo?.visitanteNome || clubeFora?.nome || jogo?.visitante || 'Fora';
-
-  const real = placaresReais?.PL?.[chave] || placaresReais?.PL?.[jogo?.id] || {};
-  const evento = eventosAoVivoPL?.[chave] || eventosAoVivoPL?.[jogo?.id] || {};
-  const gols = Array.isArray(evento?.gols) ? evento.gols : [];
-
-  const mapaPL = palpitesUsuarios?.PL || {};
-  const compId = usuarioLogado?.id || usuarioLogado?.login || usuarioLogado?.nome;
-  const palpite =
-    mapaPL?.[compId]?.[chave] ||
-    mapaPL?.[compId]?.[jogo?.id] ||
-    mapaPL?.[chave] ||
-    mapaPL?.[jogo?.id] ||
-    {};
-
-  return (
-    <div
-      key={jogo?.id || chave}
-      className="rounded-xl border border-slate-800 bg-slate-900/85 p-3 space-y-2"
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs sm:text-sm font-black text-white truncate">
-          {nomeCasa}
-        </span>
-                        <div className="flex flex-col items-center shrink-0">
-                          <span className="text-sm sm:text-base font-black text-amber-300 tabular-nums">
-                            {(real.mandante ?? '-')} x {(real.visitante ?? '-')}
-                          </span>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-                            {evento.status || 'AO VIVO'} {evento.minuto ? `• ${evento.minuto}'` : ''}
-                          </span>
-                        </div>
-                        <span className="text-xs sm:text-sm font-black text-white text-right truncate">
-                          {jogo.visitanteNome || jogo.visitante}
-                        </span>
-                      </div>
-
-                      {gols.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 text-[11px] text-slate-200">
-                          {gols.map((g, i) => (
-                            <span
-                              key={i}
-                              className="rounded-md bg-slate-800/90 px-2 py-0.5 border border-slate-700"
-                            >
-                              ⚽ {g.jogador} {g.minuto ? `${g.minuto}'` : ''} ({g.lado === 'V' ? 'FOR' : 'CASA'})
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      <div className="flex items-center justify-between rounded-lg bg-slate-950/90 px-3 py-1.5 border border-slate-800 text-xs">
-                        <span className="text-slate-400 font-semibold">Seu palpite:</span>
-                        <span className="font-black text-sky-300 tabular-nums">
-                          {(palpite.mandante ?? '-')} x {(palpite.visitante ?? '-')}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-        )}
 
       <main className="max-w-5xl mx-auto px-3 sm:px-6 pt-4 space-y-4">
-        {abaAtiva === 'partidas' && (
+        {abaAtiva === "partidas" && (
           <div className="space-y-4">
             <div
               className={`p-4 rounded-2xl border flex flex-wrap items-center justify-between gap-3 ${
                 statusPrazoRodadaAtual.travado
-                  ? 'bg-rose-950/40 border-rose-500/40 text-rose-100'
-                  : 'bg-slate-900/90 border-emerald-500/30 text-slate-100'
+                  ? "bg-rose-950/40 border-rose-500/40 text-rose-100"
+                  : "bg-slate-900/90 border-emerald-500/30 text-slate-100"
               }`}
             >
               <div className="flex items-start gap-3">
                 <div
                   className={`p-2.5 rounded-xl ${
                     statusPrazoRodadaAtual.travado
-                      ? 'bg-rose-500/20 text-rose-400'
-                      : 'bg-emerald-500/20 text-emerald-400'
+                      ? "bg-rose-500/20 text-rose-400"
+                      : "bg-emerald-500/20 text-emerald-400"
                   }`}
                 >
                   {statusPrazoRodadaAtual.travado ? (
@@ -2699,13 +2575,11 @@ export default function App() {
                         ? `Rodada ${rodadaAtivaReal} TRAVADA pelo Limite de 5 Minutos`
                         : `Simulações Abertas • Minhas Apostas (${usuarioLogado.nome})`}
                     </span>
-                    <span className="text-[11px] font-bold text-amber-300">
-- {tituloCompeticaoAtual}
-                    </span>
+                    <span className="text-[11px] font-bold text-amber-300">- {tituloCompeticaoAtual}</span>
                   </div>
                   <p className="text-[11px] text-slate-300">
-                    1º jogo da rodada: <strong>{statusPrazoRodadaAtual.primeiraPartidaTexto}</strong> •
-                    Limite para envio/alteração (5 min antes):{' '}
+                    1º jogo da rodada: <strong>{statusPrazoRodadaAtual.primeiraPartidaTexto}</strong> • Limite para
+                    envio/alteração (5 min antes):{" "}
                     <strong className="text-amber-300">{statusPrazoRodadaAtual.limiteTexto}</strong>.
                   </p>
                 </div>
@@ -2747,27 +2621,22 @@ export default function App() {
               {jogosFiltradosRodada.map((jogo) => {
                 const mandante = mapaClubes[jogo.mandanteId];
                 const visitante = mapaClubes[jogo.visitanteId];
-                const meuPalpite = meusPalpitesRodada[jogo.id] || { mandante: '', visitante: '' };
+                const meuPalpite = meusPalpitesRodada[jogo.id] || { mandante: "", visitante: "" };
                 const placarReal = placaresReais?.[divisao]?.[jogo.id];
-                const resultadoCalculado = calcularPontosPartida(
-                  meuPalpite,
-                  placarReal,
-                  jogo,
-                  regras
-                );
+                const resultadoCalculado = calcularPontosPartida(meuPalpite, placarReal, jogo, regras);
 
                 return (
                   <div
                     key={jogo.id}
                     className={`p-4 rounded-2xl bg-slate-900/90 border transition space-y-3 ${
                       jogo.jogoDificil
-                        ? 'border-amber-400/50 shadow-lg shadow-amber-950/20'
-                        : 'border-slate-800'
+                        ? "border-amber-400/50 shadow-lg shadow-amber-950/20"
+                        : "border-slate-800"
                     }`}
                   >
                     <div className="flex items-center justify-between text-[11px] text-slate-400">
                       <span className="font-semibold">
-                        {jogo.data.split('-').reverse().join('/')} • {jogo.hora}
+                        {jogo.data.split("-").reverse().join("/")} • {jogo.hora}
                       </span>
                       <div className="flex items-center gap-1.5">
                         {jogo.adiado && (
@@ -2777,8 +2646,7 @@ export default function App() {
                         )}
                         {jogo.jogoDificil && (
                           <span className="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 font-black text-[10px] flex items-center gap-1">
-                            <Flame className="w-3 h-3" />+{jogo.bonusExtra || regras.bonusJogoDificil}{' '}
-                            pts Extra
+                            <Flame className="w-3 h-3" />+{jogo.bonusExtra || regras.bonusJogoDificil} pts Extra
                           </span>
                         )}
                       </div>
@@ -2796,9 +2664,7 @@ export default function App() {
                           max="99"
                           disabled={statusPrazoRodadaAtual.travado}
                           value={meuPalpite.mandante}
-                          onChange={(e) =>
-                            atualizarPalpiteUsuario(jogo.id, 'mandante', e.target.value)
-                          }
+                          onChange={(e) => atualizarPalpiteUsuario(jogo.id, "mandante", e.target.value)}
                           placeholder="-"
                           className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700 text-center text-base font-black text-white focus:border-emerald-400 focus:outline-none disabled:opacity-60"
                         />
@@ -2809,9 +2675,7 @@ export default function App() {
                           max="99"
                           disabled={statusPrazoRodadaAtual.travado}
                           value={meuPalpite.visitante}
-                          onChange={(e) =>
-                            atualizarPalpiteUsuario(jogo.id, 'visitante', e.target.value)
-                          }
+                          onChange={(e) => atualizarPalpiteUsuario(jogo.id, "visitante", e.target.value)}
                           placeholder="-"
                           className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700 text-center text-base font-black text-white focus:border-emerald-400 focus:outline-none disabled:opacity-60"
                         />
@@ -2820,79 +2684,82 @@ export default function App() {
                       <div className="flex-1 min-w-0 flex justify-end">
                         <EscudoComNome clube={visitante} invertido />
                       </div>
-                    
-              {/* Resumo ao vivo + marcadores + palpite (apenas Premier League, sem ocultar comandos) */}
-              {divisao === 'PL' && (() => {
-                const chave = jogo?.chave || `${jogo?.rodada || rodadaAtivaReal || 1}_${jogo?.id}`;
-                const ev = eventosAoVivoPL?.[jogo?.id] || eventosAoVivoPL?.[chave] || {};
-                const gols = Array.isArray(ev?.gols) ? ev.gols : [];
-                const real = placaresReais?.PL?.[jogo?.id] || placaresReais?.PL?.[chave] || {};
-                const mapaPL = palpitesUsuarios?.PL || {};
-                const compId = usuarioLogado?.id || usuarioLogado?.login || usuarioLogado?.nome;
-                const meuPalpite = isAdmin
-                  ? null
-                  : (mapaPL?.[compId]?.[chave] || mapaPL?.[compId]?.[jogo?.id] || mapaPL?.[chave] || mapaPL?.[jogo?.id] || {});
-                const palpitesCompetidores = competidoresFiltrados.map((comp) => {
-                  const idC = comp?.id || comp?.login || comp?.nome;
-                  const pC = mapaPL?.[idC]?.[chave] || mapaPL?.[idC]?.[jogo?.id] || {};
-                  const sigla = (comp?.nome || comp?.login || 'C').slice(0, 2).toUpperCase();
-                  return { id: idC, sigla, m: pC?.mandante ?? '-', v: pC?.visitante ?? '-' };
-                });
-
-                return (
-                  <div className="mt-2 rounded-xl border border-slate-800 bg-slate-950/80 p-2.5 space-y-1.5 text-xs">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-black uppercase tracking-wider text-emerald-300">
-                        {ev?.status || 'AO VIVO'} {ev?.minuto ? `• ${ev.minuto}'` : ''}
-                      </span>
-                      <span className="font-black text-amber-300 tabular-nums">
-                        Ao vivo: {(real?.mandante ?? '-')} x {(real?.visitante ?? '-')}
-                      </span>
                     </div>
 
-                    {gols.length > 0 && (
-                      <div className="flex flex-wrap gap-1">
-                        {gols.map((g, i) => (
-                          <span
-                            key={i}
-                            className="rounded bg-slate-900 px-1.5 py-0.5 text-[10px] text-slate-200 border border-slate-700"
-                          >
-                            ⚽ {g?.jogador} {g?.minuto ? `${g.minuto}'` : ''}
-                          </span>
-                        ))}
-                      </div>
-                    )}
+                    {divisao === "PL" &&
+                      (() => {
+                       // 2. No bloco PL, priorize jogo?.id antes de chave composta
+const ev = eventosAoVivoPL?.[jogo?.id] || {};
+const real = placaresReais?.PL?.[jogo?.id] || placaresReais?.PL?.[chave] || {};
+const mapaPL = palpitesUsuarios?.PL || {};
+const compId = usuarioLogado?.id;
+const palpiteExibicaoPL = isAdmin
+  ? null
+  : mapaPL?.[compId]?.[jogo?.id] || mapaPL?.[compId]?.[chave] || {};
+                            mapaPL?.[compId]?.[chave] ||
+                            mapaPL?.[jogo?.id] ||
+                            mapaPL?.[chave] ||
+                            {};
+                        const palpitesCompetidores = competidoresFiltrados.map((comp) => {
+                          const idC = comp?.id || comp?.login || comp?.nome;
+                          const pC = mapaPL?.[idC]?.[jogo?.id] || mapaPL?.[idC]?.[chave] || {};
+                          const sigla = obterIniciais(comp?.nome || comp?.login || "C");
+                          return { id: idC, sigla, m: pC?.mandante ?? "-", v: pC?.visitante ?? "-" };
+                        });
 
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80">
-                      <span className="text-slate-400 font-semibold">Seu palpite:</span>
-                      {isAdmin ? (
-                        <div className="flex flex-wrap gap-1">
-                          {palpitesCompetidores.map((p) => (
-                            <span
-                              key={p.id}
-                              className="rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-black text-sky-300 border border-slate-700 tabular-nums"
-                            >
-                              {p.sigla}: {p.m}x{p.v}
-                            </span>
-                          ))}
-                        </div>
-                      ) : (
-                        <span className="font-black text-sky-300 tabular-nums">
-                          {(meuPalpite?.mandante ?? '-')} x {(meuPalpite?.visitante ?? '-')}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })()}
-</div>
+                        return (
+                          <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-2.5 space-y-1.5 text-xs">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-300">
+                                {ev?.status || "AO VIVO"} {ev?.minuto ? `• ${ev.minuto}'` : ""}
+                              </span>
+                              <span className="font-black text-amber-300 tabular-nums">
+                                Ao vivo: {real?.mandante ?? "-"} x {real?.visitante ?? "-"}
+                              </span>
+                            </div>
+
+                            {gols.length > 0 && (
+                              <div className="flex flex-wrap gap-1">
+                                {gols.map((g, i) => (
+                                  <span
+                                    key={i}
+                                    className="rounded bg-slate-900 px-1.5 py-0.5 text-[10px] text-slate-200 border border-slate-700"
+                                  >
+                                    ⚽ {g?.jogador} {g?.minuto ? `${g.minuto}'` : ""}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+
+                            <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80">
+                              <span className="text-slate-400 font-semibold">Seu palpite:</span>
+                              {isAdmin ? (
+                                <div className="flex flex-wrap gap-1">
+                                  {palpitesCompetidores.map((p) => (
+                                    <span
+                                      key={p.id}
+                                      className="rounded bg-slate-900 px-1.5 py-0.5 text-[10px] font-black text-sky-300 border border-slate-700 tabular-nums"
+                                    >
+                                      {p.sigla}: {p.m}x{p.v}
+                                    </span>
+                                  ))}
+                                </div>
+                              ) : (
+                                <span className="font-black text-sky-300 tabular-nums">
+                                  {palpiteExibicaoPL?.mandante ?? "-"} x {palpiteExibicaoPL?.visitante ?? "-"}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })()}
 
                     {placarReal &&
                       ehPlacarPreenchido(placarReal.mandante) &&
                       ehPlacarPreenchido(placarReal.visitante) && (
                         <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs">
                           <span className="text-slate-400">
-                            Oficial:{' '}
+                            Oficial:{" "}
                             <strong className="text-white">
                               {placarReal.mandante} x {placarReal.visitante}
                             </strong>
@@ -2900,8 +2767,8 @@ export default function App() {
                           <span
                             className={`px-2.5 py-0.5 rounded-full font-black text-[11px] ${
                               resultadoCalculado.pontos > 0
-                                ? 'bg-emerald-500/20 text-emerald-300'
-                                : 'bg-slate-800 text-slate-400'
+                                ? "bg-emerald-500/20 text-emerald-300"
+                                : "bg-slate-800 text-slate-400"
                             }`}
                           >
                             +{resultadoCalculado.pontos} pts ({resultadoCalculado.tipo.toUpperCase()})
@@ -2916,9 +2783,7 @@ export default function App() {
             {!statusPrazoRodadaAtual.travado && (
               <div className="flex justify-end">
                 <button
-                  onClick={() =>
-                    exibirToast('Suas apostas desta rodada foram salvas com sucesso!')
-                  }
+                  onClick={() => exibirToast("Suas apostas desta rodada foram salvas com sucesso!")}
                   className="px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg flex items-center gap-2 hover:brightness-110 transition"
                 >
                   <Save className="w-4 h-4" />
@@ -2929,7 +2794,7 @@ export default function App() {
           </div>
         )}
 
-        {abaAtiva === 'tabela' && (
+        {abaAtiva === "tabela" && (
           <div className="space-y-4">
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -2984,10 +2849,10 @@ export default function App() {
                             <span
                               className={`inline-flex items-center justify-center w-6 h-6 rounded-lg text-[11px] ${
                                 isG4
-                                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
                                   : isZ4
-                                  ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
-                                  : 'text-slate-300'
+                                  ? "bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                                  : "text-slate-300"
                               }`}
                             >
                               {pos}º
@@ -3012,7 +2877,7 @@ export default function App() {
           </div>
         )}
 
-        {abaAtiva === 'surpresas' && (
+        {abaAtiva === "surpresas" && (
           <div className="space-y-4">
             <div className="bg-slate-900 border border-purple-500/30 rounded-2xl p-4 sm:p-5 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -3025,8 +2890,8 @@ export default function App() {
                 <span
                   className={`px-3 py-1 rounded-full text-[11px] font-black flex items-center gap-1.5 ${
                     surpresaBloqueadaParaEdicao
-                      ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
-                      : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                      ? "bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                      : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
                   }`}
                 >
                   {surpresaBloqueadaParaEdicao ? (
@@ -3043,10 +2908,9 @@ export default function App() {
                 </span>
               </div>
               <p className="text-xs text-slate-300">
-                Acerto no Alvo: <strong className="text-amber-300">{regras.surpresaAlvo} pts</strong> •
-                Acerto Aleatório (G4/Z4):{' '}
-                <strong className="text-emerald-300">{regras.surpresaAleatorio} pts</strong>. Os pontos
-                são somados ao Ranking após o término do turno.
+                Acerto no Alvo: <strong className="text-amber-300">{regras.surpresaAlvo} pts</strong> • Acerto
+                Aleatório (G4/Z4): <strong className="text-emerald-300">{regras.surpresaAleatorio} pts</strong>. Os
+                pontos são somados ao Ranking após o término do turno.
               </p>
             </div>
 
@@ -3062,8 +2926,8 @@ export default function App() {
                     </span>
                     <select
                       disabled={surpresaBloqueadaParaEdicao}
-                      value={minhaApostaSurpresa.g4?.[idx] || ''}
-                      onChange={(e) => atualizarMinhaSurpresa('g4', e.target.value, idx)}
+                      value={minhaApostaSurpresa.g4?.[idx] || ""}
+                      onChange={(e) => atualizarMinhaSurpresa("g4", e.target.value, idx)}
                       className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white disabled:opacity-60"
                     >
                       <option value="">Selecione o {idx + 1}º colocado...</option>
@@ -3088,8 +2952,8 @@ export default function App() {
                     </span>
                     <select
                       disabled={surpresaBloqueadaParaEdicao}
-                      value={minhaApostaSurpresa.z4?.[idx] || ''}
-                      onChange={(e) => atualizarMinhaSurpresa('z4', e.target.value, idx)}
+                      value={minhaApostaSurpresa.z4?.[idx] || ""}
+                      onChange={(e) => atualizarMinhaSurpresa("z4", e.target.value, idx)}
                       className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white disabled:opacity-60"
                     >
                       <option value="">Selecione o {17 + idx}º colocado...</option>
@@ -3110,15 +2974,13 @@ export default function App() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">
-1. Escolha o Clube
-                  </label>
+                  <label className="block text-[11px] font-bold text-slate-300 mb-1">1. Escolha o Clube</label>
                   <select
                     disabled={surpresaBloqueadaParaEdicao}
-                    value={minhaApostaSurpresa.artilheiroClube || ''}
+                    value={minhaApostaSurpresa.artilheiroClube || ""}
                     onChange={(e) => {
-                      atualizarMinhaSurpresa('artilheiroClube', e.target.value);
-                      atualizarMinhaSurpresa('artilheiroNome', '');
+                      atualizarMinhaSurpresa("artilheiroClube", e.target.value);
+                      atualizarMinhaSurpresa("artilheiroNome", "");
                     }}
                     className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white disabled:opacity-60"
                   >
@@ -3132,14 +2994,12 @@ export default function App() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">
-2. Jogador Selecionado
-                  </label>
+                  <label className="block text-[11px] font-bold text-slate-300 mb-1">2. Jogador Selecionado</label>
                   <input
                     type="text"
                     disabled={surpresaBloqueadaParaEdicao}
-                    value={minhaApostaSurpresa.artilheiroNome || ''}
-                    onChange={(e) => atualizarMinhaSurpresa('artilheiroNome', e.target.value)}
+                    value={minhaApostaSurpresa.artilheiroNome || ""}
+                    onChange={(e) => atualizarMinhaSurpresa("artilheiroNome", e.target.value)}
                     placeholder="Clique num jogador abaixo ou digite..."
                     className="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white disabled:opacity-60"
                   />
@@ -3149,27 +3009,22 @@ export default function App() {
               {minhaApostaSurpresa.artilheiroClube && (
                 <div className="pt-2">
                   <div className="text-[11px] text-slate-400 mb-2">
-                    Relação de jogadores do{' '}
-                    <strong className="text-white">
-                      {mapaClubes[minhaApostaSurpresa.artilheiroClube]?.nome}
-                    </strong>
-                    :
+                    Relação de jogadores do{" "}
+                    <strong className="text-white">{mapaClubes[minhaApostaSurpresa.artilheiroClube]?.nome}</strong>:
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {(
-                      ELENCOS_ARTILHEIROS_POR_CLUBE[minhaApostaSurpresa.artilheiroClube] || []
-                    ).map((jogador) => {
+                    {(ELENCOS_ARTILHEIROS_POR_CLUBE[minhaApostaSurpresa.artilheiroClube] || []).map((jogador) => {
                       const selecionado = minhaApostaSurpresa.artilheiroNome === jogador;
                       return (
                         <button
                           key={jogador}
                           type="button"
                           disabled={surpresaBloqueadaParaEdicao}
-                          onClick={() => atualizarMinhaSurpresa('artilheiroNome', jogador)}
+                          onClick={() => atualizarMinhaSurpresa("artilheiroNome", jogador)}
                           className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
                             selecionado
-                              ? 'bg-amber-400 text-slate-950 border-amber-300 shadow'
-                              : 'bg-slate-950 text-slate-200 border-slate-700 hover:border-amber-400/50'
+                              ? "bg-amber-400 text-slate-950 border-amber-300 shadow"
+                              : "bg-slate-950 text-slate-200 border-slate-700 hover:border-amber-400/50"
                           } disabled:opacity-60`}
                         >
                           {selecionado && <Check className="w-3.5 h-3.5" />}
@@ -3204,7 +3059,7 @@ export default function App() {
                       type="button"
                       onClick={() => {
                         navigator.clipboard?.writeText(notificacaoWhatsappSurpresa.mensagem);
-                        exibirToast('Mensagem copiada! Cole no grupo do WhatsApp.');
+                        exibirToast("Mensagem copiada! Cole no grupo do WhatsApp.");
                       }}
                       className="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-[11px] hover:brightness-110 transition"
                     >
@@ -3251,9 +3106,7 @@ export default function App() {
                       Painel de Consulta ADM • Apostas Surpresas & Competidores
                     </h3>
                   </div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">
-                    Gestão ADM Ativa
-                  </span>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase">Gestão ADM Ativa</span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -3265,14 +3118,13 @@ export default function App() {
                         (Boolean(comp.online) &&
                           Number(comp.ultimoAcesso || 0) > 0 &&
                           agoraTimestamp - Number(comp.ultimoAcesso) < 120000));
-                    const ehContaAdm =
-                      comp.isAdmin || comp.role === 'admin' || comp.id === 'adm-bolao-2027';
+                    const ehContaAdm = comp.isAdmin || comp.role === "admin" || comp.id === "adm-bolao-2027";
 
                     return (
                       <div
                         key={comp.id}
                         className={`p-3.5 rounded-xl bg-slate-950 border space-y-2 text-xs ${
-                          comp.suspenso ? 'border-rose-500/60' : 'border-slate-800'
+                          comp.suspenso ? "border-rose-500/60" : "border-slate-800"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -3289,35 +3141,31 @@ export default function App() {
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                               ap?.enviada || ap?.travado
-                                ? 'bg-emerald-500/20 text-emerald-300'
-                                : 'bg-slate-800 text-slate-400'
+                                ? "bg-emerald-500/20 text-emerald-300"
+                                : "bg-slate-800 text-slate-400"
                             }`}
                           >
-                            {ap?.enviada || ap?.travado ? 'Enviada' : 'Pendente'}
+                            {ap?.enviada || ap?.travado ? "Enviada" : "Pendente"}
                           </span>
                         </div>
                         {ap ? (
                           <div className="space-y-1 text-[11px] text-slate-300">
                             <div>
-                              <strong className="text-emerald-400">G4:</strong>{' '}
-                              {(ap.g4 || []).map((id) => mapaClubes[id]?.sigla || '-').join(', ')}
+                              <strong className="text-emerald-400">G4:</strong>{" "}
+                              {(ap.g4 || []).map((id) => mapaClubes[id]?.sigla || "-").join(", ")}
                             </div>
                             <div>
-                              <strong className="text-rose-400">Z4:</strong>{' '}
-                              {(ap.z4 || []).map((id) => mapaClubes[id]?.sigla || '-').join(', ')}
+                              <strong className="text-rose-400">Z4:</strong>{" "}
+                              {(ap.z4 || []).map((id) => mapaClubes[id]?.sigla || "-").join(", ")}
                             </div>
                             <div>
-                              <strong className="text-amber-300">Artilheiro:</strong>{' '}
-                              {ap.artilheiroNome || 'Não definido'}{' '}
-                              {ap.artilheiroClube
-                                ? `(${mapaClubes[ap.artilheiroClube]?.sigla})`
-                                : ''}
+                              <strong className="text-amber-300">Artilheiro:</strong>{" "}
+                              {ap.artilheiroNome || "Não definido"}{" "}
+                              {ap.artilheiroClube ? `(${mapaClubes[ap.artilheiroClube]?.sigla})` : ""}
                             </div>
                           </div>
                         ) : (
-                          <div className="text-[11px] text-slate-500">
-                            Nenhuma aposta registrada ainda.
-                          </div>
+                          <div className="text-[11px] text-slate-500">Nenhuma aposta registrada ainda.</div>
                         )}
 
                         {!ehContaAdm && (
@@ -3327,11 +3175,11 @@ export default function App() {
                               onClick={() => handleAlternarSuspensaoCompetidor(comp.id)}
                               className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition ${
                                 comp.suspenso
-                                  ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300 hover:bg-emerald-500/30'
-                                  : 'bg-amber-400/15 border-amber-400/40 text-amber-300 hover:bg-amber-400/25'
+                                  ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-300 hover:bg-emerald-500/30"
+                                  : "bg-amber-400/15 border-amber-400/40 text-amber-300 hover:bg-amber-400/25"
                               }`}
                             >
-                              {comp.suspenso ? 'Reativar Usuário' : 'Suspender Usuário'}
+                              {comp.suspenso ? "Reativar Usuário" : "Suspender Usuário"}
                             </button>
 
                             <button
@@ -3353,7 +3201,7 @@ export default function App() {
           </div>
         )}
 
-        {abaAtiva === 'ranking' && (
+        {abaAtiva === "ranking" && (
           <div ref={relatorioRankingRef} className="space-y-4">
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -3366,8 +3214,7 @@ export default function App() {
                   </p>
                 </div>
                 <span className="px-3 py-1 rounded-full bg-slate-950 border border-slate-800 text-[11px] font-bold text-amber-300">
-                  Surpresas:{' '}
-                  {regras.turnoEncerrado ? 'Somadas no Turno' : 'Aguardando fim do Turno'}
+                  Surpresas: {regras.turnoEncerrado ? "Somadas no Turno" : "Aguardando fim do Turno"}
                 </span>
               </div>
 
@@ -3375,14 +3222,13 @@ export default function App() {
                 {rankingCalculado.map((comp, idx) => {
                   const podeVerFicha = isAdmin;
                   const fichaAberta = fichaCompetidorId === comp.id;
-                  const ehContaAdm =
-                    comp.isAdmin || comp.role === 'admin' || comp.id === 'adm-bolao-2027';
+                  const ehContaAdm = comp.isAdmin || comp.role === "admin" || comp.id === "adm-bolao-2027";
 
                   return (
                     <div
                       key={comp.id}
                       className={`p-3.5 rounded-2xl bg-slate-950/90 border space-y-2.5 ${
-                        comp.suspenso ? 'border-rose-500/50' : 'border-slate-800'
+                        comp.suspenso ? "border-rose-500/50" : "border-slate-800"
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -3390,12 +3236,12 @@ export default function App() {
                           <div
                             className={`w-8 h-8 rounded-xl font-black text-xs flex items-center justify-center ${
                               idx === 0
-                                ? 'bg-amber-400 text-slate-950'
+                                ? "bg-amber-400 text-slate-950"
                                 : idx === 1
-                                ? 'bg-slate-300 text-slate-950'
+                                ? "bg-slate-300 text-slate-950"
                                 : idx === 2
-                                ? 'bg-amber-700 text-white'
-                                : 'bg-slate-800 text-slate-300'
+                                ? "bg-amber-700 text-white"
+                                : "bg-slate-800 text-slate-300"
                             }`}
                           >
                             {idx + 1}º
@@ -3409,11 +3255,9 @@ export default function App() {
                               {comp.suspenso && <CartaoVermelhoBadge />}
                             </div>
                             <div className="text-[11px] text-slate-400">
-                              Exatos: <strong className="text-emerald-400">{comp.exatos}</strong> •
-                              Casadinhas:{' '}
-                              <strong className="text-amber-300">{comp.casadinhas}</strong> •
-                              Certos: <strong>{comp.certos}</strong> • Gols:{' '}
-                              <strong>{comp.gols}</strong>
+                              Exatos: <strong className="text-emerald-400">{comp.exatos}</strong> • Casadinhas:{" "}
+                              <strong className="text-amber-300">{comp.casadinhas}</strong> • Certos:{" "}
+                              <strong>{comp.certos}</strong> • Gols: <strong>{comp.gols}</strong>
                             </div>
                           </div>
                         </div>
@@ -3423,9 +3267,7 @@ export default function App() {
                             <div className="text-lg font-black text-emerald-400 leading-none">
                               {comp.totalPontos} <span className="text-xs">pts</span>
                             </div>
-                            <div className="text-[10px] text-slate-500">
-                              Partidas: {comp.pontosPartidas} pts
-                            </div>
+                            <div className="text-[10px] text-slate-500">Partidas: {comp.pontosPartidas} pts</div>
                           </div>
 
                           <button
@@ -3434,20 +3276,16 @@ export default function App() {
                             onClick={() => setFichaCompetidorId(fichaAberta ? null : comp.id)}
                             title={
                               podeVerFicha
-                                ? 'Visualizar ficha detalhada do competidor'
-                                : 'Ver Ficha habilitado apenas para o ADM'
+                                ? "Visualizar ficha detalhada do competidor"
+                                : "Ver Ficha habilitado apenas para o ADM"
                             }
                             className={`px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border transition ${
                               podeVerFicha
-                                ? 'bg-slate-900 border-amber-400/50 text-amber-300 hover:bg-amber-400/10'
-                                : 'bg-slate-900/50 border-slate-800 text-slate-600 cursor-not-allowed'
+                                ? "bg-slate-900 border-amber-400/50 text-amber-300 hover:bg-amber-400/10"
+                                : "bg-slate-900/50 border-slate-800 text-slate-600 cursor-not-allowed"
                             }`}
                           >
-                            {podeVerFicha ? (
-                              <Eye className="w-3.5 h-3.5" />
-                            ) : (
-                              <Lock className="w-3.5 h-3.5" />
-                            )}
+                            {podeVerFicha ? <Eye className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
                             Ver Ficha
                           </button>
                         </div>
@@ -3470,9 +3308,7 @@ export default function App() {
                             </div>
                             <div className="p-2 rounded-xl bg-slate-900">
                               <div className="text-[10px] text-slate-400">Surpresas (Turno)</div>
-                              <div className="font-black text-purple-300">
-                                {comp.pontosSurpresaPrevistos} pts
-                              </div>
+                              <div className="font-black text-purple-300">{comp.pontosSurpresaPrevistos} pts</div>
                             </div>
                           </div>
 
@@ -3483,11 +3319,11 @@ export default function App() {
                                 onClick={() => handleAlternarSuspensaoCompetidor(comp.id)}
                                 className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${
                                   comp.suspenso
-                                    ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300 hover:bg-emerald-500/30'
-                                    : 'bg-amber-400/15 border-amber-400/40 text-amber-300 hover:bg-amber-400/25'
+                                    ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-300 hover:bg-emerald-500/30"
+                                    : "bg-amber-400/15 border-amber-400/40 text-amber-300 hover:bg-amber-400/25"
                                 }`}
                               >
-                                {comp.suspenso ? 'Reativar Usuário' : 'Suspender Usuário'}
+                                {comp.suspenso ? "Reativar Usuário" : "Suspender Usuário"}
                               </button>
                               <button
                                 type="button"
@@ -3548,22 +3384,15 @@ export default function App() {
                         <YAxis stroke="#94a3b8" fontSize={11} />
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: '#0f172a',
-                            borderColor: '#334155',
-                            borderRadius: '12px',
-                            fontSize: '12px'
+                            backgroundColor: "#0f172a",
+                            borderColor: "#334155",
+                            borderRadius: "12px",
+                            fontSize: "12px"
                           }}
                         />
-                        <Legend wrapperStyle={{ fontSize: '11px' }} />
-                        {competidores.map((comp, idx) => {
-                          const cores = [
-                            '#10b981',
-                            '#fbbf24',
-                            '#38bdf8',
-                            '#a855f7',
-                            '#f43f5e',
-                            '#fb923c'
-                          ];
+                        <Legend wrapperStyle={{ fontSize: "11px" }} />
+                        {competidoresFiltrados.map((comp, idx) => {
+                          const cores = ["#10b981", "#fbbf24", "#38bdf8", "#a855f7", "#f43f5e", "#fb923c"];
                           const cor = cores[idx % cores.length];
                           const siglaComp = obterIniciais(comp.nome);
                           return (
@@ -3591,7 +3420,7 @@ export default function App() {
           </div>
         )}
 
-        {abaAtiva === 'pontuacao' && isAdmin && (
+        {abaAtiva === "pontuacao" && isAdmin && (
           <div className="space-y-4">
             <div className="bg-slate-900 border border-amber-400/40 rounded-2xl p-4 sm:p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -3606,34 +3435,30 @@ export default function App() {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setRegras((prev) => ({ ...prev, turnoEncerrado: !prev.turnoEncerrado }))
-                  }
+                  onClick={() => setRegras((prev) => ({ ...prev, turnoEncerrado: !prev.turnoEncerrado }))}
                   className={`px-3.5 py-2 rounded-xl text-xs font-black border transition ${
                     regras.turnoEncerrado
-                      ? 'bg-emerald-500 text-slate-950 border-emerald-400'
-                      : 'bg-slate-950 text-amber-300 border-amber-400/40'
+                      ? "bg-emerald-500 text-slate-950 border-emerald-400"
+                      : "bg-slate-950 text-amber-300 border-amber-400/40"
                   }`}
                 >
                   {regras.turnoEncerrado
-                    ? 'Turno Encerrado: Surpresas Somadas'
-                    : 'Liberar Soma das Apostas Surpresas (Fim do Turno)'}
+                    ? "Turno Encerrado: Surpresas Somadas"
+                    : "Liberar Soma das Apostas Surpresas (Fim do Turno)"}
                 </button>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {[
-                  { chave: 'placarExato', label: 'Placar Exato (pts)' },
-                  { chave: 'casadinha', label: 'Casadinha (pts)' },
-                  { chave: 'placarCerto', label: 'Placar Certo (pts)' },
-                  { chave: 'golCerto', label: 'Gol Certo (pt)' },
-                  { chave: 'placarErrado', label: 'Placar Errado (pt)' },
-                  { chave: 'bonusJogoDificil', label: 'Pontuação Extra (pts)' }
+                  { chave: "placarExato", label: "Placar Exato (pts)" },
+                  { chave: "casadinha", label: "Casadinha (pts)" },
+                  { chave: "placarCerto", label: "Placar Certo (pts)" },
+                  { chave: "golCerto", label: "Gol Certo (pt)" },
+                  { chave: "placarErrado", label: "Placar Errado (pt)" },
+                  { chave: "bonusJogoDificil", label: "Pontuação Extra (pts)" }
                 ].map((item) => (
                   <div key={item.chave} className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                    <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                      {item.label}
-                    </label>
+                    <label className="block text-[11px] font-bold text-slate-400 mb-1">{item.label}</label>
                     <input
                       type="number"
                       value={regras[item.chave]}
@@ -3667,9 +3492,7 @@ export default function App() {
                 className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end"
               >
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Número da Rodada
-                  </label>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Número da Rodada</label>
                   <input
                     type="number"
                     min="1"
@@ -3681,9 +3504,7 @@ export default function App() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Data Base da Rodada
-                  </label>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Data Base da Rodada</label>
                   <input
                     type="date"
                     value={novaRodadaDataBase}
@@ -3693,9 +3514,7 @@ export default function App() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-400 mb-1">
-                    Horário do 1º Jogo
-                  </label>
+                  <label className="block text-[11px] font-bold text-slate-400 mb-1">Horário do 1º Jogo</label>
                   <input
                     type="time"
                     value={novaRodadaHoraBase}
@@ -3716,8 +3535,7 @@ export default function App() {
               <div className="space-y-2 pt-2 border-t border-slate-800">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
                   <span>
-                    Jogos da <strong className="text-white">Rodada {rodadaAtivaReal}</strong> • Trava
-                    automática:{' '}
+                    Jogos da <strong className="text-white">Rodada {rodadaAtivaReal}</strong> • Trava automática:{" "}
                     <strong className="text-amber-300">{statusPrazoRodadaAtual.limiteTexto}</strong>
                   </span>
                   <div className="flex items-center gap-1">
@@ -3767,7 +3585,7 @@ export default function App() {
                             {mandante?.nome} x {visitante?.nome}
                           </span>
                           <span className="text-[11px] text-slate-400">
-                            ({jogo.data.split('-').reverse().join('/')} às {jogo.hora})
+                            ({jogo.data.split("-").reverse().join("/")} às {jogo.hora})
                           </span>
                           {jogo.adiado && (
                             <span className="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[10px] font-bold">
@@ -3779,12 +3597,10 @@ export default function App() {
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
-                            onClick={() =>
-                              estaEditando ? setJogoEditandoId(null) : abrirEdicaoPartidaAdm(jogo)
-                            }
+                            onClick={() => (estaEditando ? setJogoEditandoId(null) : abrirEdicaoPartidaAdm(jogo))}
                             className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-amber-300 font-bold text-[11px] hover:border-amber-400"
                           >
-                            {estaEditando ? 'Fechar' : 'Editar Data/Hora'}
+                            {estaEditando ? "Fechar" : "Editar Data/Hora"}
                           </button>
                           <button
                             type="button"
@@ -3802,17 +3618,13 @@ export default function App() {
                           <input
                             type="date"
                             value={edicaoJogoForm.data}
-                            onChange={(e) =>
-                              setEdicaoJogoForm((prev) => ({ ...prev, data: e.target.value }))
-                            }
+                            onChange={(e) => setEdicaoJogoForm((prev) => ({ ...prev, data: e.target.value }))}
                             className="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"
                           />
                           <input
                             type="time"
                             value={edicaoJogoForm.hora}
-                            onChange={(e) =>
-                              setEdicaoJogoForm((prev) => ({ ...prev, hora: e.target.value }))
-                            }
+                            onChange={(e) => setEdicaoJogoForm((prev) => ({ ...prev, hora: e.target.value }))}
                             className="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"
                           />
                           <label className="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
@@ -3830,10 +3642,7 @@ export default function App() {
                               type="checkbox"
                               checked={edicaoJogoForm.jogoDificil}
                               onChange={(e) =>
-                                setEdicaoJogoForm((prev) => ({
-                                  ...prev,
-                                  jogoDificil: e.target.checked
-                                }))
+                                setEdicaoJogoForm((prev) => ({ ...prev, jogoDificil: e.target.checked }))
                               }
                             />
                             Jogo Difícil
@@ -3855,17 +3664,13 @@ export default function App() {
 
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
               <h3 className="text-sm font-black text-white">
-                Resultados Oficiais & Seleção de Jogos Difíceis (Rodada {rodadaAtivaReal} •{' '}
-                {tituloCompeticaoAtual})
+                Resultados Oficiais & Seleção de Jogos Difíceis (Rodada {rodadaAtivaReal} • {tituloCompeticaoAtual})
               </h3>
               <div className="space-y-2.5">
                 {jogosFiltradosRodada.map((jogo) => {
                   const mandante = mapaClubes[jogo.mandanteId];
                   const visitante = mapaClubes[jogo.visitanteId];
-                  const real = placaresReais?.[divisao]?.[jogo.id] || {
-                    mandante: '',
-                    visitante: ''
-                  };
+                  const real = placaresReais?.[divisao]?.[jogo.id] || { mandante: "", visitante: "" };
 
                   return (
                     <div
@@ -3873,7 +3678,7 @@ export default function App() {
                       className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2"
                     >
                       <div className="text-xs font-bold text-white">
-                        {mandante?.sigla} x {visitante?.sigla}{' '}
+                        {mandante?.sigla} x {visitante?.sigla}{" "}
                         <span className="text-[11px] text-slate-400">({jogo.hora})</span>
                       </div>
 
@@ -3883,20 +3688,18 @@ export default function App() {
                           onClick={() => alternarJogoDificilAdm(jogo.id)}
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-black border ${
                             jogo.jogoDificil
-                              ? 'bg-amber-400/20 border-amber-400 text-amber-300'
-                              : 'bg-slate-900 border-slate-700 text-slate-400'
+                              ? "bg-amber-400/20 border-amber-400 text-amber-300"
+                              : "bg-slate-900 border-slate-700 text-slate-400"
                           }`}
                         >
-                          {jogo.jogoDificil ? '★ Jogo Difícil (+3)' : '☆ Normal'}
+                          {jogo.jogoDificil ? "★ Jogo Difícil (+3)" : "☆ Normal"}
                         </button>
 
                         <input
                           type="number"
                           min="0"
                           value={real.mandante}
-                          onChange={(e) =>
-                            atualizarPlacarRealAdm(jogo.id, 'mandante', e.target.value)
-                          }
+                          onChange={(e) => atualizarPlacarRealAdm(jogo.id, "mandante", e.target.value)}
                           placeholder="-"
                           className="w-10 h-9 rounded-lg bg-slate-900 border border-slate-700 text-center text-xs font-black text-emerald-300"
                         />
@@ -3905,9 +3708,7 @@ export default function App() {
                           type="number"
                           min="0"
                           value={real.visitante}
-                          onChange={(e) =>
-                            atualizarPlacarRealAdm(jogo.id, 'visitante', e.target.value)
-                          }
+                          onChange={(e) => atualizarPlacarRealAdm(jogo.id, "visitante", e.target.value)}
                           placeholder="-"
                           className="w-10 h-9 rounded-lg bg-slate-900 border border-slate-700 text-center text-xs font-black text-emerald-300"
                         />
@@ -3920,13 +3721,11 @@ export default function App() {
           </div>
         )}
 
-        {abaAtiva === 'regras' && (
+        {abaAtiva === "regras" && (
           <div className="space-y-4">
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base sm:text-lg font-black text-white">
-                  Regulamento Oficial do Bolão 2027
-                </h2>
+                <h2 className="text-base sm:text-lg font-black text-white">Regulamento Oficial do Bolão 2027</h2>
                 <p className="text-xs text-slate-400">
                   Transparência total para todos os participantes • Trava 5 minutos antes do início
                 </p>
@@ -3939,7 +3738,7 @@ export default function App() {
                   className="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-1.5"
                 >
                   <Settings className="w-3.5 h-3.5" />
-                  {editandoRegrasAdm ? 'Concluir Edição' : 'Editar Regras (ADM)'}
+                  {editandoRegrasAdm ? "Concluir Edição" : "Editar Regras (ADM)"}
                 </button>
               ) : (
                 <span className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-bold text-slate-400">
@@ -3992,12 +3791,9 @@ export default function App() {
                         if (!novaClausulaRegra.trim()) return;
                         setRegras((prev) => ({
                           ...prev,
-                          regulamentoExtra: [
-                            ...(prev.regulamentoExtra || []),
-                            novaClausulaRegra.trim()
-                          ]
+                          regulamentoExtra: [...(prev.regulamentoExtra || []), novaClausulaRegra.trim()]
                         }));
-                        setNovaClausulaRegra('');
+                        setNovaClausulaRegra("");
                       }}
                       className="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs"
                     >
@@ -4014,43 +3810,29 @@ export default function App() {
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <strong className="text-emerald-400">
-                    Placar Exato — {regras.placarExato} pontos:
-                  </strong>{' '}
-                  Cravou o placar exato da partida.
+                  <strong className="text-emerald-400">Placar Exato — {regras.placarExato} pontos:</strong> Cravou o
+                  placar exato da partida.
                 </div>
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <strong className="text-amber-300">
-                    Casadinha — {regras.casadinha} pontos:
-                  </strong>{' '}
-                  Acertou o vencedor/empate + os gols exatos de um dos times (Ex: apostou 1x0 e
-                  acabou 2x0).
+                  <strong className="text-amber-300">Casadinha — {regras.casadinha} pontos:</strong> Acertou o
+                  vencedor/empate + os gols exatos de um dos times (Ex: apostou 1x0 e acabou 2x0).
                 </div>
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <strong className="text-white">
-                    Placar Certo — {regras.placarCerto} pontos:
-                  </strong>{' '}
-                  Acertou apenas o vencedor ou empate sem cravar gols.
+                  <strong className="text-white">Placar Certo — {regras.placarCerto} pontos:</strong> Acertou apenas o
+                  vencedor ou empate sem cravar gols.
                 </div>
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <strong className="text-sky-300">
-                    Gol Certo — {regras.golCerto} ponto:
-                  </strong>{' '}
-                  Errou o resultado da partida, mas acertou a quantidade de gols marcada por um dos
-                  times (Ex: apostou 1x1 e o jogo foi 3x1, acertando 1 gol do visitante). *Obs.: Se
-                  além de acertar o gol de um time você também acertou o vencedor (Ex: apostou 2x1 e
-                  foi 3x1), vale a Casadinha ({regras.casadinha} pts).*
+                  <strong className="text-sky-300">Gol Certo — {regras.golCerto} ponto:</strong> Errou o resultado da
+                  partida, mas acertou a quantidade de gols marcada por um dos times (Ex: apostou 1x1 e o jogo foi 3x1,
+                  acertando 1 gol do visitante). *Obs.: Se além de acertar o gol de um time você também acertou o
+                  vencedor (Ex: apostou 2x1 e foi 3x1), vale a Casadinha ({regras.casadinha} pts).*
                 </div>
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <strong className="text-rose-400">
-                    Placar Errado — {regras.placarErrado} Ponto:
-                  </strong>{' '}
-                  Não acertou resultado nem gols de nenhuma equipe.
+                  <strong className="text-rose-400">Placar Errado — {regras.placarErrado} Ponto:</strong> Não acertou
+                  resultado nem gols de nenhuma equipe.
                 </div>
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                  <strong className="text-amber-400">
-                    Pontuação Extra — +{regras.bonusJogoDificil} pontos:
-                  </strong>{' '}
+                  <strong className="text-amber-400">Pontuação Extra — +{regras.bonusJogoDificil} pontos:</strong>{" "}
                   Aplicada nos 5 jogos escolhidos pelo ADM em cada rodada.
                 </div>
               </div>
@@ -4061,17 +3843,14 @@ export default function App() {
                 Apostas Surpresa & Critérios de Desempate
               </h3>
               <p>
-- <strong>Apostas Surpresa:</strong> 4 primeiros (G4) + 4 rebaixados (Z4) +
-                Artilheiro. Cada acerto no alvo vale{' '}
-                <strong>{regras.surpresaAlvo} pontos</strong>; acerto aleatório no G4/Z4 vale{' '}
-                <strong>{regras.surpresaAleatorio} pontos</strong>. Somados ao Ranking apenas após o
-                término do turno.
+                - <strong>Apostas Surpresa:</strong> 4 primeiros (G4) + 4 rebaixados (Z4) + Artilheiro. Cada acerto no
+                alvo vale <strong>{regras.surpresaAlvo} pontos</strong>; acerto aleatório no G4/Z4 vale{" "}
+                <strong>{regras.surpresaAleatorio} pontos</strong>. Somados ao Ranking apenas após o término do turno.
               </p>
               <p>
-- <strong>Desempate Oficial:</strong> Maior quantidade de{' '}
-                <strong>Placar Exato</strong>, seguido de <strong>Casadinhas</strong>, Placar Certo
-                e Gol Certo. Persistindo empate total ao final do campeonato, a premiação é somada
-                e dividida entre os empatados.
+                - <strong>Desempate Oficial:</strong> Maior quantidade de <strong>Placar Exato</strong>, seguido de{" "}
+                <strong>Casadinhas</strong>, Placar Certo e Gol Certo. Persistindo empate total ao final do campeonato, a
+                premiação é somada e dividida entre os empatados.
               </p>
             </div>
           </div>
@@ -4084,9 +3863,7 @@ export default function App() {
             onSubmit={handleIncluirJogoAdiado}
             className="max-w-md w-full bg-slate-900 border border-amber-400/40 rounded-3xl p-5 space-y-4 shadow-2xl"
           >
-            <h3 className="text-base font-black text-white">
-              Incluir Jogo Adiado • {tituloCompeticaoAtual}
-            </h3>
+            <h3 className="text-base font-black text-white">Incluir Jogo Adiado • {tituloCompeticaoAtual}</h3>
 
             <div className="grid grid-cols-3 gap-2">
               <div>
@@ -4174,7 +3951,7 @@ export default function App() {
       )}
 
       <nav className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-2xl bg-slate-900/90 backdrop-blur-xl border border-slate-700/80 rounded-2xl p-1.5 shadow-2xl">
-        <div className={`grid ${isAdmin ? 'grid-cols-6' : 'grid-cols-5'} gap-1`}>
+        <div className={`grid ${isAdmin ? "grid-cols-6" : "grid-cols-5"} gap-1`}>
           {abasNavegacao.map((aba) => {
             const Icone = aba.icon;
             const ativa = abaAtiva === aba.id;
@@ -4184,8 +3961,8 @@ export default function App() {
                 onClick={() => setAbaAtiva(aba.id)}
                 className={`py-2 px-1 rounded-xl flex flex-col items-center justify-center gap-1 transition ${
                   ativa
-                    ? 'bg-gradient-to-r from-emerald-500 to-amber-400 text-slate-950 font-black shadow'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/60 font-semibold'
+                    ? "bg-gradient-to-r from-emerald-500 to-amber-400 text-slate-950 font-black shadow"
+                    : "text-slate-400 hover:text-white hover:bg-slate-800/60 font-semibold"
                 }`}
               >
                 <Icone className="w-4 h-4" />
@@ -4195,8 +3972,7 @@ export default function App() {
           })}
         </div>
       </nav>
-    
-      {/* === Modal de Configurações (Checkboxes de Som, Ecrã por Campeonato e Volume) === */}
+
       {modalConfigAberto && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
@@ -4226,15 +4002,14 @@ export default function App() {
             </div>
 
             <div className="p-5 space-y-5 max-h-[75vh] overflow-y-auto">
-              {/* 1. Efeitos Sonoros (múltipla escolha por campeonato) */}
               <div className="space-y-3">
                 <div className="text-[11px] font-black uppercase tracking-wider text-emerald-400">
                   Efeitos Sonoros por Campeonato e Série
                 </div>
                 {[
-                  { id: 'A', nome: 'Série A' },
-                  { id: 'B', nome: 'Série B' },
-                  { id: 'PL', nome: 'Premier League' },
+                  { id: "A", nome: "Série A" },
+                  { id: "B", nome: "Série B" },
+                  { id: "PL", nome: "Premier League" }
                 ].map((liga) => {
                   const marcados = configApp.sonsAtivosPorLiga[liga.id] || [];
                   return (
@@ -4255,11 +4030,11 @@ export default function App() {
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                         {[
-                          { id: 'apito_gol', label: 'Apito de Gol (Longo)' },
-                          { id: 'apito_curto', label: 'Apito Início/Falta' },
-                          { id: 'apito_fim', label: 'Apito Fim de Jogo (3x)' },
-                          { id: 'apito_torcida', label: 'Apito + Torcida' },
-                          { id: 'torcida', label: 'Torcida Vibrando' },
+                          { id: "apito_gol", label: "Apito de Gol (Longo)" },
+                          { id: "apito_curto", label: "Apito Início/Falta" },
+                          { id: "apito_fim", label: "Apito Fim de Jogo (3x)" },
+                          { id: "apito_torcida", label: "Apito + Torcida" },
+                          { id: "torcida", label: "Torcida Vibrando" }
                         ].map((som) => {
                           const checked = marcados.includes(som.id);
                           return (
@@ -4267,8 +4042,8 @@ export default function App() {
                               key={som.id}
                               className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer transition-all ${
                                 checked
-                                  ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-200'
-                                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700'
+                                  ? "bg-emerald-500/15 border-emerald-400/60 text-emerald-200"
+                                  : "bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-700"
                               }`}
                             >
                               <input
@@ -4287,33 +4062,30 @@ export default function App() {
                 })}
               </div>
 
-              {/* 2. Ecrã (Modelo de Capa) por Campeonato */}
               <div className="space-y-2.5 pt-3 border-t border-slate-800">
                 <div className="text-[11px] font-black uppercase tracking-wider text-amber-400">
                   Ecrã por Campeonato e Série
                 </div>
                 {[
-                  { id: 'A', nome: 'Série A' },
-                  { id: 'B', nome: 'Série B' },
-                  { id: 'PL', nome: 'Premier League' },
+                  { id: "A", nome: "Série A" },
+                  { id: "B", nome: "Série B" },
+                  { id: "PL", nome: "Premier League" }
                 ].map((liga) => (
                   <div
                     key={`ecra-${liga.id}`}
                     className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800"
                   >
-                    <span className="text-xs font-bold text-slate-200 min-w-[96px]">
-                      {liga.nome}
-                    </span>
+                    <span className="text-xs font-bold text-slate-200 min-w-[96px]">{liga.nome}</span>
                     <select
-                      value={configApp.ecraPorLiga[liga.id] || 'classico'}
+                      value={configApp.ecraPorLiga[liga.id] || "classico"}
                       onChange={(e) => {
                         const novoTema = e.target.value;
                         setConfigApp((prev) => ({
                           ...prev,
                           ecraPorLiga: {
                             ...prev.ecraPorLiga,
-                            [liga.id]: novoTema,
-                          },
+                            [liga.id]: novoTema
+                          }
                         }));
                       }}
                       className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-100"
@@ -4328,15 +4100,12 @@ export default function App() {
                 ))}
               </div>
 
-              {/* 3. Volume */}
               <div className="space-y-2 pt-3 border-t border-slate-800">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-black uppercase tracking-wider text-slate-300">
                     Volume dos Sons
                   </span>
-                  <span className="text-xs font-black text-emerald-400">
-                    {Math.round(configApp.volume * 100)}%
-                  </span>
+                  <span className="text-xs font-black text-emerald-400">{Math.round(configApp.volume * 100)}%</span>
                 </div>
                 <input
                   type="range"
@@ -4344,14 +4113,11 @@ export default function App() {
                   max="1"
                   step="0.05"
                   value={configApp.volume}
-                  onChange={(e) =>
-                    setConfigApp((prev) => ({ ...prev, volume: parseFloat(e.target.value) }))
-                  }
+                  onChange={(e) => setConfigApp((prev) => ({ ...prev, volume: parseFloat(e.target.value) }))}
                   className="w-full accent-emerald-400 cursor-pointer"
                 />
               </div>
 
-              {/* 4. Brilho do Ecrã */}
               <div className="space-y-2 pt-3 border-t border-slate-800">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-black uppercase tracking-wider text-amber-300">
@@ -4370,7 +4136,7 @@ export default function App() {
                   onChange={(e) =>
                     setConfigApp((prev) => ({
                       ...prev,
-                      brilhoEcra: parseFloat(e.target.value),
+                      brilhoEcra: parseFloat(e.target.value)
                     }))
                   }
                   className="w-full accent-amber-400 cursor-pointer"
