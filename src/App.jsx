@@ -1155,7 +1155,21 @@ export default function App() {
             setPartidas((prev) => ({
               A: Array.isArray(dadosRemotos.partidas.A) && dadosRemotos.partidas.A.length > 0 ? dadosRemotos.partidas.A : prev.A,
               B: Array.isArray(dadosRemotos.partidas.B) && dadosRemotos.partidas.B.length > 0 ? dadosRemotos.partidas.B : prev.B,
-              PL: Array.isArray(dadosRemotos.partidas.PL) && dadosRemotos.partidas.PL.length > 0 ? dadosRemotos.partidas.PL : prev.PL
+              PL: (Array.isArray(dadosRemotos.partidas.PL) && dadosRemotos.partidas.PL.length > 0 ? dadosRemotos.partidas.PL : prev.PL).map((j) => {
+                const r16Oficial = {
+                  "PL-r16-j1": { id: "PL-r16-j1", rodada: 16, data: "2026-12-19", hora: "09:30", mandanteId: "bre", visitanteId: "new", jogoDificil: true, bonusExtra: 3, adiado: false },
+                  "PL-r16-j2": { id: "PL-r16-j2", rodada: 16, data: "2026-12-19", hora: "12:00", mandanteId: "bou", visitanteId: "cov", jogoDificil: false, bonusExtra: 0, adiado: false },
+                  "PL-r16-j3": { id: "PL-r16-j3", rodada: 16, data: "2026-12-19", hora: "12:00", mandanteId: "lee", visitanteId: "ful", jogoDificil: false, bonusExtra: 0, adiado: false },
+                  "PL-r16-j4": { id: "PL-r16-j4", rodada: 16, data: "2026-12-19", hora: "12:00", mandanteId: "mci", visitanteId: "hul", jogoDificil: true, bonusExtra: 3, adiado: false },
+                  "PL-r16-j5": { id: "PL-r16-j5", rodada: 16, data: "2026-12-19", hora: "14:30", mandanteId: "liv", visitanteId: "tot", jogoDificil: true, bonusExtra: 3, adiado: false },
+                  "PL-r16-j6": { id: "PL-r16-j6", rodada: 16, data: "2026-12-20", hora: "11:00", mandanteId: "bha", visitanteId: "ips", jogoDificil: false, bonusExtra: 0, adiado: false },
+                  "PL-r16-j7": { id: "PL-r16-j7", rodada: 16, data: "2026-12-20", hora: "11:00", mandanteId: "nfo", visitanteId: "eve", jogoDificil: false, bonusExtra: 0, adiado: false },
+                  "PL-r16-j8": { id: "PL-r16-j8", rodada: 16, data: "2026-12-20", hora: "11:00", mandanteId: "sun", visitanteId: "cry", jogoDificil: false, bonusExtra: 0, adiado: false },
+                  "PL-r16-j9": { id: "PL-r16-j9", rodada: 16, data: "2026-12-20", hora: "13:30", mandanteId: "ars", visitanteId: "mun", jogoDificil: true, bonusExtra: 3, adiado: false },
+                  "PL-r16-j10": { id: "PL-r16-j10", rodada: 16, data: "2026-12-21", hora: "17:00", mandanteId: "che", visitanteId: "avl", jogoDificil: true, bonusExtra: 3, adiado: false }
+                };
+                return r16Oficial[j?.id] || j;
+              })
             }));
           }
           if (dadosRemotos.placaresReais) {
