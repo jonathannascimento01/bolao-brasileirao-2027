@@ -456,6 +456,15 @@ function formatarCelular(valor) {
 }
 
 function verificarPrazoRodadaCBF(partidasDivisao, numeroRodada, agoraTimestamp) {
+  // Exceção temporária: Premier League Rodada 16 libera jogos de 20/12 (até 10:55) e 21/12 (até 16:55)
+  const ehPLR16 = (partidasDivisao || []).some((p) => String(p?.id || "").startsWith("PL-r16-")) && Number(numeroRodada) === 16;
+  if (ehPLR16) {
+    const limiteFinalPL16 = new Date("2026-12-21T16:55:00-03:00").getTime();
+    return {
+      travado: agoraTimestamp >= limiteFinalPL16,
+      limiteMs: limiteFinalPL16
+    };
+  }
   const jogosRodada = (partidasDivisao || []).filter((p) => p.rodada === numeroRodada && !p.adiado);
   if (jogosRodada.length === 0) {
     return { travado: false, limiteTexto: "Sem horário definido", primeiraPartidaTexto: "--" };
@@ -2132,9 +2141,9 @@ export default function App() {
     setEventosAoVivoPL((prev) => ({
       ...prev,
       "PL-r16-j1": { status: "ENCERRADO" },
-      "PL-r16-j2": { mandante: 1, visitante: 1 },
-      "PL-r16-j3": { mandante: 3, visitante: 0 },
-      "PL-r16-j4": { mandante: 2, visitante: 1 },
+      "PL-r16-j2": { status: "ENCERRADO" },
+      "PL-r16-j3": { status: "ENCERRADO" },
+      "PL-r16-j4": { status: "ENCERRADO" },
       "PL-r16-j5": { status: "ENCERRADO" }
     }));
   }, []);
