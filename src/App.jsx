@@ -4257,8 +4257,9 @@ export default function App() {
                         jogosFiltradosHist.flatMap((jogo) => {
                           const real = gabaritoOficial?.[divisao]?.[jogo.id];
                           const temReal = real && ehPlacarPreenchido(real.mandante) && ehPlacarPreenchido(real.visitante);
-                          const mand = obterClubePorId(divisao, jogo.mandanteId);
-                          const vist = obterClubePorId(divisao, jogo.visitanteId);
+                          const listaClubesHist = (typeof CLUBES_POR_DIVISAO !== "undefined" && CLUBES_POR_DIVISAO?.[divisao]) || [];
+                          const mand = listaClubesHist.find((cl) => cl.id === jogo.mandanteId) || null;
+                          const vist = listaClubesHist.find((cl) => cl.id === jogo.visitanteId) || null;
                           return compsAlvoHist.map((comp) => {
                             const palp = palpites?.[divisao]?.[comp.id]?.[jogo.id];
                             const temPalp = palp && ehPlacarPreenchido(palp.mandante) && ehPlacarPreenchido(palp.visitante);
