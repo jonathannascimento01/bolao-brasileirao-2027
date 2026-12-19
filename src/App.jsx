@@ -4263,7 +4263,7 @@ export default function App() {
                         </tr>
                       ) : (
                         jogosFiltradosHist.flatMap((jogo) => {
-                          const real = gabaritoOficial?.[divisao]?.[jogo.id];
+                          const real = placaresReais?.[divisao]?.[jogo.id];
                           const temReal = real && ehPlacarPreenchido(real.mandante) && ehPlacarPreenchido(real.visitante);
                           const listaClubesHist = (typeof CLUBES_POR_DIVISAO !== "undefined" && CLUBES_POR_DIVISAO?.[divisao]) || [];
                           const mand = listaClubesHist.find((cl) => cl.id === jogo.mandanteId) || null;
