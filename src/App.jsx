@@ -2462,131 +2462,6 @@ export default function App() {
                   10 Anos
                 </span>
                 {divisao === 'PL' && (
-                  <span className="px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200 text-[10px] font-black uppercase">
-                    Modo Teste PL
-                  </span>
-                )}
-                {nuvemAtiva && (
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold flex items-center gap-1">
-                    <Cloud className="w-3 h-3" />
-                    Nuvem Ativa
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-                <span className="font-semibold text-emerald-400">{usuarioLogado.nome}</span>
-                {isAdmin && (
-                  <span className="px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 font-black text-[9px] uppercase">
-                    ADM
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="flex p-1 rounded-xl bg-slate-900 border border-slate-800">
-              {[
-                { id: 'A', label: 'Série A' },
-                { id: 'B', label: 'Série B' },
-                { id: 'PL', label: 'Premier League' }
-              ].map((serie) => (
-                <button
-                  key={serie.id}
-                  onClick={() => handleSelecionarDivisao(serie.id)}
-                  className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-black transition ${
-                    divisao === serie.id
-                      ? 'bg-gradient-to-r from-emerald-500 to-amber-400 text-slate-950 shadow'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {serie.label}
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setSomGolAtivo((prev) => !prev)}
-              className={`px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border transition ${
-                somGolAtivo
-                  ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-600/30'
-                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:bg-slate-800'
-              }`}
-              title={somGolAtivo ? 'Desativar som de gol' : 'Ativar som de gol'}
-            >
-              {somGolAtivo ? '🔊 Gol: ON' : '🔇 Gol: OFF'}
-            </button>
-
-            <button
-              onClick={handleLogout}
-              title="Sair da conta"
-              className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-rose-400 hover:border-rose-500/40 transition"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-              <button
-                type="button"
-                onClick={() => setModalConfigAberto(true)}
-                className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-amber-300 hover:border-amber-400/50 hover:bg-amber-500/10 transition-all active:scale-95"
-                title="Configurações"
-              >
-                <Settings className="w-4 h-4" />
-              </button>
-          </div>
-        </div>
-
-                <div className="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto min-h-[36px]">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
-            Competidores ({competidoresFiltrados.length}):
-          </span>
-          <div className="flex items-center gap-2 flex-nowrap shrink-0">
-            {competidoresFiltrados.map((comp, idx) => {
-              const nomeExibicao = comp.nome || comp.login || "Competidor";
-              const iniciais = obterIniciais(nomeExibicao);
-              const estaOnline =
-                !comp.suspenso &&
-                (comp.id === usuarioLogado?.id ||
-                  (Boolean(comp.online) &&
-                    Number(comp.ultimoAcesso || 0) > 0 &&
-                    agoraTimestamp - Number(comp.ultimoAcesso) < 120000));
-
-              return (
-                <div
-                  key={comp.id || `${nomeExibicao}-${idx}`}
-                  title={nomeExibicao}
-                  className={`flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full border text-[11px] font-black shrink-0 ${
-                    comp.suspenso
-                      ? "bg-rose-950/60 border-rose-500/60 text-rose-200"
-                      : comp.id === usuarioLogado?.id
-                      ? "bg-emerald-500/20 border-emerald-400 text-emerald-300"
-                      : "bg-slate-900 border-slate-700 text-slate-100"
-                  }`}
-                >
-                  <div className="relative w-5 h-5 shrink-0">
-                    {comp.foto ? (
-                      <img
-                        src={comp.foto}
-                        alt={nomeExibicao}
-                        className="w-5 h-5 rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-5 h-5 rounded-full bg-slate-800 text-[9px] flex items-center justify-center text-amber-300 font-black">
-                        {iniciais}
-                      </div>
-                    )}
-                    {estaOnline && (
-                      <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-1 ring-slate-950" />
-                    )}
-                  </div>
-                  <span className="whitespace-nowrap">{iniciais}</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </header>
-        {divisao === 'PL' && (
           <section className="max-w-5xl mx-auto px-3 sm:px-6 mt-3">
             <div className="rounded-2xl border border-amber-400/30 bg-slate-950/85 p-3.5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2596,7 +2471,7 @@ export default function App() {
                     Premier League Ao Vivo
                   </span>
                   <span className="text-xs text-slate-300">
-                    Placar oficial em cima • Seu palpite logo abaixo
+                    Placar oficial em cima • Palpites logo abaixo
                   </span>
                 </div>
                 {isAdmin && (
@@ -2607,36 +2482,83 @@ export default function App() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                {(partidas?.PL || []).map((jogo) => {
-                  const chave = jogo.chave || `${jogo.rodada || 1}_${jogo.id}`;
-                  const real = placaresReais?.PL?.[jogo.id] || placaresReais?.PL?.[chave] || {};
-                  const palpite =
-                    palpitesUsuarios?.PL?.[usuarioLogado?.id]?.[chave] ||
-                    palpitesUsuarios?.PL?.[chave] ||
-                    palpitesUsuarios?.PL?.[jogo.id] ||
+                {(Array.isArray(partidas?.PL) ? partidas.PL : []).map((jogo, idx) => {
+                  const rodadaNum = jogo.rodada || rodadaAtual || 1;
+                  const chavesCandidatas = [
+                    jogo.chave,
+                    `${rodadaNum}_${jogo.id}`,
+                    `r${rodadaNum}_${jogo.id}`,
+                    String(jogo.id ?? idx)
+                  ].filter(Boolean);
+
+                  const clubeCasa =
+                    mapaClubesGeral?.[jogo.mandanteId] ||
+                    mapaClubesGeral?.[jogo.casaId] ||
+                    mapaClubesGeral?.[jogo.mandante] ||
+                    null;
+                  const clubeFora =
+                    mapaClubesGeral?.[jogo.visitanteId] ||
+                    mapaClubesGeral?.[jogo.foraId] ||
+                    mapaClubesGeral?.[jogo.visitante] ||
+                    null;
+
+                  const nomeCasa =
+                    jogo.mandanteNome || jogo.casaNome || clubeCasa?.nome || clubeCasa?.sigla || jogo.mandante || 'Casa';
+                  const nomeFora =
+                    jogo.visitanteNome || jogo.foraNome || clubeFora?.nome || clubeFora?.sigla || jogo.visitante || 'Fora';
+
+                  const real =
+                    chavesCandidatas.map((k) => placaresReais?.PL?.[k]).find(Boolean) ||
+                    placaresReais?.PL?.[jogo.id] ||
                     {};
-                  const evento = eventosAoVivoPL?.[jogo.id] || eventosAoVivoPL?.[chave] || {};
+                  const evento =
+                    chavesCandidatas.map((k) => eventosAoVivoPL?.[k]).find(Boolean) ||
+                    eventosAoVivoPL?.[jogo.id] ||
+                    {};
                   const gols = Array.isArray(evento.gols) ? evento.gols : [];
+
+                  const mapaPalpitesPL = palpitesUsuarios?.PL || {};
+                  const palpitesCompetidores = competidoresFiltrados.map((comp) => {
+                    const compId = comp.id || comp.login || comp.nome;
+                    const p =
+                      chavesCandidatas
+                        .map((k) => mapaPalpitesPL?.[compId]?.[k] || mapaPalpitesPL?.[k]?.[compId])
+                        .find(Boolean) || null;
+                    const sigla = obterIniciais ? obterIniciais(comp.nome || comp.login || 'C') : (comp.nome || 'C').slice(0, 2).toUpperCase();
+                    return {
+                      id: compId,
+                      sigla,
+                      mandante: p?.mandante ?? p?.casa ?? '-',
+                      visitante: p?.visitante ?? p?.fora ?? '-'
+                    };
+                  });
+
+                  const meuPalpite = isAdmin
+                    ? null
+                    : palpitesCompetidores.find((p) => p.id === (usuarioLogado?.id || usuarioLogado?.login || usuarioLogado?.nome));
+
+                  const golCasa = real.mandante ?? real.casa ?? evento.mandante ?? '-';
+                  const golFora = real.visitante ?? real.fora ?? evento.visitante ?? '-';
 
                   return (
                     <div
-                      key={jogo.id || chave}
+                      key={jogo.id || chavesCandidatas[0] || idx}
                       className="rounded-xl border border-slate-800 bg-slate-900/85 p-3 space-y-2"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs sm:text-sm font-black text-white truncate">
-                          {jogo.mandanteNome || jogo.mandante}
+                          {nomeCasa}
                         </span>
                         <div className="flex flex-col items-center shrink-0">
                           <span className="text-sm sm:text-base font-black text-amber-300 tabular-nums">
-                            {(real.mandante ?? '-')} x {(real.visitante ?? '-')}
+                            {golCasa} x {golFora}
                           </span>
                           <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
                             {evento.status || 'AO VIVO'} {evento.minuto ? `• ${evento.minuto}'` : ''}
                           </span>
                         </div>
                         <span className="text-xs sm:text-sm font-black text-white text-right truncate">
-                          {jogo.visitanteNome || jogo.visitante}
+                          {nomeFora}
                         </span>
                       </div>
 
@@ -2653,11 +2575,29 @@ export default function App() {
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between rounded-lg bg-slate-950/90 px-3 py-1.5 border border-slate-800 text-xs">
-                        <span className="text-slate-400 font-semibold">Seu palpite:</span>
-                        <span className="font-black text-sky-300 tabular-nums">
-                          {(palpite.mandante ?? '-')} x {(palpite.visitante ?? '-')}
-                        </span>
+                      <div className="rounded-lg bg-slate-950/90 px-3 py-2 border border-slate-800 text-xs space-y-1">
+                        {isAdmin ? (
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <span className="text-slate-400 font-semibold">Palpites:</span>
+                            <div className="flex flex-wrap gap-1.5">
+                              {palpitesCompetidores.map((p) => (
+                                <span
+                                  key={p.id}
+                                  className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-sky-300 font-black tabular-nums"
+                                >
+                                  {p.sigla}: {p.mandante}x{p.visitante}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex items-center justify-between">
+                            <span className="text-slate-400 font-semibold">Seu palpite:</span>
+                            <span className="font-black text-sky-300 tabular-nums">
+                              {meuPalpite?.mandante ?? '-'} x {meuPalpite?.visitante ?? '-'}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
