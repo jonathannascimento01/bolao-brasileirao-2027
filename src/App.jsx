@@ -979,13 +979,19 @@ export default function App() {
 };
 
 const [placaresReais, setPlacaresReais] = useState(() => ({
-  A: estadoSalvo?.placaresReais?.A || {},
-  B: estadoSalvo?.placaresReais?.B || {},
-  PL: {
-    ...PLACARES_INICIAIS_PL,
-    ...(estadoSalvo?.placaresReais?.PL || {})
-  }
-}));
+    A: estadoSalvo?.placaresReais?.A || {},
+    B: estadoSalvo?.placaresReais?.B || {},
+    PL: {
+      ...PLACARES_INICIAIS_PL,
+      ...(estadoSalvo?.placaresReais?.PL || {})
+    }
+  }));
+  const [eventosAoVivoPL, setEventosAoVivoPL] = useState(() => estadoSalvo?.eventosAoVivoPL || {});
+  const [palpitesUsuarios, setPalpitesUsuarios] = useState(() => ({
+    A: estadoSalvo?.palpitesUsuarios?.A || {},
+    B: estadoSalvo?.palpitesUsuarios?.B || {},
+    PL: estadoSalvo?.palpitesUsuarios?.PL || {}
+  }));
   const [surpresasUsuarios, setSurpresasUsuarios] = useState(() => ({
     A: estadoSalvo?.surpresasUsuarios?.A || {},
     B: estadoSalvo?.surpresasUsuarios?.B || {},
