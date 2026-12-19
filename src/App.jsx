@@ -2106,6 +2106,31 @@ export default function App() {
       clearInterval(timer);
     };
   }, [divisao, partidas?.PL]);
+  
+  // Força placares oficiais encerrados da Rodada 16 da Premier League
+  useEffect(() => {
+    const oficiaisR16 = {
+      "PL-r16-j1": { mandante: 1, visitante: 4 }, // Brentford 1-4 Newcastle United
+      "PL-r16-j2": { mandante: 1, visitante: 1 }, // Bournemouth 1-1 Coventry City
+      "PL-r16-j3": { mandante: 3, visitante: 0 }, // Leeds United 3-0 Fulham
+      "PL-r16-j4": { mandante: 2, visitante: 1 }, // Manchester City 2-1 Hull City
+      "PL-r16-j5": { mandante: 2, visitante: 1 }  // Liverpool 2-1 Tottenham
+    };
+
+    setPlacaresReais((prev) => ({
+      ...prev,
+      PL: { ...(prev?.PL || {}), ...oficiaisR16 }
+    }));
+
+    setEventosAoVivoPL((prev) => ({
+      ...prev,
+      "PL-r16-j1": { status: "ENCERRADO" },
+      "PL-r16-j2": { status: "ENCERRADO" },
+      "PL-r16-j3": { status: "ENCERRADO" },
+      "PL-r16-j4": { status: "ENCERRADO" },
+      "PL-r16-j5": { status: "ENCERRADO" }
+    }));
+  }, []);
   const dadosGraficoEvolucao = useMemo(() => {
     const listaJogos = Array.isArray(partidas?.[divisao]) ? partidas[divisao] : [];
     const reaisDiv = placaresReais?.[divisao] || {};
