@@ -1231,13 +1231,19 @@ useEffect(() => {
     }
   }, [placaresReais, partidas, somGolAtivo, mapaClubesGeral]);
 
-  const toastTimerRef = useRef(null);
+ const toastTimerRef = useRef(null);
 
 const exibirToast = (texto) => {
   setMensagemToast(texto);
   if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
   toastTimerRef.current = setTimeout(() => setMensagemToast(""), 3500);
 };
+
+useEffect(() => {
+  return () => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+  };
+}, []);
 
   const usuarioLogado = useMemo(
     () => competidores.find((c) => c.id === usuarioLogadoId) || null,
