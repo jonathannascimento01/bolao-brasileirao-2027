@@ -4261,7 +4261,7 @@ export default function App() {
                           const mand = listaClubesHist.find((cl) => cl.id === jogo.mandanteId) || null;
                           const vist = listaClubesHist.find((cl) => cl.id === jogo.visitanteId) || null;
                           return compsAlvoHist.map((comp) => {
-                            const palp = palpites?.[divisao]?.[comp.id]?.[jogo.id];
+                            const palp = palpitesUsuarios?.[divisao]?.[comp.id]?.[jogo.id];
                             const temPalp = palp && ehPlacarPreenchido(palp.mandante) && ehPlacarPreenchido(palp.visitante);
                             const res = temReal && temPalp ? calcularPontosPartida(palp, real, jogo, regras) : { pontos: 0, tipo: "pendente" };
                             return (
