@@ -2629,6 +2629,16 @@ useEffect(() => {
                 const visitante = mapaClubes[jogo.visitanteId];
                 const meuPalpite = meusPalpitesRodada[jogo.id] || { mandante: "", visitante: "" };
                 const placarReal = placaresReais?.[divisao]?.[jogo.id];
+
+const placarExibicaoMandante =
+  divisao === "PL" && placarReal?.mandante !== undefined && placarReal?.mandante !== ""
+    ? placarReal.mandante
+    : palpiteAtual?.mandante ?? "-";
+
+const placarExibicaoVisitante =
+  divisao === "PL" && placarReal?.visitante !== undefined && placarReal?.visitante !== ""
+    ? placarReal.visitante
+    : palpiteAtual?.visitante ?? "-";
                 const resultadoCalculado = calcularPontosPartida(meuPalpite, placarReal, jogo, regras);
 
                 return (
@@ -2692,59 +2702,52 @@ useEffect(() => {
                       </div>
                     </div>
 
-                    {divisao === "PL" &&
-                      (() => {
-                       // 2. No bloco PL, priorize jogo?.id antes de chave composta
-const ev = eventosAoVivoPL?.[jogo?.id] || {};
-const gols = Array.isArray(ev?.gols) ? ev.gols : [];
-const real = placaresReais?.PL?.[jogo?.id] || {};
-const mapaPL = palpitesUsuarios?.PL || {};
-const compId = usuarioLogado?.id;
-const palpiteExibicaoPL = isAdmin
-  ? null
-  : mapaPL?.[compId]?.[jogo?.id] || {};
-                            mapaPL?.[jogo?.id] ||
-                            {};
-                        const palpitesCompetidores = competidoresFiltrados.map((comp) => {
-                          const idC = comp?.id || comp?.login || comp?.nome;
-                          const pC = mapaPL?.[idC]?.[jogo?.id] || {};
-                          const sigla = obterIniciais(comp?.nome || comp?.login || "C");
-                          return { id: idC, sigla, m: pC?.mandante ?? "-", v: pC?.visitante ?? "-" };
-                        });
+                    {divisao === "PL" && (() => {
+  const ev = eventosAoVivoPL?.[jogo?.id] || {};
+  const gols = Array.isArray(ev?.gols) ? ev.gols : [];
+  const real = placaresReais?.PL?.[jogo?.id] || {};
+  const posseMandante = ev?.posseMandante ?? ev?.pctMandante ?? null;
+  const posseVisitante = ev?.posseVisitante ?? ev?.pctVisitante ?? null;
+  const palpiteExibicaoPL = mapaPL?.[compId]?.[jogo?.id] || {};
 
-                        return (
-                          <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-2.5 space-y-1.5 text-xs">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-300">
-                                {ev?.status || "AO VIVO"} {ev?.minuto ? `• ${ev.minuto}'` : ""}
-                              </span>
-                              <span className="font-black text-amber-300 tabular-nums">
-                                Ao vivo: {real?.mandante ?? "-"} x {real?.visitante ?? "-"}
-                              </span>
-                            </div>
+  return (
+    <div className="mt-2.5 rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-2 text-[11px]">
+      {/* Linha AO VIVO: Goleadores com sigla + % de cada equipe */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+          <span className="font-black text-emerald-400 tracking-wide">AO VIVO</span>
+          {gols.length > 0 ? (
+            <span className="text-slate-200 font-medium truncate">
+              {gols
+                .map((g) => {
+                  const sigla = g?.sigla || (g?.time === "mandante" ? jogo.mandante?.sigla : jogo.visitante?.sigla) || "";
+                  const min = g?.minuto ? `${g.minuto}'` : "";
+                  return `${g?.jogador || "Gol"} ${min}${sigla ? ` (${sigla})` : ""}`.trim();
+                })
+                .join(" • ")}
+            </span>
+          ) : (
+            <span className="text-slate-500">Sem gols registrados</span>
+          )}
+        </div>
 
-                            {gols.length > 0 && (
-                              <div className="flex flex-wrap gap-1">
-                                {gols.map((g, i) => (
-                                  <span
-                                    key={i}
-                                    className="rounded bg-slate-900 px-1.5 py-0.5 text-[10px] text-slate-200 border border-slate-700"
-                                  >
-                                    ⚽ {g?.jogador} {g?.minuto ? `${g.minuto}'` : ""}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
+        <span className="font-bold text-amber-300 tabular-nums whitespace-nowrap">
+          {posseMandante !== null && posseVisitante !== null
+            ? `${posseMandante}% × ${posseVisitante}%`
+            : `${jogo.mandante?.sigla || "MAN"} -% × -% ${jogo.visitante?.sigla || "VIS"}`}
+        </span>
+      </div>
 
-                            <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80">
-                              <span className="text-slate-400 font-semibold">Seu palpite:</span>
-                              <span className="font-black text-sky-300 tabular-nums">
-                                {palpiteExibicaoPL?.mandante ?? "-"} x {palpiteExibicaoPL?.visitante ?? "-"}
-                              </span>
-                            </div>
-                          </div>
-                        );
-                      })()}
+      {/* Linha Seu palpite: placar colado ao nome */}
+      <div className="flex items-center justify-start gap-2 pt-1.5 border-t border-slate-800/80">
+        <span className="text-slate-400 font-semibold">Seu palpite:</span>
+        <span className="font-black text-sky-300 tabular-nums">
+          {palpiteExibicaoPL?.mandante ?? "-"} x {palpiteExibicaoPL?.visitante ?? "-"}
+        </span>
+      </div>
+    </div>
+  );
+})()}
 
                     {placarReal &&
                       ehPlacarPreenchido(placarReal.mandante) &&
