@@ -54,8 +54,8 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 const SUPABASE_CONFIGURADO = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
-const LOGO_OFICIAL_SRC = '/icone-bolao.jpeg';
-const LOGO_FALLBACK_SRC = '/bolao-2027.jpeg';
+const LOGO_OFICIAL_SRC = '/edicao-10-anos.jpg';
+const LOGO_FALLBACK_SRC = '/edicao-10-anos.jpg';
 
 const CLUBES_SERIE_A = [
   { id: 'fla', nome: 'Flamengo', sigla: 'FLA', cor: '#C52613', cor2: '#000000' },
