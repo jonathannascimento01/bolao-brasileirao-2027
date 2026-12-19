@@ -227,7 +227,7 @@ const PLACARES_INICIAIS_PL = {
   "PL-r16-j2": { mandante: 1, visitante: 1 }, // Bournemouth 1 x 1 Coventry City (FT)
   "PL-r16-j3": { mandante: 3, visitante: 0 }, // Leeds United 3 x 0 Fulham (FT)
   "PL-r16-j4": { mandante: 2, visitante: 1 }, // Manchester City 2 x 1 Hull City (FT)
-  "PL-r16-j5": { mandante: 1, visitante: 0 }  // Liverpool 1 x 0 Tottenham (Ao vivo - 52')
+  "PL-r16-j5": { mandante: 2, visitante: 1 }  // Liverpool 1 x 0 Tottenham (Ao vivo - 52')
 };
 
 function gerarPartidasIniciais() {
