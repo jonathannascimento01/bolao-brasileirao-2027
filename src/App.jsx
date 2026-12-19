@@ -2690,7 +2690,7 @@ const exibirToast = (texto) => {
                       (() => {
                        // 2. No bloco PL, priorize jogo?.id antes de chave composta
 const ev = eventosAoVivoPL?.[jogo?.id] || {};
-const real = placaresReais?.PL?.[jogo?.id] || {};
+const gols = Array.isArray(ev?.gols) ? ev.gols : [];
 const mapaPL = palpitesUsuarios?.PL || {};
 const compId = usuarioLogado?.id;
 const palpiteExibicaoPL = isAdmin
