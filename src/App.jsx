@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
+﻿import React, { useState, useEffect, useMemo, useRef } from "react";
 import { formatTeamName } from "./teamNames";
 import { tocarEfeitoSonoro } from "./audioEffects";
 import {
@@ -2562,53 +2562,96 @@ export default function App() {
           </div>
         </div>
 
-        <div className="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto min-h-[36px]">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 overflow-visible flex-wrap min-h-[36px]">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
             Competidores ({competidoresFiltrados.length}):
           </span>
           <div className="flex items-center gap-2 flex-nowrap shrink-0">
             {competidoresFiltrados.map((comp, idx) => {
-              const nomeExibicao = comp.nome || comp.login || "Competidor";
-              const iniciais = obterIniciais(nomeExibicao);
-              const estaOnline =
-                !comp.suspenso &&
-                (comp.id === usuarioLogado?.id ||
-                  (Boolean(comp.online) &&
-                    Number(comp.ultimoAcesso || 0) > 0 &&
-                    agoraTimestamp - Number(comp.ultimoAcesso) < 120000));
+  const nomeExibicao = comp.nome || comp.login || "Competidor";
+  const iniciais = obterIniciais(nomeExibicao);
+  const estaOnline =
+    !comp.suspenso &&
+    (comp.id === usuarioLogado?.id ||
+      (Boolean(comp.online) &&
+        Number(comp.ultimoAcesso || 0) > 0 &&
+        agoraTimestamp - Number(comp.ultimoAcesso) < 120000));
 
-              return (
-                <div
-                  key={comp.id || `${nomeExibicao}-${idx}`}
-                  title={nomeExibicao}
-                  className={`flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full border text-[11px] font-black shrink-0 ${
-                    comp.suspenso
-                      ? "bg-rose-950/60 border-rose-500/60 text-rose-200"
-                      : comp.id === usuarioLogado?.id
-                      ? "bg-emerald-500/20 border-emerald-400 text-emerald-300"
-                      : "bg-slate-900 border-slate-700 text-slate-100"
-                  }`}
-                >
-                  <div className="relative w-5 h-5 shrink-0">
-                    {comp.foto ? (
-                      <img
-                        src={comp.foto}
-                        alt={nomeExibicao}
-                        className="w-5 h-5 rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-5 h-5 rounded-full bg-slate-800 text-[9px] flex items-center justify-center text-amber-300 font-black">
-                        {iniciais}
-                      </div>
-                    )}
-                    {estaOnline && (
-                      <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-1 ring-slate-950" />
-                    )}
-                  </div>
-                  <span className="whitespace-nowrap">{iniciais}</span>
-                </div>
-              );
-            })}
+  const posIdx = rankingCalculado.findIndex((r) => r.id === comp.id);
+  const dadosRank = posIdx >= 0 ? rankingCalculado[posIdx] : null;
+  const posicaoTexto = posIdx >= 0 ? `${posIdx + 1}º lugar` : "Sem posição";
+  const pontosTexto = dadosRank ? `${dadosRank.totalPontos} pts` : "0 pts";
+  const telefoneTexto = comp.whatsapp || comp.telefone || "Não informado";
+
+  return (
+    <div
+      key={comp.id || `${nomeExibicao}-${idx}`}
+      className="relative group shrink-0"
+    >
+      <div
+        className={`flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full border text-[11px] font-black cursor-pointer transition ${
+          comp.suspenso
+            ? "bg-rose-950/60 border-rose-500/60 text-rose-200"
+            : comp.id === usuarioLogado?.id
+            ? "bg-emerald-500/20 border-emerald-400 text-emerald-300"
+            : "bg-slate-900 border-slate-700 text-slate-100 hover:border-amber-400/60"
+        }`}
+      >
+        <div className="relative w-5 h-5 shrink-0">
+          {comp.foto ? (
+            <img
+              src={comp.foto}
+              alt={nomeExibicao}
+              className="w-5 h-5 rounded-full object-cover"
+            />
+          ) : (
+            <div className="w-5 h-5 rounded-full bg-slate-800 text-[9px] flex items-center justify-center text-amber-300 font-black">
+              {iniciais}
+            </div>
+          )}
+          {estaOnline && (
+            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-1 ring-slate-950" />
+          )}
+        </div>
+        <span className="whitespace-nowrap">{iniciais}</span>
+      </div>
+
+      {/* Card flutuante ao passar o cursor do mouse */}
+      <div className="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 absolute left-0 top-full mt-2 z-50 w-60 rounded-2xl bg-slate-950/95 border border-slate-700 shadow-2xl p-3 text-left space-y-1.5 backdrop-blur-md">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-black text-white truncate">{nomeExibicao}</span>
+          <span
+            className={`px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase ${
+              comp.suspenso
+                ? "bg-rose-500/20 text-rose-300"
+                : estaOnline
+                ? "bg-emerald-500/20 text-emerald-300"
+                : "bg-slate-800 text-slate-400"
+            }`}
+          >
+            {comp.suspenso ? "Suspenso" : estaOnline ? "Online" : "Offline"}
+          </span>
+        </div>
+
+        <div className="text-[11px] text-amber-300 font-black flex items-center justify-between pt-1 border-t border-slate-800/80">
+          <span>Ranking: {posicaoTexto}</span>
+          <span className="text-emerald-400">{pontosTexto}</span>
+        </div>
+
+        <div className="text-[10px] text-slate-400 space-y-0.5 pt-1 border-t border-slate-800/80">
+          <div>
+            <strong className="text-slate-300">WhatsApp:</strong> {telefoneTexto}
+          </div>
+          {comp.clubeCoracao && (
+            <div>
+              <strong className="text-slate-300">Clube:</strong> {comp.clubeCoracao}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+})}
           </div>
         </div>
       </header>
@@ -2765,54 +2808,82 @@ export default function App() {
                     </div>
 
                     {divisao === "PL" && (() => {
-                      const ev = eventosAoVivoPL?.[jogo?.id] || {};
-                      const gols = Array.isArray(ev?.gols) ? ev.gols : [];
-                      const posseMandante = ev?.posseMandante ?? ev?.pctMandante ?? null;
-                      const posseVisitante = ev?.posseVisitante ?? ev?.pctVisitante ?? null;
-                      const palpiteExibicaoPL = meuPalpite || {};
+  const ev = eventosAoVivoPL?.[jogo?.id] || {};
+  const gols = Array.isArray(ev?.gols) ? ev.gols : [];
+  const palpiteExibicaoPL = meuPalpite || {};
 
-                      return (
-                        <div className="mt-2.5 rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-2 text-[11px]">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                              <span className="font-black text-emerald-400 tracking-wide">AO VIVO</span>
-                              {gols.length > 0 ? (
-                                <span className="text-slate-200 font-medium truncate">
-                                  {gols
-                                    .map((g) => {
-                                      const sigla = g?.sigla || (g?.time === "mandante" ? mandante?.sigla : visitante?.sigla) || "";
-                                      const min = g?.minuto ? `${g.minuto}'` : "";
-                                      return `${g?.jogador || "Gol"} ${min}${sigla ? ` (${sigla})` : ""}`.trim();
-                                    })
-                                    .join(" • ")}
-                                </span>
-                              ) : (
-                                <span className="text-slate-500">Sem gols registrados</span>
-                              )}
-                            </div>
+  // Define se a partida está encerrada ou ao vivo pelo horário (aprox. 115 min de jogo)
+  const tsInicio =
+    jogo?.data && jogo?.hora
+      ? new Date(`${jogo.data}T${jogo.hora}:00`).getTime()
+      : null;
+  const diffMin = tsInicio ? (agoraTimestamp - tsInicio) / 60000 : -1;
+  const statusExplicito = String(ev?.status || "").toUpperCase();
 
-                            <span className="font-bold text-amber-300 tabular-nums whitespace-nowrap">
-                              {posseMandante !== null && posseVisitante !== null
-                                ? `${posseMandante}% × ${posseVisitante}%`
-                                : `${mandante?.sigla || "MAN"} -% × -% ${visitante?.sigla || "VIS"}`}
-                            </span>
-                          </div>
+  const estaEncerrado =
+    statusExplicito === "ENCERRADO" ||
+    statusExplicito === "FT" ||
+    (tsInicio !== null && diffMin >= 115);
 
-                          <div className="flex items-center justify-start gap-2 pt-1.5 border-t border-slate-800/80">
-                            <span className="text-slate-400 font-semibold">Seu palpite:</span>
-                            <span className="font-black text-sky-300 tabular-nums">
-                              {palpiteExibicaoPL?.mandante !== "" && palpiteExibicaoPL?.mandante !== undefined
-                                ? palpiteExibicaoPL.mandante
-                                : "-"}{" "}
-                              x{" "}
-                              {palpiteExibicaoPL?.visitante !== "" && palpiteExibicaoPL?.visitante !== undefined
-                                ? palpiteExibicaoPL.visitante
-                                : "-"}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })()}
+  const estaAoVivo =
+    !estaEncerrado &&
+    (statusExplicito === "AO_VIVO" ||
+      statusExplicito === "LIVE" ||
+      (tsInicio !== null && diffMin >= 0 && diffMin < 115));
+
+  return (
+    <div className="mt-2.5 rounded-xl bg-slate-950/70 border border-slate-800 p-2.5 space-y-2 text-[11px]">
+      <div className="flex flex-wrap items-center gap-2 min-w-0">
+        {estaEncerrado ? (
+          <span className="inline-flex items-center gap-1.5 font-black text-rose-400 tracking-wide shrink-0">
+            <span className="w-2 h-2 rounded-full bg-rose-500" />
+            ENCERRADO
+          </span>
+        ) : estaAoVivo ? (
+          <span className="inline-flex items-center gap-1.5 font-black text-emerald-400 tracking-wide animate-pulse shrink-0">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+            AO VIVO
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 font-black text-slate-400 tracking-wide shrink-0">
+            <span className="w-2 h-2 rounded-full bg-slate-600" />
+            AGENDADO
+          </span>
+        )}
+
+        {gols.length > 0 ? (
+          <span className="text-slate-200 font-medium">
+            {gols
+              .map((g) => {
+                const sigla =
+                  g?.sigla ||
+                  (g?.time === "mandante" ? mandante?.sigla : visitante?.sigla) ||
+                  "";
+                const min = g?.minuto ? `${g.minuto}'` : "";
+                return `⚽ ${g?.jogador || "Gol"} ${min}${sigla ? ` (${sigla})` : ""}`.trim();
+              })
+              .join(" • ")}
+          </span>
+        ) : (
+          <span className="text-slate-500">Sem gols registrados</span>
+        )}
+      </div>
+
+      <div className="flex items-center justify-start gap-2 pt-1.5 border-t border-slate-800/80">
+        <span className="text-slate-400 font-semibold">Seu palpite:</span>
+        <span className="font-black text-sky-300 tabular-nums">
+          {palpiteExibicaoPL?.mandante !== "" && palpiteExibicaoPL?.mandante !== undefined
+            ? palpiteExibicaoPL.mandante
+            : "-"}{" "}
+          x{" "}
+          {palpiteExibicaoPL?.visitante !== "" && palpiteExibicaoPL?.visitante !== undefined
+            ? palpiteExibicaoPL.visitante
+            : "-"}
+        </span>
+      </div>
+    </div>
+  );
+})()}
 
                     {placarReal &&
                       ehPlacarPreenchido(placarReal.mandante) &&
@@ -3452,21 +3523,90 @@ export default function App() {
                         />
                         <Legend wrapperStyle={{ fontSize: "11px" }} />
                         {competidoresFiltrados.map((comp, idx) => {
-                          const cores = ["#10b981", "#fbbf24", "#38bdf8", "#a855f7", "#f43f5e", "#fb923c"];
-                          const cor = cores[idx % cores.length];
-                          const siglaComp = obterIniciais(comp.nome);
-                          return (
-                            <Area
-                              key={comp.id || idx}
-                              type="monotone"
-                              dataKey={siglaComp}
-                              stroke={cor}
-                              fill={cor}
-                              fillOpacity={0.18}
-                              strokeWidth={2.5}
-                            />
-                          );
-                        })}
+  const nomeExibicao = comp.nome || comp.login || "Competidor";
+  const iniciais = obterIniciais(nomeExibicao);
+  const estaOnline =
+    !comp.suspenso &&
+    (comp.id === usuarioLogado?.id ||
+      (Boolean(comp.online) &&
+        Number(comp.ultimoAcesso || 0) > 0 &&
+        agoraTimestamp - Number(comp.ultimoAcesso) < 120000));
+
+  const posIdx = rankingCalculado.findIndex((r) => r.id === comp.id);
+  const dadosRank = posIdx >= 0 ? rankingCalculado[posIdx] : null;
+  const posicaoTexto = posIdx >= 0 ? `${posIdx + 1}º lugar` : "Sem posição";
+  const pontosTexto = dadosRank ? `${dadosRank.totalPontos} pts` : "0 pts";
+  const telefoneTexto = comp.whatsapp || comp.telefone || "Não informado";
+
+  return (
+    <div
+      key={comp.id || `${nomeExibicao}-${idx}`}
+      className="relative group shrink-0"
+    >
+      <div
+        className={`flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full border text-[11px] font-black cursor-pointer transition ${
+          comp.suspenso
+            ? "bg-rose-950/60 border-rose-500/60 text-rose-200"
+            : comp.id === usuarioLogado?.id
+            ? "bg-emerald-500/20 border-emerald-400 text-emerald-300"
+            : "bg-slate-900 border-slate-700 text-slate-100 hover:border-amber-400/60"
+        }`}
+      >
+        <div className="relative w-5 h-5 shrink-0">
+          {comp.foto ? (
+            <img
+              src={comp.foto}
+              alt={nomeExibicao}
+              className="w-5 h-5 rounded-full object-cover"
+            />
+          ) : (
+            <div className="w-5 h-5 rounded-full bg-slate-800 text-[9px] flex items-center justify-center text-amber-300 font-black">
+              {iniciais}
+            </div>
+          )}
+          {estaOnline && (
+            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-1 ring-slate-950" />
+          )}
+        </div>
+        <span className="whitespace-nowrap">{iniciais}</span>
+      </div>
+
+      {/* Card flutuante ao passar o cursor do mouse */}
+      <div className="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 absolute left-0 top-full mt-2 z-50 w-60 rounded-2xl bg-slate-950/95 border border-slate-700 shadow-2xl p-3 text-left space-y-1.5 backdrop-blur-md">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-black text-white truncate">{nomeExibicao}</span>
+          <span
+            className={`px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase ${
+              comp.suspenso
+                ? "bg-rose-500/20 text-rose-300"
+                : estaOnline
+                ? "bg-emerald-500/20 text-emerald-300"
+                : "bg-slate-800 text-slate-400"
+            }`}
+          >
+            {comp.suspenso ? "Suspenso" : estaOnline ? "Online" : "Offline"}
+          </span>
+        </div>
+
+        <div className="text-[11px] text-amber-300 font-black flex items-center justify-between pt-1 border-t border-slate-800/80">
+          <span>Ranking: {posicaoTexto}</span>
+          <span className="text-emerald-400">{pontosTexto}</span>
+        </div>
+
+        <div className="text-[10px] text-slate-400 space-y-0.5 pt-1 border-t border-slate-800/80">
+          <div>
+            <strong className="text-slate-300">WhatsApp:</strong> {telefoneTexto}
+          </div>
+          {comp.clubeCoracao && (
+            <div>
+              <strong className="text-slate-300">Clube:</strong> {comp.clubeCoracao}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+})}
                       </AreaChart>
                     </ResponsiveContainer>
                   ) : (
