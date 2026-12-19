@@ -2461,11 +2461,6 @@ export default function App() {
                 <span className="px-2 py-0.5 rounded-full badge-10-anos bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[10px] font-black uppercase">
                   10 Anos
                 </span>
-                {divisao === 'PL' && (
-                  <span className="px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200 text-[10px] font-black uppercase">
-                    Modo Teste PL
-                  </span>
-                )}
                 {nuvemAtiva && (
                   <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold flex items-center gap-1">
                     <Cloud className="w-3 h-3" />
