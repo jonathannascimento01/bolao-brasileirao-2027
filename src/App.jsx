@@ -3474,8 +3474,7 @@ export default function App() {
               </div>
             </div>
 
-            {isAdmin && (
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h3 className="text-sm sm:text-base font-black text-white">
@@ -3486,7 +3485,7 @@ export default function App() {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  {isAdmin && (<div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={handleExportarRelatorioImagem}
@@ -3503,7 +3502,7 @@ export default function App() {
                       <FileText className="w-3.5 h-3.5" />
                       Relatório PDF
                     </button>
-                  </div>
+                  </div>)}
                 </div>
 
                 <div className="h-64 w-full min-w-0 bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
@@ -3615,9 +3614,7 @@ export default function App() {
                     </div>
                   )}
                 </div>
-              </div>
-            )}
-          </div>
+              </div></div>
         )}
 
         {abaAtiva === "pontuacao" && isAdmin && (
