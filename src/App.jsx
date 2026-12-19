@@ -973,17 +973,19 @@ export default function App() {
     B: Array.isArray(estadoSalvo?.partidas?.B) && estadoSalvo.partidas.B.length > 0 ? estadoSalvo.partidas.B : PARTIDAS_INICIAIS.B,
     PL: Array.isArray(estadoSalvo?.partidas?.PL) && estadoSalvo.partidas.PL.length > 0 ? estadoSalvo.partidas.PL : PARTIDAS_INICIAIS.PL
   }));
-  const [placaresReais, setPlacaresReais] = useState(() => ({
-    A: estadoSalvo?.placaresReais?.A || {},
-    B: estadoSalvo?.placaresReais?.B || {},
-    PL: estadoSalvo?.placaresReais?.PL || {}
-  }));
-  const [eventosAoVivoPL, setEventosAoVivoPL] = useState(() => estadoSalvo?.eventosAoVivoPL || {});
-  const [palpitesUsuarios, setPalpitesUsuarios] = useState(() => ({
-    A: estadoSalvo?.palpitesUsuarios?.A || {},
-    B: estadoSalvo?.palpitesUsuarios?.B || {},
-    PL: estadoSalvo?.palpitesUsuarios?.PL || {}
-  }));
+  const PLACARES_INICIAIS_PL = {
+  "PL-r16-j1": { mandante: 1, visitante: 4 },
+  "PL-r16-j4": { mandante: 0, visitante: 0 }
+};
+
+const [placaresReais, setPlacaresReais] = useState(() => ({
+  A: estadoSalvo?.placaresReais?.A || {},
+  B: estadoSalvo?.placaresReais?.B || {},
+  PL: {
+    ...PLACARES_INICIAIS_PL,
+    ...(estadoSalvo?.placaresReais?.PL || {})
+  }
+}));
   const [surpresasUsuarios, setSurpresasUsuarios] = useState(() => ({
     A: estadoSalvo?.surpresasUsuarios?.A || {},
     B: estadoSalvo?.surpresasUsuarios?.B || {},
