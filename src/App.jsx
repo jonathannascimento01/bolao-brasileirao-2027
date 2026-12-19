@@ -3627,6 +3627,26 @@ export default function App() {
     </div>
   );
 })}
+                                              {competidoresFiltrados.map((comp, idx) => {
+                          const cores = ["#10b981", "#f59e0b", "#38bdf8", "#f43f5e", "#a855f7", "#eab308"];
+                          const cor = cores[idx % cores.length];
+                          const chave = obterIniciais(comp.nome || comp.login || "CMP");
+                          return (
+                            <Area
+                              key={comp.id || chave}
+                              type="monotone"
+                              dataKey={chave}
+                              name={comp.nome || comp.login}
+                              stroke={cor}
+                              fill={cor}
+                              fillOpacity={0.15}
+                              strokeWidth={2.5}
+                              dot={{ r: 5, strokeWidth: 2, fill: cor }}
+                              activeDot={{ r: 7 }}
+                              isAnimationActive={false}
+                            />
+                          );
+                        })}
                       </AreaChart>
                     </ResponsiveContainer>
                   ) : (
