@@ -2607,26 +2607,36 @@ export default function App() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                {(partidas?.PL || []).map((jogo) => {
-                  const chave = jogo.chave || `${jogo.rodada || 1}_${jogo.id}`;
-                  const real = placaresReais?.PL?.[jogo.id] || placaresReais?.PL?.[chave] || {};
-                  const palpite =
-                    palpitesUsuarios?.PL?.[usuarioLogado?.id]?.[chave] ||
-                    palpitesUsuarios?.PL?.[chave] ||
-                    palpitesUsuarios?.PL?.[jogo.id] ||
-                    {};
-                  const evento = eventosAoVivoPL?.[jogo.id] || eventosAoVivoPL?.[chave] || {};
-                  const gols = Array.isArray(evento.gols) ? evento.gols : [];
+               {(Array.isArray(partidas?.PL) ? partidas.PL : []).map((jogo) => {
+  const rodadaNum = jogo?.rodada || rodadaAtivaReal || 1;
+  const chave = jogo?.chave || `${rodadaNum}_${jogo?.id}`;
+  const clubeCasa = mapaClubesGeral?.[jogo?.mandanteId] || mapaClubesGeral?.[jogo?.mandante] || null;
+  const clubeFora = mapaClubesGeral?.[jogo?.visitanteId] || mapaClubesGeral?.[jogo?.visitante] || null;
+  const nomeCasa = jogo?.mandanteNome || clubeCasa?.nome || jogo?.mandante || 'Casa';
+  const nomeFora = jogo?.visitanteNome || clubeFora?.nome || jogo?.visitante || 'Fora';
 
-                  return (
-                    <div
-                      key={jogo.id || chave}
-                      className="rounded-xl border border-slate-800 bg-slate-900/85 p-3 space-y-2"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs sm:text-sm font-black text-white truncate">
-                          {jogo.mandanteNome || jogo.mandante}
-                        </span>
+  const real = placaresReais?.PL?.[chave] || placaresReais?.PL?.[jogo?.id] || {};
+  const evento = eventosAoVivoPL?.[chave] || eventosAoVivoPL?.[jogo?.id] || {};
+  const gols = Array.isArray(evento?.gols) ? evento.gols : [];
+
+  const mapaPL = palpitesUsuarios?.PL || {};
+  const compId = usuarioLogado?.id || usuarioLogado?.login || usuarioLogado?.nome;
+  const palpite =
+    mapaPL?.[compId]?.[chave] ||
+    mapaPL?.[compId]?.[jogo?.id] ||
+    mapaPL?.[chave] ||
+    mapaPL?.[jogo?.id] ||
+    {};
+
+  return (
+    <div
+      key={jogo?.id || chave}
+      className="rounded-xl border border-slate-800 bg-slate-900/85 p-3 space-y-2"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs sm:text-sm font-black text-white truncate">
+          {nomeCasa}
+        </span>
                         <div className="flex flex-col items-center shrink-0">
                           <span className="text-sm sm:text-base font-black text-amber-300 tabular-nums">
                             {(real.mandante ?? '-')} x {(real.visitante ?? '-')}
