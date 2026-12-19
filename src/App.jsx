@@ -2522,16 +2522,50 @@ export default function App() {
           </div>
         </div>
 
-        <div className="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto">
+                <div className="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto min-h-[36px]">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
-            Competidores ({competidores.length}):
+            Competidores ({competidoresValidos.length}):
           </span>
-          <div className="flex items-center gap-2 shrink-0">
-            {competidores.filter(Boolean).map((comp) => {
-              /* ... */
+          <div className="flex items-center gap-2 flex-nowrap shrink-0">
+            {competidoresValidos.map((comp, idx) => {
+              const nomeExibicao = comp.nome || comp.login || "Competidor";
+              const iniciais = obterIniciais(nomeExibicao);
+              const estaOnline =
+                !comp.suspenso &&
+                (comp.id === usuarioLogado?.id ||
+                  (Boolean(comp.online) &&
+                    Number(comp.ultimoAcesso || 0) > 0 &&
+                    agoraTimestamp - Number(comp.ultimoAcesso) < 120000));
+
               return (
-                <div key={comp.id || comp.nome} className="relative group flex items-center gap-1 shrink-0">
-                  {/* ... */}
+                <div
+                  key={comp.id || `${nomeExibicao}-${idx}`}
+                  title={nomeExibicao}
+                  className={`flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full border text-[11px] font-black shrink-0 ${
+                    comp.suspenso
+                      ? "bg-rose-950/60 border-rose-500/60 text-rose-200"
+                      : comp.id === usuarioLogado?.id
+                      ? "bg-emerald-500/20 border-emerald-400 text-emerald-300"
+                      : "bg-slate-900 border-slate-700 text-slate-100"
+                  }`}
+                >
+                  <div className="relative w-5 h-5 shrink-0">
+                    {comp.foto ? (
+                      <img
+                        src={comp.foto}
+                        alt={nomeExibicao}
+                        className="w-5 h-5 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-5 h-5 rounded-full bg-slate-800 text-[9px] flex items-center justify-center text-amber-300 font-black">
+                        {iniciais}
+                      </div>
+                    )}
+                    {estaOnline && (
+                      <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-1 ring-slate-950" />
+                    )}
+                  </div>
+                  <span className="whitespace-nowrap">{iniciais}</span>
                 </div>
               );
             })}
