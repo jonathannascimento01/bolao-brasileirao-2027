@@ -455,6 +455,17 @@ function formatarCelular(valor) {
   return `(${nums.slice(0, 2)}) ${nums.slice(2, 7)}-${nums.slice(7)}`;
 }
 
+function jogoPL16Travado(jogo, agoraTimestamp) {
+  if (!jogo?.id) return false;
+  if (["PL-r16-j1", "PL-r16-j2", "PL-r16-j3", "PL-r16-j4", "PL-r16-j5"].includes(jogo.id)) {
+    return true;
+  }
+  if (!jogo?.data || !jogo?.hora) return false;
+  const dt = new Date(`${jogo.data}T${jogo.hora}:00-03:00`).getTime();
+  if (Number.isNaN(dt)) return false;
+  return agoraTimestamp >= dt - 5 * 60 * 1000;
+}
+
 function verificarPrazoRodadaCBF(partidasDivisao, numeroRodada, agoraTimestamp) {
   // Exceção temporária: Premier League Rodada 16 libera jogos de 20/12 (até 10:55) e 21/12 (até 16:55)
   const ehPLR16 = (partidasDivisao || []).some((p) => String(p?.id || "").startsWith("PL-r16-")) && Number(numeroRodada) === 16;
@@ -1556,7 +1567,7 @@ export default function App() {
 
   const atualizarPalpiteUsuario = (jogoId, lado, valor) => {
     if (!usuarioLogado) return;
-    if (statusPrazoRodadaAtual.travado) {
+    if (divisao === "PL" && Number(rodadaSelecionada) === 16 ? jogoPL16Travado(partidas[divisao]?.find((j) => j.id === jogoId), agoraTimestamp) : statusPrazoRodadaAtual.travado) {
       exibirToast(
         "Prazo encerrado! As apostas foram travadas 5 minutos antes da 1ª partida da rodada."
       );
