@@ -4429,16 +4429,7 @@ export default function App() {
                 </p>
               </div>
 
-              {isAdmin ? (
-                <button
-                  type="button"
-                  onClick={concluirESalvarRegra}
-                  className="flex items-center gap-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-3.5 py-2 transition cursor-pointer shadow-lg"
-                >
-                  <Settings className="w-3.5 h-3.5" />
-                  Concluir
-                </button>
-              ) : (
+              {isAdmin ? null : (
                 <span className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-bold text-slate-400">
                   Somente Visualização
                 </span>
@@ -4692,16 +4683,20 @@ export default function App() {
                   </button>
                 </div>
               )}
-              <p>
+              <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                <p>
                 - <strong>Apostas Surpresa:</strong> 4 primeiros (G4) + 4 rebaixados (Z4) + Artilheiro. Cada acerto no
                 alvo vale <strong>{regras.surpresaAlvo} pontos</strong>; acerto aleatório no G4/Z4 vale{" "}
                 <strong>{regras.surpresaAleatorio} pontos</strong>. Somados ao Ranking apenas após o término do turno.
               </p>
-              <p>
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                <p>
                 - <strong>Desempate Oficial:</strong> Maior quantidade de <strong>Placar Exato</strong>, seguido de{" "}
                 <strong>Casadinhas</strong>, Placar Certo e Gol Certo. Persistindo empate total ao final do campeonato, a
                 premiação é somada e dividida entre os empatados.
               </p>
+              </div>
             </div>
           </div>
         )}
