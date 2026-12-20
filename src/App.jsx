@@ -4425,7 +4425,7 @@ export default function App() {
         onClick={() => {
           setSecaoRegraEdicao("regras");
           setMenuEditarRegrasAberto(false);
-          setEditandoRegrasAdm((e) => !e)
+          setEditandoRegrasAdm(true)
         }}
         className="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-100 hover:bg-slate-800 transition cursor-pointer"
       >
@@ -4436,7 +4436,7 @@ export default function App() {
         onClick={() => {
           setSecaoRegraEdicao("pontuacao");
           setMenuEditarRegrasAberto(false);
-          setEditandoRegrasAdm((e) => !e)
+          setEditandoRegrasAdm(true)
         }}
         className="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-100 hover:bg-slate-800 transition cursor-pointer"
       >
@@ -4447,7 +4447,7 @@ export default function App() {
         onClick={() => {
           setSecaoRegraEdicao("surpresas_desempate");
           setMenuEditarRegrasAberto(false);
-          setEditandoRegrasAdm((e) => !e)
+          setEditandoRegrasAdm(true)
         }}
         className="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-100 hover:bg-slate-800 transition cursor-pointer"
       >
@@ -4475,7 +4475,7 @@ export default function App() {
                       <strong className="text-amber-300">• </strong>
                       {item}
                     </p>
-                    {isAdmin && editandoRegrasAdm && (
+                    {isAdmin && editandoRegrasAdm && secaoRegraEdicao === "regras" && (
                       <button
                         type="button"
                         onClick={() =>
@@ -4492,7 +4492,7 @@ export default function App() {
                   </div>
                 ))}
 
-                {isAdmin && editandoRegrasAdm && (
+                {isAdmin && editandoRegrasAdm && secaoRegraEdicao === "regras" && (
                   <div className="flex gap-2 pt-2">
                     <input
                       type="text"
@@ -4524,6 +4524,54 @@ export default function App() {
               <h3 className="text-xs font-black uppercase tracking-wider text-amber-400">
                 Tabela Oficial de Pontuação
               </h3>
+              {(regras.pontuacaoExtra || []).length > 0 && (
+                <div className="space-y-1.5 pt-1">
+                  {(regras.pontuacaoExtra || []).map((item, idx) => (
+                    <div key={idx} className="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                      <p className="text-xs text-slate-200 leading-relaxed">{item}</p>
+                      {isAdmin && editandoRegrasAdm && secaoRegraEdicao === "pontuacao" && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setRegras((prev) => ({
+                              ...prev,
+                              pontuacaoExtra: (prev.pontuacaoExtra || []).filter((_, i) => i !== idx)
+                            }))
+                          }
+                          className="text-[10px] font-bold text-rose-400 hover:text-rose-300 shrink-0 cursor-pointer"
+                        >
+                          Remover
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+              {isAdmin && editandoRegrasAdm && secaoRegraEdicao === "pontuacao" && (
+                <div className="flex gap-2 pt-2">
+                  <input
+                    type="text"
+                    value={novaClausulaRegra}
+                    onChange={(e) => setNovaClausulaRegra(e.target.value)}
+                    placeholder="Adicionar nova regra de pontuação..."
+                    className="flex-1 bg-slate-950 border border-amber-500/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!novaClausulaRegra.trim()) return;
+                      setRegras((prev) => ({
+                        ...prev,
+                        pontuacaoExtra: [...(prev.pontuacaoExtra || []), novaClausulaRegra.trim()]
+                      }));
+                      setNovaClausulaRegra("");
+                    }}
+                    className="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs cursor-pointer"
+                  >
+                    Adicionar
+                  </button>
+                </div>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
                   <strong className="text-emerald-400">Placar Exato — {regras.placarExato} pontos:</strong> Cravou o
@@ -4558,6 +4606,54 @@ export default function App() {
               <h3 className="text-xs font-black uppercase tracking-wider text-purple-400">
                 Apostas Surpresa & Critérios de Desempate
               </h3>
+              {(regras.surpresasDesempateExtra || []).length > 0 && (
+                <div className="space-y-1.5 pt-1">
+                  {(regras.surpresasDesempateExtra || []).map((item, idx) => (
+                    <div key={idx} className="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                      <p className="text-xs text-slate-200 leading-relaxed">{item}</p>
+                      {isAdmin && editandoRegrasAdm && secaoRegraEdicao === "surpresas_desempate" && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setRegras((prev) => ({
+                              ...prev,
+                              surpresasDesempateExtra: (prev.surpresasDesempateExtra || []).filter((_, i) => i !== idx)
+                            }))
+                          }
+                          className="text-[10px] font-bold text-rose-400 hover:text-rose-300 shrink-0 cursor-pointer"
+                        >
+                          Remover
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+              {isAdmin && editandoRegrasAdm && secaoRegraEdicao === "surpresas_desempate" && (
+                <div className="flex gap-2 pt-2">
+                  <input
+                    type="text"
+                    value={novaClausulaRegra}
+                    onChange={(e) => setNovaClausulaRegra(e.target.value)}
+                    placeholder="Adicionar regra em Apostas Surpresa / Desempate..."
+                    className="flex-1 bg-slate-950 border border-purple-500/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!novaClausulaRegra.trim()) return;
+                      setRegras((prev) => ({
+                        ...prev,
+                        surpresasDesempateExtra: [...(prev.surpresasDesempateExtra || []), novaClausulaRegra.trim()]
+                      }));
+                      setNovaClausulaRegra("");
+                    }}
+                    className="px-3 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-black text-xs cursor-pointer"
+                  >
+                    Adicionar
+                  </button>
+                </div>
+              )}
               <p>
                 - <strong>Apostas Surpresa:</strong> 4 primeiros (G4) + 4 rebaixados (Z4) + Artilheiro. Cada acerto no
                 alvo vale <strong>{regras.surpresaAlvo} pontos</strong>; acerto aleatório no G4/Z4 vale{" "}
