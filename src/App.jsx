@@ -1006,6 +1006,7 @@ export default function App() {
 
   const [abaAtiva, setAbaAtiva] = useState("partidas");
   const [divisao, setDivisao] = useState("A");
+  const [perfilAbertoId, setPerfilAbertoId] = useState(null);
   const [filtroHistCompetidor, setFiltroHistCompetidor] = useState("TODOS");
   const [filtroHistRodada, setFiltroHistRodada] = useState("ATUAL");
 
@@ -2803,6 +2804,11 @@ export default function App() {
       className="relative group shrink-0"
     >
       <div
+        onClick={(e) => {
+          e.stopPropagation();
+          const chaveComp = comp.id || `${nomeExibicao}-${idx}`;
+          setPerfilAbertoId((atual) => (atual === chaveComp ? null : chaveComp));
+        }}
         className={`flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full border text-[11px] font-black cursor-pointer transition ${
           comp.suspenso
             ? "bg-rose-950/60 border-rose-500/60 text-rose-200"
@@ -2831,7 +2837,7 @@ export default function App() {
       </div>
 
       {/* Card flutuante ao passar o cursor do mouse */}
-      <div className="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 absolute left-0 top-full mt-2 z-50 w-60 rounded-2xl bg-slate-950/95 border border-slate-700 shadow-2xl p-3 text-left space-y-1.5 backdrop-blur-md">
+      <div onClick={(e) => { e.stopPropagation(); setPerfilAbertoId(null); }} className={`transition-all duration-150 absolute left-0 top-full mt-2 z-50 w-60 rounded-2xl bg-slate-950/95 border border-slate-700 shadow-2xl p-3 text-left space-y-1.5 backdrop-blur-md ${perfilAbertoId === (comp.id || `${nomeExibicao}-${idx}`) ? "opacity-100 visible pointer-events-auto" : "pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible"}`}>
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-black text-white truncate">{nomeExibicao}</span>
           <span
@@ -3778,6 +3784,11 @@ export default function App() {
       className="relative group shrink-0"
     >
       <div
+        onClick={(e) => {
+          e.stopPropagation();
+          const chaveComp = comp.id || `${nomeExibicao}-${idx}`;
+          setPerfilAbertoId((atual) => (atual === chaveComp ? null : chaveComp));
+        }}
         className={`flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full border text-[11px] font-black cursor-pointer transition ${
           comp.suspenso
             ? "bg-rose-950/60 border-rose-500/60 text-rose-200"
@@ -3806,7 +3817,7 @@ export default function App() {
       </div>
 
       {/* Card flutuante ao passar o cursor do mouse */}
-      <div className="pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 absolute left-0 top-full mt-2 z-50 w-60 rounded-2xl bg-slate-950/95 border border-slate-700 shadow-2xl p-3 text-left space-y-1.5 backdrop-blur-md">
+      <div onClick={(e) => { e.stopPropagation(); setPerfilAbertoId(null); }} className={`transition-all duration-150 absolute left-0 top-full mt-2 z-50 w-60 rounded-2xl bg-slate-950/95 border border-slate-700 shadow-2xl p-3 text-left space-y-1.5 backdrop-blur-md ${perfilAbertoId === (comp.id || `${nomeExibicao}-${idx}`) ? "opacity-100 visible pointer-events-auto" : "pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible"}`}>
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-black text-white truncate">{nomeExibicao}</span>
           <span
