@@ -4521,9 +4521,27 @@ export default function App() {
             </div>
 
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 text-xs text-slate-200">
-              <h3 className="text-xs font-black uppercase tracking-wider text-amber-400">
-                Tabela Oficial de Pontuação
-              </h3>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xs font-black uppercase tracking-wider text-amber-400">
+                  Tabela Oficial de Pontuação
+                </h3>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (editandoRegrasAdm && secaoRegraEdicao === "pontuacao") {
+                        setEditandoRegrasAdm(false);
+                      } else {
+                        setSecaoRegraEdicao("pontuacao");
+                        setEditandoRegrasAdm(true);
+                      }
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-300 text-[10px] font-black cursor-pointer transition"
+                  >
+                    {editandoRegrasAdm && secaoRegraEdicao === "pontuacao" ? "Concluir" : "Editar"}
+                  </button>
+                )}
+              </div>
               {(regras.pontuacaoExtra || []).length > 0 && (
                 <div className="space-y-1.5 pt-1">
                   {(regras.pontuacaoExtra || []).map((item, idx) => (
