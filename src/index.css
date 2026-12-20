@@ -164,13 +164,19 @@ body[class*="theme-"] #root {
 
 .esteira-competidores-wrapper {
   overflow-x: auto;
-  overflow-y: visible;
+  overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
 }
 
 .esteira-competidores-wrapper::-webkit-scrollbar {
-  display: none;
+  height: 4px;
+}
+
+.esteira-competidores-wrapper::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
 }
 
 .esteira-competidores-track {
@@ -179,6 +185,7 @@ body[class*="theme-"] #root {
   gap: 0.5rem;
   width: max-content;
   animation: none;
+  padding-bottom: 2px;
 }
 
 .esteira-competidores-wrapper:hover .esteira-competidores-track,

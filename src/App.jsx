@@ -2781,7 +2781,14 @@ export default function App() {
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0 z-10 pr-1">
             Competidores ({competidoresFiltrados.length}):
           </span>
-          <div className="esteira-competidores-wrapper relative flex-1 overflow-x-auto scroll-smooth">
+          <div
+            onWheel={(e) => {
+              if (e.deltaY !== 0) {
+                e.currentTarget.scrollLeft += e.deltaY;
+              }
+            }}
+            className="esteira-competidores-wrapper relative flex-1 overflow-x-auto scroll-smooth cursor-grab active:cursor-grabbing"
+          >
             <div className={`esteira-competidores-track ${perfilAbertoId ? "pausada" : ""}`}>
             {competidoresFiltrados.map((comp, idx) => {
   const nomeExibicao = comp.nome || comp.login || "Competidor";
@@ -2838,7 +2845,18 @@ export default function App() {
       </div>
 
       {/* Card flutuante ao passar o cursor do mouse */}
-      <div onClick={(e) => { e.stopPropagation(); setPerfilAbertoId(null); }} className={`transition-all duration-150 absolute left-0 top-full mt-2 z-50 w-60 rounded-2xl bg-slate-950/95 border border-slate-700 shadow-2xl p-3 text-left space-y-1.5 backdrop-blur-md ${perfilAbertoId === (comp.id || `${nomeExibicao}-${idx}`) ? "opacity-100 visible pointer-events-auto" : "pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible"}`}>
+      {perfilAbertoId === (comp.id || `${nomeExibicao}-${idx}`) && (
+        <div
+          onClick={(e) => {
+            e.stopPropagation();
+            setPerfilAbertoId(null);
+          }}
+          className="fixed inset-0 z-[9999] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xs rounded-2xl bg-slate-950 border border-slate-700 shadow-2xl p-4 text-left space-y-2"
+          >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-black text-white truncate">{nomeExibicao}</span>
           <span
@@ -2870,7 +2888,7 @@ export default function App() {
           )}
         </div>
       </div>
-    </div>
+      </div>)}</div>
   );
 })}
           </div>
@@ -3819,7 +3837,18 @@ export default function App() {
       </div>
 
       {/* Card flutuante ao passar o cursor do mouse */}
-      <div onClick={(e) => { e.stopPropagation(); setPerfilAbertoId(null); }} className={`transition-all duration-150 absolute left-0 top-full mt-2 z-50 w-60 rounded-2xl bg-slate-950/95 border border-slate-700 shadow-2xl p-3 text-left space-y-1.5 backdrop-blur-md ${perfilAbertoId === (comp.id || `${nomeExibicao}-${idx}`) ? "opacity-100 visible pointer-events-auto" : "pointer-events-none opacity-0 invisible group-hover:opacity-100 group-hover:visible"}`}>
+      {perfilAbertoId === (comp.id || `${nomeExibicao}-${idx}`) && (
+        <div
+          onClick={(e) => {
+            e.stopPropagation();
+            setPerfilAbertoId(null);
+          }}
+          className="fixed inset-0 z-[9999] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xs rounded-2xl bg-slate-950 border border-slate-700 shadow-2xl p-4 text-left space-y-2"
+          >
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-black text-white truncate">{nomeExibicao}</span>
           <span
@@ -3851,7 +3880,7 @@ export default function App() {
           )}
         </div>
       </div>
-    </div>
+      </div>)}</div>
   );
 })}
                                               {competidoresFiltrados.map((comp, idx) => {
