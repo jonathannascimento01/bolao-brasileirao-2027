@@ -162,12 +162,23 @@ body[class*="theme-"] #root {
   }
 }
 
+.esteira-competidores-wrapper {
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.esteira-competidores-wrapper::-webkit-scrollbar {
+  display: none;
+}
+
 .esteira-competidores-track {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   width: max-content;
-  animation: esteiraCompetidores 18s linear infinite;
+  animation: none;
 }
 
 .esteira-competidores-wrapper:hover .esteira-competidores-track,

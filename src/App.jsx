@@ -2781,7 +2781,7 @@ export default function App() {
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0 z-10 pr-1">
             Competidores ({competidoresFiltrados.length}):
           </span>
-          <div className="esteira-competidores-wrapper relative flex-1 overflow-x-clip">
+          <div className="esteira-competidores-wrapper relative flex-1 overflow-x-auto scroll-smooth">
             <div className={`esteira-competidores-track ${perfilAbertoId ? "pausada" : ""}`}>
             {competidoresFiltrados.map((comp, idx) => {
   const nomeExibicao = comp.nome || comp.login || "Competidor";
