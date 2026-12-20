@@ -1007,6 +1007,8 @@ export default function App() {
   const [abaAtiva, setAbaAtiva] = useState("partidas");
   const [divisao, setDivisao] = useState("A");
   const [perfilAbertoId, setPerfilAbertoId] = useState(null);
+  const [menuEditarRegrasAberto, setMenuEditarRegrasAberto] = useState(false);
+  const [secaoRegraEdicao, setSecaoRegraEdicao] = useState("regras");
   const [filtroHistCompetidor, setFiltroHistCompetidor] = useState("TODOS");
   const [filtroHistRodada, setFiltroHistRodada] = useState("ATUAL");
 
@@ -4404,14 +4406,56 @@ export default function App() {
               </div>
 
               {isAdmin ? (
-                <button
+                <div className="relative">
+  <button
                   type="button"
-                  onClick={() => setEditandoRegrasAdm((e) => !e)}
+                  onClick={() => setMenuEditarRegrasAberto((prev) => !prev)}
                   className="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-1.5"
                 >
                   <Settings className="w-3.5 h-3.5" />
                   {editandoRegrasAdm ? "Concluir Edição" : "Editar Regras (ADM)"}
                 </button>
+  {menuEditarRegrasAberto && (
+    <div
+      className="absolute right-0 top-full mt-2 z-50 w-72 rounded-2xl bg-slate-950 border border-slate-700 shadow-2xl p-1.5 space-y-1"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <button
+        type="button"
+        onClick={() => {
+          setSecaoRegraEdicao("regras");
+          setMenuEditarRegrasAberto(false);
+          setEditandoRegrasAdm((e) => !e)
+        }}
+        className="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-100 hover:bg-slate-800 transition cursor-pointer"
+      >
+        Regras
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setSecaoRegraEdicao("pontuacao");
+          setMenuEditarRegrasAberto(false);
+          setEditandoRegrasAdm((e) => !e)
+        }}
+        className="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-100 hover:bg-slate-800 transition cursor-pointer"
+      >
+        Tabela Oficial de Pontuação
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          setSecaoRegraEdicao("surpresas_desempate");
+          setMenuEditarRegrasAberto(false);
+          setEditandoRegrasAdm((e) => !e)
+        }}
+        className="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-100 hover:bg-slate-800 transition cursor-pointer"
+      >
+        Apostas Surpresa &amp; Critérios de Desempate
+      </button>
+    </div>
+  )}
+</div>
               ) : (
                 <span className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-bold text-slate-400">
                   Somente Visualização
