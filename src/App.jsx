@@ -2857,8 +2857,25 @@ export default function App() {
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-xs rounded-2xl bg-slate-950 border border-slate-700 shadow-2xl p-4 text-left space-y-2"
           >
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-black text-white truncate">{nomeExibicao}</span>
+        <div className="flex items-center gap-3">
+          <div className="relative w-12 h-12 shrink-0">
+            {comp.foto ? (
+              <img
+                src={comp.foto}
+                alt={nomeExibicao}
+                className="w-12 h-12 rounded-full object-cover ring-2 ring-amber-400/50"
+              />
+            ) : (
+              <div className="w-12 h-12 rounded-full bg-slate-800 border border-slate-700 text-sm flex items-center justify-center text-amber-300 font-black">
+                {iniciais}
+              </div>
+            )}
+            {estaOnline && (
+              <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-slate-950" />
+            )}
+          </div>
+          <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
+          <span className="text-sm font-black text-white truncate">{nomeExibicao}</span>
           <span
             className={`px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase ${
               comp.suspenso
@@ -2870,6 +2887,7 @@ export default function App() {
           >
             {comp.suspenso ? "Suspenso" : estaOnline ? "Online" : "Offline"}
           </span>
+          </div>
         </div>
 
         <div className="text-[11px] text-amber-300 font-black flex items-center justify-between pt-1 border-t border-slate-800/80">
@@ -3849,8 +3867,25 @@ export default function App() {
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-xs rounded-2xl bg-slate-950 border border-slate-700 shadow-2xl p-4 text-left space-y-2"
           >
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-black text-white truncate">{nomeExibicao}</span>
+        <div className="flex items-center gap-3">
+          <div className="relative w-12 h-12 shrink-0">
+            {comp.foto ? (
+              <img
+                src={comp.foto}
+                alt={nomeExibicao}
+                className="w-12 h-12 rounded-full object-cover ring-2 ring-amber-400/50"
+              />
+            ) : (
+              <div className="w-12 h-12 rounded-full bg-slate-800 border border-slate-700 text-sm flex items-center justify-center text-amber-300 font-black">
+                {iniciais}
+              </div>
+            )}
+            {estaOnline && (
+              <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-slate-950" />
+            )}
+          </div>
+          <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
+          <span className="text-sm font-black text-white truncate">{nomeExibicao}</span>
           <span
             className={`px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase ${
               comp.suspenso
@@ -3862,6 +3897,7 @@ export default function App() {
           >
             {comp.suspenso ? "Suspenso" : estaOnline ? "Online" : "Offline"}
           </span>
+          </div>
         </div>
 
         <div className="text-[11px] text-amber-300 font-black flex items-center justify-between pt-1 border-t border-slate-800/80">
