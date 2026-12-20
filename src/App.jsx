@@ -4623,9 +4623,27 @@ export default function App() {
             </div>
 
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2.5 text-xs text-slate-200">
-              <h3 className="text-xs font-black uppercase tracking-wider text-purple-400">
-                Apostas Surpresa & Critérios de Desempate
-              </h3>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xs font-black uppercase tracking-wider text-purple-400">
+                  Apostas Surpresa & Critérios de Desempate
+                </h3>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (editandoRegrasAdm && secaoRegraEdicao === "surpresas_desempate") {
+                        concluirESalvarRegra();
+                      } else {
+                        setSecaoRegraEdicao("surpresas_desempate");
+                        setEditandoRegrasAdm(true);
+                      }
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/40 text-purple-300 text-[10px] font-black cursor-pointer transition"
+                  >
+                    {editandoRegrasAdm && secaoRegraEdicao === "surpresas_desempate" ? "Concluir" : "Editar"}
+                  </button>
+                )}
+              </div>
               {(regras.surpresasDesempateExtra || []).length > 0 && (
                 <div className="space-y-1.5 pt-1">
                   {(regras.surpresasDesempateExtra || []).map((item, idx) => (
