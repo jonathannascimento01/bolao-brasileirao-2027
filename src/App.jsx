@@ -1094,6 +1094,30 @@ export default function App() {
   const [editandoRegrasAdm, setEditandoRegrasAdm] = useState(false);
   const [novaClausulaRegra, setNovaClausulaRegra] = useState("");
 
+  const concluirESalvarRegra = () => {
+    const texto = novaClausulaRegra.trim();
+    if (texto) {
+      if (secaoRegraEdicao === "pontuacao") {
+        setRegras((prev) => ({
+          ...prev,
+          pontuacaoExtra: [...(prev.pontuacaoExtra || []), texto]
+        }));
+      } else if (secaoRegraEdicao === "surpresas_desempate") {
+        setRegras((prev) => ({
+          ...prev,
+          surpresasDesempateExtra: [...(prev.surpresasDesempateExtra || []), texto]
+        }));
+      } else {
+        setRegras((prev) => ({
+          ...prev,
+          regulamentoExtra: [...(prev.regulamentoExtra || []), texto]
+        }));
+      }
+      setNovaClausulaRegra("");
+    }
+    setEditandoRegrasAdm(false);
+  };
+
   const normalizarTexto = (txt = "") =>
     txt
       .toString()
@@ -4530,7 +4554,7 @@ export default function App() {
                     type="button"
                     onClick={() => {
                       if (editandoRegrasAdm && secaoRegraEdicao === "pontuacao") {
-                        setEditandoRegrasAdm(false);
+                        concluirESalvarRegra();
                       } else {
                         setSecaoRegraEdicao("pontuacao");
                         setEditandoRegrasAdm(true);
