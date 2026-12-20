@@ -4430,56 +4430,14 @@ export default function App() {
               </div>
 
               {isAdmin ? (
-                <div className="relative">
-  <button
+                <button
                   type="button"
-                  onClick={() => (editandoRegrasAdm ? concluirESalvarRegra() : setMenuEditarRegrasAberto((prev) => !prev))}
-                  className="px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-1.5"
+                  onClick={concluirESalvarRegra}
+                  className="flex items-center gap-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-3.5 py-2 transition cursor-pointer shadow-lg"
                 >
                   <Settings className="w-3.5 h-3.5" />
-                  {editandoRegrasAdm ? "Concluir Edição" : "Editar Regras (ADM)"}
+                  Concluir
                 </button>
-  {menuEditarRegrasAberto && (
-    <div
-      className="absolute right-0 top-full mt-2 z-50 w-72 rounded-2xl bg-slate-950 border border-slate-700 shadow-2xl p-1.5 space-y-1"
-      onClick={(e) => e.stopPropagation()}
-    >
-      <button
-        type="button"
-        onClick={() => {
-          setSecaoRegraEdicao("regras");
-          setMenuEditarRegrasAberto(false);
-          setEditandoRegrasAdm(true)
-        }}
-        className="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-100 hover:bg-slate-800 transition cursor-pointer"
-      >
-        Regras
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          setSecaoRegraEdicao("pontuacao");
-          setMenuEditarRegrasAberto(false);
-          setEditandoRegrasAdm(true)
-        }}
-        className="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-100 hover:bg-slate-800 transition cursor-pointer"
-      >
-        Tabela Oficial de Pontuação
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          setSecaoRegraEdicao("surpresas_desempate");
-          setMenuEditarRegrasAberto(false);
-          setEditandoRegrasAdm(true)
-        }}
-        className="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-slate-100 hover:bg-slate-800 transition cursor-pointer"
-      >
-        Apostas Surpresa &amp; Critérios de Desempate
-      </button>
-    </div>
-  )}
-</div>
               ) : (
                 <span className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-bold text-slate-400">
                   Somente Visualização
@@ -4488,7 +4446,27 @@ export default function App() {
             </div>
 
             <div className="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 space-y-3 text-xs sm:text-sm text-slate-200">
-              <h3 className="text-xs font-black uppercase tracking-wider text-emerald-400">Regras</h3>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xs font-black uppercase tracking-wider text-emerald-400">
+                  Regras
+                </h3>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (editandoRegrasAdm && secaoRegraEdicao === "regras") {
+                        concluirESalvarRegra();
+                      } else {
+                        setSecaoRegraEdicao("regras");
+                        setEditandoRegrasAdm(true);
+                      }
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-[10px] font-black cursor-pointer transition"
+                  >
+                    {editandoRegrasAdm && secaoRegraEdicao === "regras" ? "Concluir" : "Editar"}
+                  </button>
+                )}
+              </div>
               <div className="space-y-2.5">
                 {(regras.regulamentoExtra || []).map((item, idx) => (
                   <div
