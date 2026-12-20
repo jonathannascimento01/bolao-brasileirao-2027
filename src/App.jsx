@@ -2777,11 +2777,12 @@ export default function App() {
           </div>
         </div>
 
-        <div className="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 overflow-visible flex-wrap min-h-[36px]">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
+                <div className="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-2 min-h-[36px]">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0 z-10 pr-1">
             Competidores ({competidoresFiltrados.length}):
           </span>
-          <div className="flex items-center gap-2 flex-nowrap shrink-0">
+          <div className="esteira-competidores-wrapper relative flex-1 overflow-x-clip">
+            <div className={`esteira-competidores-track ${perfilAbertoId ? "pausada" : ""}`}>
             {competidoresFiltrados.map((comp, idx) => {
   const nomeExibicao = comp.nome || comp.login || "Competidor";
   const iniciais = obterIniciais(nomeExibicao);
@@ -2874,6 +2875,7 @@ export default function App() {
 })}
           </div>
         </div>
+          </div>
       </header>
 
       <main className="max-w-5xl mx-auto px-3 sm:px-6 pt-4 space-y-4">

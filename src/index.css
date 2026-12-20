@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 /* Efeito Shimmer Metálico no badge 10 ANOS */
 @keyframes shimmer {
@@ -151,4 +151,26 @@ body[class*="theme-"]::before {
 body[class*="theme-"] #root {
   position: relative;
   z-index: 1;
+}
+
+@keyframes esteiraCompetidores {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.esteira-competidores-track {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: max-content;
+  animation: esteiraCompetidores 18s linear infinite;
+}
+
+.esteira-competidores-wrapper:hover .esteira-competidores-track,
+.esteira-competidores-track.pausada {
+  animation-play-state: paused;
 }
