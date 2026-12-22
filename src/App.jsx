@@ -1158,7 +1158,7 @@ export default function App() {
         const dadosRemotos = await buscarEstadoSupabase();
         if (!ativo) return;
         setNuvemAtiva(true);
-        if (dadosRemotos) { sincronizouNuvemRef.current = true; }
+        if (typeof dadosRemotos !== "undefined" && dadosRemotos) { sincronizouNuvemRef.current = true; }
 
         if (dadosRemotos && typeof dadosRemotos === "object" && Object.keys(dadosRemotos).length > 0) {
           const listaRemota =
@@ -1279,7 +1279,7 @@ export default function App() {
       })
         .then((ok) => {
           if (ok) setNuvemAtiva(true);
-        if (dadosRemotos) { sincronizouNuvemRef.current = true; }
+        if (typeof dadosRemotos !== "undefined" && dadosRemotos) { sincronizouNuvemRef.current = true; }
         })
         .catch((err) => console.error("Erro ao sincronizar Supabase:", err));
     }, 800);
@@ -1538,7 +1538,7 @@ export default function App() {
       const salvou = await salvarEstadoSupabase(payloadCompleto);
       if (salvou) {
         setNuvemAtiva(true);
-        if (dadosRemotos) { sincronizouNuvemRef.current = true; }
+        if (typeof dadosRemotos !== "undefined" && dadosRemotos) { sincronizouNuvemRef.current = true; }
         sincronizouNuvemRef.current = true;
       }
     }
@@ -2969,7 +2969,7 @@ export default function App() {
                   <div className="text-xs sm:text-sm font-black flex items-center gap-2 flex-wrap">
                     <span>
                       {statusPrazoRodadaAtual.travado
-                        ? ((partidas || []).filter((p) => p.divisao === divisao && Number(p.rodada) === Number(rodadaAtivaReal)).length > 0 && (partidas || []).filter((p) => p.divisao === divisao && Number(p.rodada) === Number(rodadaAtivaReal)).every((p) => p.status === "ENCERRADO" || p.encerrado) ? `Rodada ${rodadaAtivaReal} Encerrada` : `Rodada ${rodadaAtivaReal} TRAVADA pelo Limite de 5 Minutos`)
+                        ? (((Array.isArray(partidas) ? partidas : (partidas?.[divisao] || [])).filter((p) => Number(p.rodada) === Number(rodadaAtivaReal)).length > 0 && (Array.isArray(partidas) ? partidas : (partidas?.[divisao] || [])).filter((p) => Number(p.rodada) === Number(rodadaAtivaReal)).every((p) => p.status === "ENCERRADO" || p.encerrado)) ? `Rodada ${rodadaAtivaReal} Encerrada` : `Rodada ${rodadaAtivaReal} TRAVADA pelo Limite de 5 Minutos`)
                         : `Simulações Abertas • Minhas Apostas (${usuarioLogado.nome})`}
                     </span>
                     <span className="text-[11px] font-bold text-amber-300">- {tituloCompeticaoAtual}</span>
