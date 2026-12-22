@@ -2322,7 +2322,7 @@ export default function App() {
           );
         });
         acumulados[comp.id] = (acumulados[comp.id] || 0) + ptsRodada;
-        pontoGrafico[obterIniciais(comp.nome)] = acumulados[comp.id];
+        pontoGrafico[obterIniciais(comp.nome)] = ptsRodada;
       });
 
       return pontoGrafico;
