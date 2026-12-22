@@ -366,6 +366,25 @@ function gerarPartidasIniciais() {
 
 const PARTIDAS_INICIAIS = gerarPartidasIniciais();
 
+const R17_OFICIAL_PL = [
+  { id: "PL-r17-j1", rodada: 17, data: "2026-12-26", hora: "09:30", mandanteId: "avl", visitanteId: "lee", jogoDificil: false, bonusExtra: 0, adiado: false },
+  { id: "PL-r17-j2", rodada: 17, data: "2026-12-26", hora: "12:00", mandanteId: "eve", visitanteId: "sun", jogoDificil: false, bonusExtra: 0, adiado: false },
+  { id: "PL-r17-j3", rodada: 17, data: "2026-12-26", hora: "12:00", mandanteId: "ful", visitanteId: "bha", jogoDificil: false, bonusExtra: 0, adiado: false },
+  { id: "PL-r17-j4", rodada: 17, data: "2026-12-26", hora: "12:00", mandanteId: "ips", visitanteId: "bre", jogoDificil: false, bonusExtra: 0, adiado: false },
+  { id: "PL-r17-j5", rodada: 17, data: "2026-12-26", hora: "12:00", mandanteId: "tot", visitanteId: "bou", jogoDificil: true, bonusExtra: 3, adiado: false },
+  { id: "PL-r17-j6", rodada: 17, data: "2026-12-26", hora: "14:30", mandanteId: "hul", visitanteId: "liv", jogoDificil: true, bonusExtra: 3, adiado: false },
+  { id: "PL-r17-j7", rodada: 17, data: "2026-12-26", hora: "17:00", mandanteId: "new", visitanteId: "mci", jogoDificil: true, bonusExtra: 3, adiado: false },
+  { id: "PL-r17-j8", rodada: 17, data: "2026-12-27", hora: "11:00", mandanteId: "cov", visitanteId: "che", jogoDificil: false, bonusExtra: 0, adiado: false },
+  { id: "PL-r17-j9", rodada: 17, data: "2026-12-27", hora: "13:30", mandanteId: "mun", visitanteId: "nfo", jogoDificil: true, bonusExtra: 3, adiado: false },
+  { id: "PL-r17-j10", rodada: 17, data: "2026-12-27", hora: "16:00", mandanteId: "cry", visitanteId: "ars", jogoDificil: true, bonusExtra: 3, adiado: false }
+];
+
+function aplicarR17Oficial(listaPL) {
+  const base = Array.isArray(listaPL) ? listaPL : [];
+  const outros = base.filter((p) => Number(p.rodada) !== 17);
+  return [...outros, ...R17_OFICIAL_PL].sort((a, b) => Number(a.rodada) - Number(b.rodada) || a.id.localeCompare(b.id));
+}
+
 const GABARITO_OFICIAL_INICIAL = {
   A: {
     g4: ["fla", "pal", "for", "cru"],
@@ -1181,7 +1200,7 @@ export default function App() {
             });
           }
 
-          if (dadosRemotos.partidas) {
+          if (dadosRemotos.partidas) { if (Array.isArray(dadosRemotos.partidas.PL)) { dadosRemotos.partidas.PL = aplicarR17Oficial(dadosRemotos.partidas.PL); }
             setPartidas((prev) => ({
               A: Array.isArray(dadosRemotos.partidas.A) && dadosRemotos.partidas.A.length > 0 ? dadosRemotos.partidas.A : prev.A,
               B: Array.isArray(dadosRemotos.partidas.B) && dadosRemotos.partidas.B.length > 0 ? dadosRemotos.partidas.B : prev.B,
