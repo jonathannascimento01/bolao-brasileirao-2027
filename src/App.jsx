@@ -1025,6 +1025,11 @@ export default function App() {
 
   const [abaAtiva, setAbaAtiva] = useState("partidas");
   const [divisao, setDivisao] = useState("A");
+
+  // Redireciona automaticamente caso algum dispositivo tenha Série B ("B") salva em cache
+  useEffect(() => {
+    if (divisao === "B") setDivisao("A");
+  }, [divisao]);
   const [perfilAbertoId, setPerfilAbertoId] = useState(null);
   const [menuEditarRegrasAberto, setMenuEditarRegrasAberto] = useState(false);
   const [secaoRegraEdicao, setSecaoRegraEdicao] = useState("regras");
@@ -1324,7 +1329,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const ligasAlvo = ["PL", "A", "B"];
+    const ligasAlvo = ["PL", "A"];
     let golDetectado = null;
 
     ligasAlvo.forEach((liga) => {
@@ -1997,7 +2002,7 @@ export default function App() {
 
     setPalpitesUsuarios((prev) => {
       const novo = { ...prev };
-      ["A", "B", "PL"].forEach((div) => {
+      ["A", "PL"].forEach((div) => {
         if (novo[div]?.[compId]) {
           const copiaDiv = { ...novo[div] };
           delete copiaDiv[compId];
@@ -2009,7 +2014,7 @@ export default function App() {
 
     setSurpresasUsuarios((prev) => {
       const novo = { ...prev };
-      ["A", "B", "PL"].forEach((div) => {
+      ["A", "PL"].forEach((div) => {
         if (novo[div]?.[compId]) {
           const copiaDiv = { ...novo[div] };
           delete copiaDiv[compId];
@@ -2814,7 +2819,6 @@ export default function App() {
             <div className="flex p-1 rounded-xl bg-slate-900 border border-slate-800">
               {[
                 { id: "A", label: "Série A" },
-                { id: "B", label: "Série B" },
                 { id: "PL", label: "Premier League" }
               ].map((serie) => (
                 <button
@@ -5046,7 +5050,6 @@ export default function App() {
                 </div>
                 {[
                   { id: "A", nome: "Série A" },
-                  { id: "B", nome: "Série B" },
                   { id: "PL", nome: "Premier League" }
                 ].map((liga) => {
                   const marcados = configApp.sonsAtivosPorLiga[liga.id] || [];
@@ -5106,7 +5109,6 @@ export default function App() {
                 </div>
                 {[
                   { id: "A", nome: "Série A" },
-                  { id: "B", nome: "Série B" },
                   { id: "PL", nome: "Premier League" }
                 ].map((liga) => (
                   <div
