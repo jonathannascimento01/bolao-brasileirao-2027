@@ -2969,7 +2969,9 @@ export default function App() {
                   <div className="text-xs sm:text-sm font-black flex items-center gap-2 flex-wrap">
                     <span>
                       {statusPrazoRodadaAtual.travado
-                        ? `Rodada ${rodadaAtivaReal} TRAVADA pelo Limite de 5 Minutos`
+                        ? (partidasDaRodada.length > 0 && partidasDaRodada.every((p) => p.status === "ENCERRADO" || p.encerrado)
+                          ? `Rodada ${rodadaAtivaReal} Encerrada`
+                          : `Rodada ${rodadaAtivaReal} TRAVADA pelo Limite de 5 Minutos`)
                         : `Simulações Abertas • Minhas Apostas (${usuarioLogado.nome})`}
                     </span>
                     <span className="text-[11px] font-bold text-amber-300">- {tituloCompeticaoAtual}</span>
