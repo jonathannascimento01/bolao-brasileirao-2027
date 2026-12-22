@@ -1158,6 +1158,7 @@ export default function App() {
         const dadosRemotos = await buscarEstadoSupabase();
         if (!ativo) return;
         setNuvemAtiva(true);
+        if (dadosRemotos) { sincronizouNuvemRef.current = true; }
 
         if (dadosRemotos && typeof dadosRemotos === "object" && Object.keys(dadosRemotos).length > 0) {
           const listaRemota =
@@ -1250,9 +1251,7 @@ export default function App() {
         }
       } catch (e) {
         console.error("Falha ao buscar dados no Supabase:", e);
-      } finally {
-        sincronizouNuvemRef.current = true;
-      }
+      } finally { /* escrita liberada apenas quando dadosRemotos existir */ }
     }
     carregarNuvem();
     return () => {
@@ -1261,7 +1260,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!SUPABASE_CONFIGURADO || !sincronizouNuvemRef.current) return;
+    if (!SUPABASE_CONFIGURADO || !sincronizouNuvemRef.current || !Array.isArray(competidores) || competidores.length === 0) return;
 
     const timer = setTimeout(() => {
       salvarEstadoSupabase({
@@ -1280,6 +1279,7 @@ export default function App() {
       })
         .then((ok) => {
           if (ok) setNuvemAtiva(true);
+        if (dadosRemotos) { sincronizouNuvemRef.current = true; }
         })
         .catch((err) => console.error("Erro ao sincronizar Supabase:", err));
     }, 800);
@@ -1538,6 +1538,7 @@ export default function App() {
       const salvou = await salvarEstadoSupabase(payloadCompleto);
       if (salvou) {
         setNuvemAtiva(true);
+        if (dadosRemotos) { sincronizouNuvemRef.current = true; }
         sincronizouNuvemRef.current = true;
       }
     }
