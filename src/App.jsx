@@ -2707,6 +2707,13 @@ export default function App() {
     { id: "historico", label: "Histórico", icon: Hash },
     { id: "regras", label: "Regras", icon: Settings }
   ];
+  const qtdJogosAoVivo = (Array.isArray(partidas?.[divisao]) ? partidas[divisao] : []).filter((j) => {
+    const st = String(j.status || "").toUpperCase();
+    const encerrado = Boolean(j.encerrado) || st === "ENCERRADO" || st === "FINISHED" || st === "FT";
+    if (encerrado) return false;
+    return st === "IN_PLAY" || st === "PAUSED" || st === "LIVE" || st === "AO_VIVO" || st === "AO VIVO" || st === "EM ANDAMENTO";
+  }).length;
+  const temJogoAoVivo = qtdJogosAoVivo > 0;
   const competidoresFiltrados = Array.isArray(competidores) ? competidores.filter(ehCompetidorElegivel) : [];
 
   return (
