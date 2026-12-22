@@ -2969,9 +2969,7 @@ export default function App() {
                   <div className="text-xs sm:text-sm font-black flex items-center gap-2 flex-wrap">
                     <span>
                       {statusPrazoRodadaAtual.travado
-                        ? (partidasDaRodada.length > 0 && partidasDaRodada.every((p) => p.status === "ENCERRADO" || p.encerrado)
-                          ? `Rodada ${rodadaAtivaReal} Encerrada`
-                          : `Rodada ${rodadaAtivaReal} TRAVADA pelo Limite de 5 Minutos`)
+                        ? ((partidas || []).filter((p) => p.divisao === divisao && Number(p.rodada) === Number(rodadaAtivaReal)).length > 0 && (partidas || []).filter((p) => p.divisao === divisao && Number(p.rodada) === Number(rodadaAtivaReal)).every((p) => p.status === "ENCERRADO" || p.encerrado) ? `Rodada ${rodadaAtivaReal} Encerrada` : `Rodada ${rodadaAtivaReal} TRAVADA pelo Limite de 5 Minutos`)
                         : `Simulações Abertas • Minhas Apostas (${usuarioLogado.nome})`}
                     </span>
                     <span className="text-[11px] font-bold text-amber-300">- {tituloCompeticaoAtual}</span>
