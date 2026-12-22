@@ -2703,6 +2703,7 @@ export default function App() {
     { id: "surpresas", label: "Surpresas", icon: Sparkles },
     { id: "ranking", label: "Ranking", icon: BarChart3 },
     ...(isAdmin ? [{ id: "pontuacao", label: "Pontuação", icon: Hash }] : []),
+    { id: "aovivo", label: "Ao Vivo", icon: Clock },
     { id: "historico", label: "Histórico", icon: Hash },
     { id: "regras", label: "Regras", icon: Settings }
   ];
@@ -4416,6 +4417,140 @@ export default function App() {
                   </table>
                 </div>
               </div>
+            </div>
+          );
+        })()}
+
+        {abaAtiva === "aovivo" && (() => {
+          const jogosDivisao = Array.isArray(partidas?.[divisao]) ? partidas[divisao] : [];
+          const jogosAoVivo = jogosDivisao.filter((j) => {
+            const st = String(j.status || "").toUpperCase();
+            const encerrado =
+              Boolean(j.encerrado) ||
+              st === "ENCERRADO" ||
+              st === "FINISHED" ||
+              st === "FT";
+            if (encerrado) return false;
+            return (
+              st === "IN_PLAY" ||
+              st === "PAUSED" ||
+              st === "LIVE" ||
+              st === "AO_VIVO" ||
+              st === "AO VIVO" ||
+              st === "EM ANDAMENTO"
+            );
+          });
+
+          return (
+            <div className="space-y-4">
+              <div className="bg-slate-900 border border-red-500/40 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <h2 className="text-lg sm:text-xl font-black flex items-center gap-2 text-white">
+                    <span className="inline-block w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
+                    Jogos Ao Vivo — {tituloCompeticaoAtual}
+                  </h2>
+                  <p className="text-xs text-slate-300">
+                    Palpites de todos os competidores nas partidas em andamento. Assim que o jogo encerrar, ele sai automaticamente desta tela.
+                  </p>
+                </div>
+                <span className="px-3 py-1 rounded-full bg-red-500/15 border border-red-400/40 text-red-300 text-xs font-black">
+                  {jogosAoVivo.length} em andamento
+                </span>
+              </div>
+
+              {jogosAoVivo.length === 0 ? (
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-2">
+                  <p className="text-sm font-bold text-slate-200">
+                    Nenhum jogo ao vivo neste momento.
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    Quando uma partida começar, ela aparecerá aqui com os placares apostados por todos os competidores.
+                  </p>
+                </div>
+              ) : (
+                jogosAoVivo.map((jogo) => {
+                  const mandanteNome = formatTeamName(jogo.mandante || jogo.casa || jogo.homeTeam);
+                  const visitanteNome = formatTeamName(jogo.visitante || jogo.fora || jogo.awayTeam);
+                  const dataTexto = jogo.data || jogo.dataHora || "";
+                  const horaTexto = jogo.hora || jogo.horario || "";
+                  const placarM = jogo.golsMandante ?? jogo.placarMandante ?? jogo.placarReal?.mandante ?? "-";
+                  const placarV = jogo.golsVisitante ?? jogo.placarVisitante ?? jogo.placarReal?.visitante ?? "-";
+
+                  return (
+                    <div
+                      key={jogo.id}
+                      className="bg-slate-900 border border-red-500/30 rounded-2xl p-4 sm:p-5 space-y-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                        <div>
+                          <div className="text-sm sm:text-base font-black text-white">
+                            {mandanteNome} x {visitanteNome}
+                            {(dataTexto || horaTexto) && (
+                              <span className="text-amber-300 font-bold text-xs sm:text-sm">
+                                {" "}
+                                - {dataTexto}
+                                {dataTexto && horaTexto ? " • " : ""}
+                                {horaTexto}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] font-bold text-red-400 flex items-center gap-1.5 mt-0.5">
+                            <span className="inline-block w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                            AO VIVO • Rodada {jogo.rodada}
+                          </div>
+                        </div>
+
+                        <div className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-base font-black text-white tracking-wider">
+                          {placarM} x {placarV}
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <div className="text-[11px] font-black uppercase tracking-wider text-slate-400">
+                          Placares apostados ({competidoresFiltrados.length})
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {competidoresFiltrados.map((comp) => {
+                            const palpite =
+                              comp?.palpites?.[jogo.id] ??
+                              comp?.apostas?.[jogo.id] ??
+                              null;
+                            const pm =
+                              palpite && palpite.mandante !== "" && palpite.mandante !== undefined
+                                ? palpite.mandante
+                                : palpite?.casa;
+                            const pv =
+                              palpite && palpite.visitante !== "" && palpite.visitante !== undefined
+                                ? palpite.visitante
+                                : palpite?.fora;
+                            const temPalpite = pm !== undefined && pm !== "" && pv !== undefined && pv !== "";
+
+                            return (
+                              <div
+                                key={comp.id}
+                                className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950 border border-slate-800"
+                              >
+                                <span className="text-xs font-bold text-slate-100 truncate">
+                                  {comp.nome}
+                                </span>
+                                <span
+                                  className={`text-xs font-black px-2.5 py-0.5 rounded-lg ${
+                                    temPalpite
+                                      ? "bg-emerald-500/15 text-emerald-300 border border-emerald-400/30"
+                                      : "bg-slate-800 text-slate-400"
+                                  }`}
+                                >
+                                  {temPalpite ? `${pm} x ${pv}` : "Sem palpite"}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
             </div>
           );
         })()}
