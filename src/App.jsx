@@ -2184,6 +2184,37 @@ export default function App() {
     };
   }, [divisao, partidas?.PL]);
   
+  
+  // Força confrontos oficiais da Rodada 17 da Premier League
+  useEffect(() => {
+    const r17Oficial = [
+      { id: "PL-r17-j1", rodada: 17, data: "2026-12-26", hora: "09:30", mandanteId: "avl", visitanteId: "lee", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PL-r17-j2", rodada: 17, data: "2026-12-26", hora: "12:00", mandanteId: "eve", visitanteId: "sun", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PL-r17-j3", rodada: 17, data: "2026-12-26", hora: "12:00", mandanteId: "ful", visitanteId: "bha", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PL-r17-j4", rodada: 17, data: "2026-12-26", hora: "12:00", mandanteId: "ips", visitanteId: "bre", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PL-r17-j5", rodada: 17, data: "2026-12-26", hora: "12:00", mandanteId: "tot", visitanteId: "bou", jogoDificil: true, bonusExtra: 3, adiado: false },
+      { id: "PL-r17-j6", rodada: 17, data: "2026-12-26", hora: "14:30", mandanteId: "hul", visitanteId: "liv", jogoDificil: true, bonusExtra: 3, adiado: false },
+      { id: "PL-r17-j7", rodada: 17, data: "2026-12-26", hora: "17:00", mandanteId: "new", visitanteId: "mci", jogoDificil: true, bonusExtra: 3, adiado: false },
+      { id: "PL-r17-j8", rodada: 17, data: "2026-12-27", hora: "11:00", mandanteId: "cov", visitanteId: "che", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PL-r17-j9", rodada: 17, data: "2026-12-27", hora: "13:30", mandanteId: "mun", visitanteId: "nfo", jogoDificil: true, bonusExtra: 3, adiado: false },
+      { id: "PL-r17-j10", rodada: 17, data: "2026-12-27", hora: "16:00", mandanteId: "cry", visitanteId: "ars", jogoDificil: true, bonusExtra: 3, adiado: false }
+    ];
+
+    setPartidas((prev) => {
+      const plAtual = Array.isArray(prev?.PL) ? prev.PL : [];
+      const jaEstaCerto = r17Oficial.every((of) => {
+        const j = plAtual.find((p) => p.id === of.id);
+        return j && j.mandanteId === of.mandanteId && j.visitanteId === of.visitanteId && j.data === of.data && j.hora === of.hora;
+      });
+      if (jaEstaCerto) return prev;
+
+      const outrosJogosPL = plAtual.filter((p) => Number(p.rodada) !== 17);
+      return {
+        ...prev,
+        PL: [...outrosJogosPL, ...r17Oficial].sort((a, b) => Number(a.rodada) - Number(b.rodada) || a.id.localeCompare(b.id))
+      };
+    });
+  }, []);
   // Força placares oficiais encerrados da Rodada 16 da Premier League
   useEffect(() => {
     const oficiaisR16 = {
