@@ -1406,7 +1406,7 @@ export default function App() {
 
   const mapaClubesGeral = useMemo(() => {
     const m = {};
-    [...CLUBES_SERIE_A, ...CLUBES_SERIE_B, ...CLUBES_PREMIER_LEAGUE].forEach((c) => {
+    [...CLUBES_SERIE_A, ...CLUBES_SERIE_B, ...CLUBES_PREMIER_LEAGUE, ...CLUBES_PERNAMBUCANO].forEach((c) => {
       m[c.id] = c;
     });
     return m;
@@ -1478,6 +1478,7 @@ export default function App() {
 
   const clubesAtuais = useMemo(() => {
     if (divisao === "A") return CLUBES_SERIE_A;
+    if (divisao === "PE") return CLUBES_PERNAMBUCANO;
     if (divisao === "B") return CLUBES_SERIE_B;
     return CLUBES_PREMIER_LEAGUE;
   }, [divisao]);
@@ -1496,6 +1497,8 @@ export default function App() {
     const clubesNovaDiv =
       novaDivisao === "A"
         ? CLUBES_SERIE_A
+        : novaDivisao === "PE"
+        ? CLUBES_PERNAMBUCANO
         : novaDivisao === "B"
         ? CLUBES_SERIE_B
         : CLUBES_PREMIER_LEAGUE;
