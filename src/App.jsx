@@ -1292,6 +1292,7 @@ export default function App() {
             setPartidas((prev) => ({
               A: Array.isArray(dadosRemotos.partidas.A) && dadosRemotos.partidas.A.length > 0 ? dadosRemotos.partidas.A : prev.A,
               B: Array.isArray(dadosRemotos.partidas.B) && dadosRemotos.partidas.B.length > 0 ? dadosRemotos.partidas.B : prev.B,
+              PE: Array.isArray(dadosRemotos.partidas.PE) && dadosRemotos.partidas.PE.length > 0 ? dadosRemotos.partidas.PE : (Array.isArray(prev.PE) && prev.PE.length > 0 ? prev.PE : PARTIDAS_INICIAIS.PE),
               PL: (Array.isArray(dadosRemotos.partidas.PL) && dadosRemotos.partidas.PL.length > 0 ? dadosRemotos.partidas.PL : prev.PL).map((j) => {
                 const r16Oficial = {
                   "PL-r16-j1": { id: "PL-r16-j1", rodada: 16, data: "2026-12-19", hora: "09:30", mandanteId: "bre", visitanteId: "new", jogoDificil: true, bonusExtra: 3, adiado: false },
