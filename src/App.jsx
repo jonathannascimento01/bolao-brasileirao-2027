@@ -102,6 +102,19 @@ const CLUBES_SERIE_B = [
   { id: "rem", nome: "Remo", sigla: "REM", cor: "#0D2240", cor2: "#FFFFFF" }
 ];
 
+const CLUBES_PERNAMBUCANO = [
+  { id: "dfc", nome: "Decisão", sigla: "DFC", cor: "#1E3A8A", cor2: "#FFFFFF" },
+  { id: "aam", nome: "Maguary", sigla: "AAM", cor: "#0057B8", cor2: "#FFFFFF" },
+  { id: "nau", nome: "Náutico", sigla: "NAU", cor: "#E30613", cor2: "#FFFFFF" },
+  { id: "ret", nome: "Retrô", sigla: "RET", cor: "#003366", cor2: "#FFD700" },
+  { id: "sta", nome: "Santa Cruz", sigla: "STA", cor: "#000000", cor2: "#E30613" },
+  { id: "spt", nome: "Sport", sigla: "SPT", cor: "#E30613", cor2: "#000000" },
+  { id: "vit", nome: "Vitória-PE", sigla: "VIT", cor: "#0057B8", cor2: "#E30613" },
+  { id: "ibi", nome: "Íbis", sigla: "IBI", cor: "#CC0000", cor2: "#000000" },
+  { id: "cen", nome: "Central", sigla: "CEN", cor: "#000000", cor2: "#FFFFFF" },
+  { id: "pet", nome: "Petrolina", sigla: "PET", cor: "#C8102E", cor2: "#006400" }
+];
+
 const CLUBES_PREMIER_LEAGUE = [
   { id: "ars", nome: "Arsenal", sigla: "ARS", cor: "#EF0107", cor2: "#FFFFFF" },
   { id: "avl", nome: "Aston Villa", sigla: "AVL", cor: "#670E36", cor2: "#95BFE5" },
@@ -360,7 +373,63 @@ function gerarPartidasIniciais() {
   return {
     A: criarJogosDivisao(CLUBES_SERIE_A, "A"),
     B: criarJogosDivisao(CLUBES_SERIE_B, "B"),
-    PL: partidasPremierLeague
+    PL: partidasPremierLeague,
+    PE: [
+      // 1ª Rodada
+      { id: "PE-r1-j1", rodada: 1, data: "2027-01-02", hora: "16:30", mandanteId: "spt", visitanteId: "dfc", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r1-j2", rodada: 1, data: "2027-01-02", hora: "19:00", mandanteId: "ibi", visitanteId: "aam", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r1-j3", rodada: 1, data: "2027-01-03", hora: "16:00", mandanteId: "pet", visitanteId: "sta", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r1-j4", rodada: 1, data: "2027-01-03", hora: "18:15", mandanteId: "nau", visitanteId: "cen", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r1-j5", rodada: 1, data: "2027-01-03", hora: "20:30", mandanteId: "ret", visitanteId: "vit", jogoDificil: false, bonusExtra: 0, adiado: false },
+      // 2ª Rodada
+      { id: "PE-r2-j1", rodada: 2, data: "2027-01-06", hora: "18:30", mandanteId: "aam", visitanteId: "pet", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r2-j2", rodada: 2, data: "2027-01-06", hora: "20:30", mandanteId: "cen", visitanteId: "sta", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r2-j3", rodada: 2, data: "2027-01-07", hora: "19:00", mandanteId: "vit", visitanteId: "spt", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r2-j4", rodada: 2, data: "2027-01-07", hora: "21:00", mandanteId: "nau", visitanteId: "ret", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r2-j5", rodada: 2, data: "2027-02-06", hora: "17:00", mandanteId: "dfc", visitanteId: "ibi", jogoDificil: false, bonusExtra: 0, adiado: false },
+      // 3ª Rodada
+      { id: "PE-r3-j1", rodada: 3, data: "2027-01-09", hora: "16:30", mandanteId: "sta", visitanteId: "aam", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r3-j2", rodada: 3, data: "2027-01-09", hora: "19:00", mandanteId: "dfc", visitanteId: "cen", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r3-j3", rodada: 3, data: "2027-01-10", hora: "16:00", mandanteId: "ibi", visitanteId: "vit", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r3-j4", rodada: 3, data: "2027-01-10", hora: "18:00", mandanteId: "spt", visitanteId: "nau", jogoDificil: true, bonusExtra: 3, adiado: false },
+      { id: "PE-r3-j5", rodada: 3, data: "2027-01-10", hora: "20:00", mandanteId: "ret", visitanteId: "pet", jogoDificil: false, bonusExtra: 0, adiado: false },
+      // 4ª Rodada
+      { id: "PE-r4-j1", rodada: 4, data: "2027-01-12", hora: "20:00", mandanteId: "cen", visitanteId: "aam", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r4-j2", rodada: 4, data: "2027-01-13", hora: "17:30", mandanteId: "pet", visitanteId: "ibi", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r4-j3", rodada: 4, data: "2027-01-13", hora: "19:30", mandanteId: "vit", visitanteId: "sta", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r4-j4", rodada: 4, data: "2027-01-13", hora: "21:30", mandanteId: "spt", visitanteId: "ret", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r4-j5", rodada: 4, data: "2027-01-14", hora: "20:00", mandanteId: "nau", visitanteId: "dfc", jogoDificil: false, bonusExtra: 0, adiado: false },
+      // 5ª Rodada
+      { id: "PE-r5-j1", rodada: 5, data: "2027-01-16", hora: "16:30", mandanteId: "sta", visitanteId: "spt", jogoDificil: true, bonusExtra: 3, adiado: false },
+      { id: "PE-r5-j2", rodada: 5, data: "2027-01-16", hora: "19:00", mandanteId: "ibi", visitanteId: "cen", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r5-j3", rodada: 5, data: "2027-01-17", hora: "16:00", mandanteId: "aam", visitanteId: "vit", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r5-j4", rodada: 5, data: "2027-01-17", hora: "18:00", mandanteId: "nau", visitanteId: "pet", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r5-j5", rodada: 5, data: "2027-01-17", hora: "20:00", mandanteId: "dfc", visitanteId: "ret", jogoDificil: false, bonusExtra: 0, adiado: false },
+      // 6ª Rodada
+      { id: "PE-r6-j1", rodada: 6, data: "2027-01-20", hora: "17:30", mandanteId: "aam", visitanteId: "dfc", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r6-j2", rodada: 6, data: "2027-01-20", hora: "19:30", mandanteId: "vit", visitanteId: "nau", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r6-j3", rodada: 6, data: "2027-01-20", hora: "21:30", mandanteId: "sta", visitanteId: "ibi", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r6-j4", rodada: 6, data: "2027-01-21", hora: "18:00", mandanteId: "ret", visitanteId: "cen", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r6-j5", rodada: 6, data: "2027-01-21", hora: "20:00", mandanteId: "pet", visitanteId: "spt", jogoDificil: false, bonusExtra: 0, adiado: false },
+      // 7ª Rodada
+      { id: "PE-r7-j1", rodada: 7, data: "2027-01-23", hora: "16:30", mandanteId: "nau", visitanteId: "sta", jogoDificil: true, bonusExtra: 3, adiado: false },
+      { id: "PE-r7-j2", rodada: 7, data: "2027-01-23", hora: "19:00", mandanteId: "dfc", visitanteId: "vit", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r7-j3", rodada: 7, data: "2027-01-24", hora: "16:00", mandanteId: "ret", visitanteId: "aam", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r7-j4", rodada: 7, data: "2027-01-24", hora: "18:00", mandanteId: "spt", visitanteId: "ibi", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r7-j5", rodada: 7, data: "2027-01-24", hora: "20:00", mandanteId: "cen", visitanteId: "pet", jogoDificil: false, bonusExtra: 0, adiado: false },
+      // 8ª Rodada
+      { id: "PE-r8-j1", rodada: 8, data: "2027-01-30", hora: "16:30", mandanteId: "spt", visitanteId: "aam", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r8-j2", rodada: 8, data: "2027-01-30", hora: "19:00", mandanteId: "dfc", visitanteId: "pet", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r8-j3", rodada: 8, data: "2027-01-31", hora: "16:00", mandanteId: "vit", visitanteId: "cen", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r8-j4", rodada: 8, data: "2027-01-31", hora: "18:00", mandanteId: "sta", visitanteId: "ret", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r8-j5", rodada: 8, data: "2027-02-01", hora: "20:00", mandanteId: "ibi", visitanteId: "nau", jogoDificil: false, bonusExtra: 0, adiado: false },
+      // 9ª Rodada
+      { id: "PE-r9-j1", rodada: 9, data: "2027-02-14", hora: "18:00", mandanteId: "ret", visitanteId: "ibi", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r9-j2", rodada: 9, data: "2027-02-14", hora: "18:00", mandanteId: "sta", visitanteId: "dfc", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r9-j3", rodada: 9, data: "2027-02-14", hora: "18:00", mandanteId: "aam", visitanteId: "nau", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r9-j4", rodada: 9, data: "2027-02-14", hora: "18:00", mandanteId: "cen", visitanteId: "spt", jogoDificil: false, bonusExtra: 0, adiado: false },
+      { id: "PE-r9-j5", rodada: 9, data: "2027-02-14", hora: "18:00", mandanteId: "pet", visitanteId: "vit", jogoDificil: false, bonusExtra: 0, adiado: false }
+    ]
   };
 }
 
