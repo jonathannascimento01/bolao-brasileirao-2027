@@ -1138,7 +1138,8 @@ export default function App() {
   const [partidas, setPartidas] = useState(() => ({
     A: Array.isArray(estadoSalvo?.partidas?.A) && estadoSalvo.partidas.A.length > 0 ? estadoSalvo.partidas.A : PARTIDAS_INICIAIS.A,
     B: Array.isArray(estadoSalvo?.partidas?.B) && estadoSalvo.partidas.B.length > 0 ? estadoSalvo.partidas.B : PARTIDAS_INICIAIS.B,
-    PL: Array.isArray(estadoSalvo?.partidas?.PL) && estadoSalvo.partidas.PL.length > 0 ? estadoSalvo.partidas.PL : PARTIDAS_INICIAIS.PL
+    PL: Array.isArray(estadoSalvo?.partidas?.PL) && estadoSalvo.partidas.PL.length > 0 ? estadoSalvo.partidas.PL : PARTIDAS_INICIAIS.PL,
+    PE: Array.isArray(estadoSalvo?.partidas?.PE) && estadoSalvo.partidas.PE.length > 0 ? estadoSalvo.partidas.PE : PARTIDAS_INICIAIS.PE
   }));
 
   const [placaresReais, setPlacaresReais] = useState(() => ({
