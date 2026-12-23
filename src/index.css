@@ -201,3 +201,12 @@ body[class*="theme-"] #root {
   background-repeat: no-repeat !important;
   background-attachment: fixed !important;
 }
+/* Tema Campeonato Pernambucano (Bandeira de Pernambuco) */
+body.theme-pernambuco,
+.theme-pernambuco {
+  background-image: linear-gradient(rgba(10, 15, 28, 0.62), rgba(10, 15, 28, 0.78)), url("/bandeira-pe.jpg") !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}

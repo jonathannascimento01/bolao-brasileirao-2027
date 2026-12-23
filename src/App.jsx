@@ -1128,6 +1128,7 @@ export default function App() {
       "theme-estadio",
       "theme-ouro",
       "theme-premier",
+      "theme-pernambuco",
       "theme-seriea"
     );
     const temaDaLigaAtual = configApp.ecraPorLiga?.[divisao] || configApp.temaEcra || "classico";
