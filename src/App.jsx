@@ -2315,7 +2315,7 @@ export default function App() {
     const jogosComPlacar = listaJogos
       .filter((j) => {
         const real = reaisDiv[j?.id];
-        return real && real.golsMandante !== "" && real.golsMandante != null && real.golsVisitante !== "" && real.golsVisitante != null;
+        return real && ehPlacarPreenchido(real.mandante) && ehPlacarPreenchido(real.visitante);
       })
       .sort((a, b) => {
         const rodDiff = Number(a?.rodada || 0) - Number(b?.rodada || 0);
