@@ -1024,7 +1024,8 @@ export default function App() {
       ecraPorLiga: {
         A: "seriea",
         B: "estadio",
-        PL: "premier"
+        PL: "premier",
+        PE: "pernambuco"
       }
     };
     try {
@@ -5303,6 +5304,7 @@ export default function App() {
                       <option value="ouro">Edição 10 Anos</option>
                       <option value="premier">Premier League (UK)</option>
                       <option value="seriea">Série A Brasileirão 2027</option>
+                      <option value="pernambuco">Bandeira de Pernambuco</option>
                     </select>
                   </div>
                 ))}

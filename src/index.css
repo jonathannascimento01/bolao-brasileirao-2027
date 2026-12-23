@@ -192,3 +192,12 @@ body[class*="theme-"] #root {
 .esteira-competidores-track.pausada {
   animation-play-state: paused;
 }
+/* Tema Campeonato Pernambucano (Bandeira de Pernambuco) */
+.tema-pernambuco,
+[data-tema="pernambuco"] {
+  background-image: linear-gradient(rgba(10, 15, 28, 0.72), rgba(10, 15, 28, 0.82)), url("/bandeira-pe.svg") !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
