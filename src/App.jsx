@@ -929,6 +929,18 @@ export default function App() {
   const [notificacaoWhatsappSurpresa, setNotificacaoWhatsappSurpresa] = useState(null);
 
   const [modalConfigAberto, setModalConfigAberto] = useState(false);
+  const [competidoresSelecionadosGrafico, setCompetidoresSelecionadosGrafico] = useState([]);
+  const [modoCompareGrafico, setModoCompareGrafico] = useState(false);
+
+  const toggleCompetidorGrafico = (compId) => {
+    setCompetidoresSelecionadosGrafico((prev) => {
+      if (modoCompareGrafico) {
+        return prev.includes(compId) ? prev.filter((id) => id !== compId) : [...prev, compId];
+      }
+      if (prev.length === 1 && prev[0] === compId) return [];
+      return [compId];
+    });
+  };
   const [configApp, setConfigApp] = useState(() => {
     const padrao = {
       volume: 0.75,
@@ -2879,7 +2891,7 @@ export default function App() {
             className="esteira-competidores-wrapper relative flex-1 overflow-x-auto scroll-smooth cursor-grab active:cursor-grabbing"
           >
             <div className={`esteira-competidores-track ${perfilAbertoId ? "pausada" : ""}`}>
-            {competidoresFiltrados.map((comp, idx) => {
+            {(competidoresSelecionadosGrafico.length > 0 ? competidoresFiltrados.filter((c) => competidoresSelecionadosGrafico.includes(c.id)) : competidoresFiltrados).map((comp, idx) => {
   const nomeExibicao = comp.nome || comp.login || "Competidor";
   const iniciais = obterIniciais(nomeExibicao);
   const estaOnline =
@@ -3888,8 +3900,8 @@ export default function App() {
                             fontSize: "12px"
                           }}
                         />
-                        <Legend wrapperStyle={{ fontSize: "11px" }} />
-                        {competidoresFiltrados.map((comp, idx) => {
+                        {/* Legenda substituída por seletor interativo abaixo do gráfico */}
+                        {(competidoresSelecionadosGrafico.length > 0 ? competidoresFiltrados.filter((c) => competidoresSelecionadosGrafico.includes(c.id)) : competidoresFiltrados).map((comp, idx) => {
   const nomeExibicao = comp.nome || comp.login || "Competidor";
   const iniciais = obterIniciais(nomeExibicao);
   const estaOnline =
@@ -4008,7 +4020,7 @@ export default function App() {
       </div>)}</div>
   );
 })}
-                                              {competidoresFiltrados.map((comp, idx) => {
+                                              {(competidoresSelecionadosGrafico.length > 0 ? competidoresFiltrados.filter((c) => competidoresSelecionadosGrafico.includes(c.id)) : competidoresFiltrados).map((comp, idx) => {
                           const cores = ["#10b981", "#f59e0b", "#38bdf8", "#f43f5e", "#a855f7", "#eab308"];
                           const cor = cores[idx % cores.length];
                           const chave = obterIniciais(comp.nome || comp.login || "CMP");
@@ -4035,6 +4047,56 @@ export default function App() {
                       Nenhuma rodada disponível para exibir o gráfico de evolução.
                     </div>
                   )}
+                </div>
+
+                {/* Seletor interativo de competidores e opção Compare */}
+                <div className="mt-3 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {competidoresFiltrados.map((comp) => {
+                      const selecionado = competidoresSelecionadosGrafico.includes(comp.id);
+                      const ativo = competidoresSelecionadosGrafico.length === 0 || selecionado;
+                      return (
+                        <button
+                          key={comp.id}
+                          type="button"
+                          onClick={() => toggleCompetidorGrafico(comp.id)}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition border ${
+                            selecionado
+                              ? "bg-emerald-500/20 border-emerald-400 text-emerald-300"
+                              : ativo
+                              ? "bg-slate-900 border-slate-700 text-slate-200 hover:border-slate-500"
+                              : "bg-slate-950 border-slate-800 text-slate-500 opacity-50 hover:opacity-100"
+                          }`}
+                        >
+                          {comp.nome || comp.login}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <label className="flex items-center gap-1.5 text-[11px] font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-lg cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={modoCompareGrafico}
+                        onChange={(e) => setModoCompareGrafico(e.target.checked)}
+                        className="accent-amber-400"
+                      />
+                      Compare
+                    </label>
+                    {competidoresSelecionadosGrafico.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCompetidoresSelecionadosGrafico([]);
+                          setModoCompareGrafico(false);
+                        }}
+                        className="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition"
+                      >
+                        Mostrar Todos
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div></div>
         )}
