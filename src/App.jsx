@@ -720,6 +720,7 @@ function EfeitoGolBolinha({ eventoGol }) {
   const nomesLiga = {
     PL: "Premier League",
     A: "Série A",
+    PE: "Pernambucano",
     B: "Série B"
   };
 
@@ -1400,6 +1401,7 @@ export default function App() {
 
   const tituloCompeticaoAtual = useMemo(() => {
     if (divisao === "PL") return "Premier League 2026–27 (Teste)";
+    if (divisao === "PE") return "Campeonato Pernambucano 2027";
     return `Série ${divisao} 2027`;
   }, [divisao]);
 
@@ -2853,7 +2855,8 @@ export default function App() {
             <div className="flex p-1 rounded-xl bg-slate-900 border border-slate-800">
               {[
                 { id: "A", label: "Série A" },
-                { id: "PL", label: "Premier League" }
+                { id: "PL", label: "Premier League" },
+                { id: "PE", label: "Pernambucano" }
               ].map((serie) => (
                 <button
                   key={serie.id}
@@ -5139,7 +5142,8 @@ export default function App() {
                 </div>
                 {[
                   { id: "A", nome: "Série A" },
-                  { id: "PL", nome: "Premier League" }
+                  { id: "PL", nome: "Premier League" },
+                  { id: "PE", nome: "Pernambucano" }
                 ].map((liga) => {
                   const marcados = configApp.sonsAtivosPorLiga[liga.id] || [];
                   return (
@@ -5198,7 +5202,8 @@ export default function App() {
                 </div>
                 {[
                   { id: "A", nome: "Série A" },
-                  { id: "PL", nome: "Premier League" }
+                  { id: "PL", nome: "Premier League" },
+                  { id: "PE", nome: "Pernambucano" }
                 ].map((liga) => (
                   <div
                     key={`ecra-${liga.id}`}
