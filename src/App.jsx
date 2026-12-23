@@ -2311,34 +2311,56 @@ export default function App() {
     const palpitesDiv = palpitesUsuarios?.[divisao] || {};
     const listaComps = Array.isArray(competidores) ? competidores.filter(ehCompetidorElegivel) : [];
 
-    const rodadasDisponiveis = [...new Set(listaJogos.map((j) => Number(j?.rodada || 1)))].sort(
-      (a, b) => a - b
-    );
+    // Filtra apenas partidas que já têm placar real (ou seja, já aconteceram ou estão rolando)
+    const jogosComPlacar = listaJogos
+      .filter((j) => {
+        const real = reaisDiv[j?.id];
+        return real && real.golsMandante !== "" && real.golsMandante != null && real.golsVisitante !== "" && real.golsVisitante != null;
+      })
+      .sort((a, b) => {
+        const rodDiff = Number(a?.rodada || 0) - Number(b?.rodada || 0);
+        if (rodDiff !== 0) return rodDiff;
+        const dataA = `${a?.data || ""} ${a?.hora || ""}`;
+        const dataB = `${b?.data || ""} ${b?.hora || ""}`;
+        return dataA.localeCompare(dataB);
+      });
+
+    if (jogosComPlacar.length === 0) return [];
 
     const acumulados = {};
     listaComps.forEach((c) => {
       if (c?.id) acumulados[c.id] = 0;
     });
 
-    return rodadasDisponiveis.map((rod) => {
-      const pontoGrafico = { rodada: `Rodada ${rod}` };
-      const jogosRod = listaJogos.filter((j) => Number(j?.rodada) === rod);
+    const pontos = [];
+    // Ponto inicial 0 para visualizar a arrancada
+    const pontoInicial = { rodada: "Início" };
+    listaComps.forEach((comp) => {
+      if (!comp?.id) return;
+      pontoInicial[obterIniciais(comp.nome || comp.login || "CMP")] = 0;
+    });
+    pontos.push(pontoInicial);
+
+    jogosComPlacar.forEach((jogo, i) => {
+      const m = String(jogo.mandante || "").toUpperCase().slice(0, 3);
+      const v = String(jogo.visitante || "").toUpperCase().slice(0, 3);
+      const label = `R${jogo.rodada} • ${m && v ? `${m}x${v}` : `J${i + 1}`}`;
+      const pontoGrafico = { rodada: label };
 
       listaComps.forEach((comp) => {
         if (!comp?.id) return;
-        let ptsRodada = 0;
         const palpitesComp = palpitesDiv[comp.id] || {};
-        jogosRod.forEach((jogo) => {
-          ptsRodada += Number(
-            calcularPontosPartida(palpitesComp[jogo.id], reaisDiv[jogo.id], jogo, regras)?.pontos || 0
-          );
-        });
-        acumulados[comp.id] = (acumulados[comp.id] || 0) + ptsRodada;
-        pontoGrafico[obterIniciais(comp.nome)] = ptsRodada;
+        const ptsJogo = Number(
+          calcularPontosPartida(palpitesComp[jogo.id], reaisDiv[jogo.id], jogo, regras)?.pontos || 0
+        );
+        acumulados[comp.id] = (acumulados[comp.id] || 0) + ptsJogo;
+        pontoGrafico[obterIniciais(comp.nome || comp.login || "CMP")] = acumulados[comp.id];
       });
 
-      return pontoGrafico;
+      pontos.push(pontoGrafico);
     });
+
+    return pontos;
   }, [partidas, divisao, placaresReais, palpitesUsuarios, competidores, regras]);
 
   const tabelaClassificacao = useMemo(() => {
@@ -4022,7 +4044,8 @@ export default function App() {
 })}
                                               {(competidoresSelecionadosGrafico.length > 0 ? competidoresFiltrados.filter((c) => competidoresSelecionadosGrafico.includes(c.id)) : competidoresFiltrados).map((comp, idx) => {
                           const cores = ["#10b981", "#f59e0b", "#38bdf8", "#f43f5e", "#a855f7", "#eab308"];
-                          const cor = cores[idx % cores.length];
+                          const idxOriginal = competidoresFiltrados.findIndex((c) => c.id === comp.id);
+                          const cor = cores[(idxOriginal >= 0 ? idxOriginal : idx) % cores.length];
                           const chave = obterIniciais(comp.nome || comp.login || "CMP");
                           return (
                             <Area
@@ -4055,11 +4078,15 @@ export default function App() {
                     {competidoresFiltrados.map((comp) => {
                       const selecionado = competidoresSelecionadosGrafico.includes(comp.id);
                       const ativo = competidoresSelecionadosGrafico.length === 0 || selecionado;
+                      const coresBtn = ["#10b981", "#f59e0b", "#38bdf8", "#f43f5e", "#a855f7", "#eab308"];
+                      const idxBtn = competidoresFiltrados.findIndex((c) => c.id === comp.id);
+                      const corBtn = coresBtn[(idxBtn >= 0 ? idxBtn : 0) % coresBtn.length];
                       return (
                         <button
                           key={comp.id}
                           type="button"
                           onClick={() => toggleCompetidorGrafico(comp.id)}
+                          style={ativo ? { borderColor: corBtn, color: corBtn } : undefined}
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition border ${
                             selecionado
                               ? "bg-emerald-500/20 border-emerald-400 text-emerald-300"
