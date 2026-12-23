@@ -102,18 +102,6 @@ const CLUBES_SERIE_B = [
   { id: "rem", nome: "Remo", sigla: "REM", cor: "#0D2240", cor2: "#FFFFFF" }
 ];
 
-const CLUBES_PERNAMBUCANO = [
-  { id: "spo", nome: "Sport", sigla: "SPO", cor: "#E30613", cor2: "#000000" },
-  { id: "nau", nome: "Náutico", sigla: "NAU", cor: "#E30613", cor2: "#FFFFFF" },
-  { id: "sta", nome: "Santa Cruz", sigla: "STA", cor: "#000000", cor2: "#E30613" },
-  { id: "ret", nome: "Retrô", sigla: "RET", cor: "#003366", cor2: "#FFD700" },
-  { id: "mag", nome: "Maguary", sigla: "MAG", cor: "#0057B8", cor2: "#FFFFFF" },
-  { id: "dec", nome: "Decisão", sigla: "DEC", cor: "#008000", cor2: "#FFFFFF" },
-  { id: "cen", nome: "Central", sigla: "CEN", cor: "#000000", cor2: "#FFFFFF" },
-  { id: "jag", nome: "Jaguar", sigla: "JAG", cor: "#006400", cor2: "#FFD700" },
-  { id: "pet", nome: "Petrolina", sigla: "PET", cor: "#800000", cor2: "#FFFFFF" },
-  { id: "afo", nome: "Afogados", sigla: "AFO", cor: "#FF6600", cor2: "#000000" }
-];
 const CLUBES_PREMIER_LEAGUE = [
   { id: "ars", nome: "Arsenal", sigla: "ARS", cor: "#EF0107", cor2: "#FFFFFF" },
   { id: "avl", nome: "Aston Villa", sigla: "AVL", cor: "#670E36", cor2: "#95BFE5" },
@@ -372,8 +360,7 @@ function gerarPartidasIniciais() {
   return {
     A: criarJogosDivisao(CLUBES_SERIE_A, "A"),
     B: criarJogosDivisao(CLUBES_SERIE_B, "B"),
-    PL: partidasPremierLeague,
-    PE: criarJogosDivisao(CLUBES_PERNAMBUCANO, "PE")
+    PL: partidasPremierLeague
   };
 }
 
@@ -733,7 +720,6 @@ function EfeitoGolBolinha({ eventoGol }) {
   const nomesLiga = {
     PL: "Premier League",
     A: "Série A",
-    PE: "Pernambucano",
     B: "Série B"
   };
 
@@ -1414,7 +1400,6 @@ export default function App() {
 
   const tituloCompeticaoAtual = useMemo(() => {
     if (divisao === "PL") return "Premier League 2026–27 (Teste)";
-    if (divisao === "PE") return "Campeonato Pernambucano 2027";
     return `Série ${divisao} 2027`;
   }, [divisao]);
 
@@ -2868,8 +2853,7 @@ export default function App() {
             <div className="flex p-1 rounded-xl bg-slate-900 border border-slate-800">
               {[
                 { id: "A", label: "Série A" },
-                { id: "PL", label: "Premier League" },
-                { id: "PE", label: "Pernambucano" }
+                { id: "PL", label: "Premier League" }
               ].map((serie) => (
                 <button
                   key={serie.id}
@@ -5155,8 +5139,7 @@ export default function App() {
                 </div>
                 {[
                   { id: "A", nome: "Série A" },
-                  { id: "PL", nome: "Premier League" },
-                  { id: "PE", nome: "Pernambucano" }
+                  { id: "PL", nome: "Premier League" }
                 ].map((liga) => {
                   const marcados = configApp.sonsAtivosPorLiga[liga.id] || [];
                   return (
@@ -5215,8 +5198,7 @@ export default function App() {
                 </div>
                 {[
                   { id: "A", nome: "Série A" },
-                  { id: "PL", nome: "Premier League" },
-                  { id: "PE", nome: "Pernambucano" }
+                  { id: "PL", nome: "Premier League" }
                 ].map((liga) => (
                   <div
                     key={`ecra-${liga.id}`}
