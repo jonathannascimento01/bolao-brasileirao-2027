@@ -3091,7 +3091,7 @@ export default function App() {
           <span
             className={`px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase ${
               comp.suspenso
-                ? "bg-rose-500/20 text-rose-300"
+                ? "bg-slate-700/60 text-slate-300"
                 : estaOnline
                 ? "bg-emerald-500/20 text-emerald-300"
                 : "bg-slate-800 text-slate-400"
@@ -3154,7 +3154,7 @@ export default function App() {
                   <div className="text-xs sm:text-sm font-black flex items-center gap-2 flex-wrap">
                     <span>
                       {statusPrazoRodadaAtual.travado
-                        ? (((Array.isArray(partidas) ? partidas : (partidas?.[divisao] || [])).filter((p) => Number(p.rodada) === Number(rodadaAtivaReal)).length > 0 && (Array.isArray(partidas) ? partidas : (partidas?.[divisao] || [])).filter((p) => Number(p.rodada) === Number(rodadaAtivaReal)).every((p) => p.status === "ENCERRADO" || p.encerrado)) ? `Rodada ${rodadaAtivaReal} Encerrada` : `Rodada ${rodadaAtivaReal} TRAVADA pelo Limite de 5 Minutos`)
+                        ? (((Array.isArray(partidas) ? partidas : (partidas?.[divisao] || [])).filter((p) => Number(p.rodada) === Number(rodadaAtivaReal)).length > 0 && (Array.isArray(partidas) ? partidas : (partidas?.[divisao] || [])).filter((p) => Number(p.rodada) === Number(rodadaAtivaReal)).every((p) => p.status === "ENCERRADO" || p.encerrado)) ? `Rodada ${rodadaAtivaReal} Encerrada` : `Rodada ${rodadaAtivaReal} Encerrada`)
                         : `Simulações Abertas • Minhas Apostas (${usuarioLogado.nome})`}
                     </span>
                     <span className="text-[11px] font-bold text-amber-300">- {tituloCompeticaoAtual}</span>
@@ -3452,7 +3452,7 @@ export default function App() {
                                 isG4
                                   ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
                                   : isZ4
-                                  ? "bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                                  ? "bg-slate-700/60 text-slate-300 border border-rose-500/40"
                                   : "text-slate-300"
                               }`}
                             >
@@ -3491,7 +3491,7 @@ export default function App() {
                 <span
                   className={`px-3 py-1 rounded-full text-[11px] font-black flex items-center gap-1.5 ${
                     surpresaBloqueadaParaEdicao
-                      ? "bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                      ? "bg-slate-700/60 text-slate-300 border border-rose-500/40"
                       : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
                   }`}
                 >
@@ -3548,7 +3548,7 @@ export default function App() {
                 </h3>
                 {[0, 1, 2, 3].map((idx) => (
                   <div key={idx} className="flex items-center gap-2">
-                    <span className="w-8 h-7 rounded-lg bg-rose-500/20 text-rose-300 font-black text-xs flex items-center justify-center">
+                    <span className="w-8 h-7 rounded-lg bg-slate-700/60 text-slate-300 font-black text-xs flex items-center justify-center">
                       {17 + idx}º
                     </span>
                     <select
@@ -4101,7 +4101,7 @@ export default function App() {
           <span
             className={`px-1.5 py-0.5 rounded-full text-[9px] font-black uppercase ${
               comp.suspenso
-                ? "bg-rose-500/20 text-rose-300"
+                ? "bg-slate-700/60 text-slate-300"
                 : estaOnline
                 ? "bg-emerald-500/20 text-emerald-300"
                 : "bg-slate-800 text-slate-400"
