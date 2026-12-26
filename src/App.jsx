@@ -1190,6 +1190,7 @@ export default function App() {
   const [placaresReais, setPlacaresReais] = useState(() => ({
     A: estadoSalvo?.placaresReais?.A || {},
     B: estadoSalvo?.placaresReais?.B || {},
+    PE: estadoSalvo?.placaresReais?.PE || {},
     PL: {
       ...PLACARES_INICIAIS_PL,
       ...(estadoSalvo?.placaresReais?.PL || {})
