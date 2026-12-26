@@ -4342,7 +4342,7 @@ export default function App() {
   );
 })}
                                               {(competidoresSelecionadosGrafico.length > 0 ? competidoresFiltrados.filter((c) => competidoresSelecionadosGrafico.includes(c.id)) : competidoresFiltrados).map((comp, idx) => {
-                          const cores = ["#10b981", "#f59e0b", "#38bdf8", "#f43f5e", "#a855f7", "#eab308"];
+                          const cores = ["#10b981", "#f59e0b", "#38bdf8", "#f43f5e", "#a855f7", "#84cc16", "#ffffff", "#2563eb"];
                           const idxOriginal = competidoresFiltrados.findIndex((c) => c.id === comp.id);
                           const cor = cores[(idxOriginal >= 0 ? idxOriginal : idx) % cores.length];
                           const chave = obterIniciais(comp.nome || comp.login || "CMP");
@@ -4377,7 +4377,7 @@ export default function App() {
                     {competidoresFiltrados.map((comp) => {
                       const selecionado = competidoresSelecionadosGrafico.includes(comp.id);
                       const ativo = competidoresSelecionadosGrafico.length === 0 || selecionado;
-                      const coresBtn = ["#10b981", "#f59e0b", "#38bdf8", "#f43f5e", "#a855f7", "#eab308"];
+                      const coresBtn = ["#10b981", "#f59e0b", "#38bdf8", "#f43f5e", "#a855f7", "#84cc16", "#ffffff", "#2563eb"];
                       const idxBtn = competidoresFiltrados.findIndex((c) => c.id === comp.id);
                       const corBtn = coresBtn[(idxBtn >= 0 ? idxBtn : 0) % coresBtn.length];
                       return (
