@@ -2559,7 +2559,7 @@ export default function App() {
 
     const yGrafico = 205 + alturaClassificacao + 35;
     const listaGrafico = rankingCalculado;
-    const alturaGrafico = Math.max(160, 95 + listaGrafico.length * 48);
+    const alturaGrafico = 360;
 
     ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
     ctx.fillRect(60, yGrafico, 960, alturaGrafico);
@@ -2653,7 +2653,7 @@ export default function App() {
       { nome: "Manoel Felix", cor: "#2563eb" }
     ];
 
-    const yRodape = yGrafico + alturaGrafico + 32;
+    const yRodape = yGrafico + alturaGrafico + 26;
     let fontSizeTag = 12;
     let gapTag = 8;
     let padX = 10;
