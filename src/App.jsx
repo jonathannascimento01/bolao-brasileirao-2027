@@ -4710,8 +4710,10 @@ export default function App() {
                   const visitanteNome = clubeV?.nome || formatTeamName(jogo.visitante || jogo.fora || jogo.awayTeam) || jogo.visitanteId || "";
                   const dataTexto = jogo.data || jogo.dataHora || "";
                   const horaTexto = jogo.hora || jogo.horario || "";
-                  const placarM = jogo.golsMandante ?? jogo.placarMandante ?? jogo.placarReal?.mandante ?? "-";
-                  const placarV = jogo.golsVisitante ?? jogo.placarVisitante ?? jogo.placarReal?.visitante ?? "-";
+                  const evLive = eventosAoVivoPL?.[jogo.id] || {};
+                  const golsLive = Array.isArray(evLive?.gols) ? evLive.gols : [];
+                  const placarM = evLive.mandante ?? evLive.golsMandante ?? jogo.golsMandante ?? jogo.placarMandante ?? jogo.placarReal?.mandante ?? "-";
+                  const placarV = evLive.visitante ?? evLive.golsVisitante ?? jogo.golsVisitante ?? jogo.placarVisitante ?? jogo.placarReal?.visitante ?? "-";
 
                   return (
                     <div
@@ -4735,6 +4737,15 @@ export default function App() {
                             <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)] animate-pulse" />
                             AO VIVO • Rodada {jogo.rodada}
                           </div>
+                          {golsLive.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 mt-1.5">
+                              {golsLive.map((g, idx) => (
+                                <span key={idx} className="inline-flex items-center gap-1 text-[10px] font-semibold bg-slate-950/90 border border-slate-700/80 text-slate-200 px-2 py-0.5 rounded-full">
+                                  ⚽ {g.jogador || g.autor || g.nome}{g.minuto ? ` (${g.minuto}')` : ""}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </div>
 
                         <div className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-base font-black text-white tracking-wider">
