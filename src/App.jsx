@@ -3132,7 +3132,7 @@ export default function App() {
             <div
               className={`p-4 rounded-2xl border flex flex-wrap items-center justify-between gap-3 ${
                 statusPrazoRodadaAtual.travado
-                  ? "bg-rose-950/40 border-rose-500/40 text-rose-100"
+                  ? "bg-slate-800/80 border-slate-700 text-slate-200"
                   : "bg-slate-900/90 border-emerald-500/30 text-slate-100"
               }`}
             >
@@ -3140,7 +3140,7 @@ export default function App() {
                 <div
                   className={`p-2.5 rounded-xl ${
                     statusPrazoRodadaAtual.travado
-                      ? "bg-rose-500/20 text-rose-400"
+                      ? "bg-slate-700/60 text-slate-300"
                       : "bg-emerald-500/20 text-emerald-400"
                   }`}
                 >
