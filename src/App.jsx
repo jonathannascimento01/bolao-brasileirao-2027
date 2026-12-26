@@ -5093,15 +5093,60 @@ export default function App() {
                                 <span className="text-xs font-bold text-slate-100 truncate">
                                   {comp.nome}
                                 </span>
-                                <span
-                                  className={`text-xs font-black px-2.5 py-0.5 rounded-lg ${
-                                    temPalpite
-                                      ? "bg-emerald-500/15 text-emerald-300 border border-emerald-400/30"
-                                      : "bg-slate-800 text-slate-400"
-                                  }`}
-                                >
-                                  {temPalpite ? `${pm} x ${pv}` : "Sem palpite"}
-                                </span>
+                                <div className="flex items-center gap-1.5">
+                                  {(() => {
+                                    if (!temPalpite) return null;
+                                    const nPm = Number(pm);
+                                    const nPv = Number(pv);
+                                    const nRm = Number(placarM);
+                                    const nRv = Number(placarV);
+                                    if ([nPm, nPv, nRm, nRv].some((n) => Number.isNaN(n))) return null;
+
+                                    let ptsParcial = 0;
+                                    if (typeof calcularPontuacao === "function") {
+                                      const res = calcularPontuacao(
+                                        { mandante: nPm, visitante: nPv },
+                                        { mandante: nRm, visitante: nRv },
+                                        regras
+                                      );
+                                      ptsParcial = typeof res === "number" ? res : (res?.pontos ?? res?.total ?? 0);
+                                    } else {
+                                      const exato = nPm === nRm && nPv === nRv;
+                                      const diffP = nPm - nPv;
+                                      const diffR = nRm - nRv;
+                                      const mesmoResultado =
+                                        (diffP > 0 && diffR > 0) ||
+                                        (diffP < 0 && diffR < 0) ||
+                                        (diffP === 0 && diffR === 0);
+                                      if (exato) ptsParcial = regras?.pontosExato ?? 10;
+                                      else if (mesmoResultado && (nPm === nRm || nPv === nRv)) ptsParcial = regras?.pontosVencedorGols ?? 7;
+                                      else if (mesmoResultado) ptsParcial = regras?.pontosVencedor ?? 5;
+                                      else if (nPm === nRm || nPv === nRv) ptsParcial = regras?.pontosGols ?? 2;
+                                    }
+
+                                    const classePts =
+                                      ptsParcial >= 10
+                                        ? "bg-amber-500/20 text-amber-300 border border-amber-400/40"
+                                        : ptsParcial > 0
+                                        ? "bg-sky-500/20 text-sky-300 border border-sky-400/40"
+                                        : "bg-slate-800/90 text-slate-400 border border-slate-700";
+
+                                    return (
+                                      <span className={`text-[11px] font-black px-2 py-0.5 rounded-lg ${classePts}`}>
+                                        {ptsParcial > 0 ? `+${ptsParcial} pts` : "0 pts"}
+                                      </span>
+                                    );
+                                  })()}
+                                  <span
+                                    className={`text-xs font-black px-2.5 py-0.5 rounded-lg ${
+                                      temPalpite
+                                        ? "bg-emerald-500/15 text-emerald-300 border border-emerald-400/30"
+                                        : "bg-slate-800 text-slate-400"
+                                    }`}
+                                  >
+                                    {temPalpite ? `${pm} x ${pv}` : "Sem palpite"}
+                                  </span>
+                                </div>
                               </div>
                             );
                           })}
