@@ -4704,8 +4704,10 @@ export default function App() {
                 </div>
               ) : (
                 jogosAoVivo.map((jogo) => {
-                  const mandanteNome = formatTeamName(jogo.mandante || jogo.casa || jogo.homeTeam);
-                  const visitanteNome = formatTeamName(jogo.visitante || jogo.fora || jogo.awayTeam);
+                  const clubeM = (clubesAtuais || []).find((c) => c.id === (jogo.mandanteId || jogo.mandante));
+                  const clubeV = (clubesAtuais || []).find((c) => c.id === (jogo.visitanteId || jogo.visitante));
+                  const mandanteNome = clubeM?.nome || formatTeamName(jogo.mandante || jogo.casa || jogo.homeTeam) || jogo.mandanteId || "";
+                  const visitanteNome = clubeV?.nome || formatTeamName(jogo.visitante || jogo.fora || jogo.awayTeam) || jogo.visitanteId || "";
                   const dataTexto = jogo.data || jogo.dataHora || "";
                   const horaTexto = jogo.hora || jogo.horario || "";
                   const placarM = jogo.golsMandante ?? jogo.placarMandante ?? jogo.placarReal?.mandante ?? "-";
@@ -4747,6 +4749,7 @@ export default function App() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {competidoresFiltrados.map((comp) => {
                             const palpite =
+                              palpitesUsuarios?.[divisao]?.[comp.id]?.[jogo.id] ??
                               comp?.palpites?.[jogo.id] ??
                               comp?.apostas?.[jogo.id] ??
                               null;
