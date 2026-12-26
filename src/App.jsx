@@ -4678,10 +4678,10 @@ export default function App() {
 
           return (
             <div className="space-y-4">
-              <div className="bg-slate-900 border border-red-500/40 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="bg-slate-900 border border-emerald-500/50 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1">
                   <h2 className="text-lg sm:text-xl font-black flex items-center gap-2 text-white">
-                    <span className="inline-block w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
+                    <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)] animate-pulse" />
                     Jogos Ao Vivo — {tituloCompeticaoAtual}
                   </h2>
                   <p className="text-xs text-slate-300">
@@ -4714,7 +4714,7 @@ export default function App() {
                   return (
                     <div
                       key={jogo.id}
-                      className="bg-slate-900 border border-red-500/30 rounded-2xl p-4 sm:p-5 space-y-3"
+                      className="bg-slate-900 border border-emerald-500/40 rounded-2xl p-4 sm:p-5 space-y-3"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
                         <div>
@@ -4729,8 +4729,8 @@ export default function App() {
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] font-bold text-red-400 flex items-center gap-1.5 mt-0.5">
-                            <span className="inline-block w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                          <div className="text-[11px] font-bold text-emerald-400 flex items-center gap-1.5 mt-0.5 animate-pulse">
+                            <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)] animate-pulse" />
                             AO VIVO • Rodada {jogo.rodada}
                           </div>
                         </div>
