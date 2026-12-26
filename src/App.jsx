@@ -1202,6 +1202,9 @@ export default function App() {
     PL: estadoSalvo?.palpitesUsuarios?.PL || {},
     PE: estadoSalvo?.palpitesUsuarios?.PE || {}
   }));
+  const [modoFiltroRelatorio, setModoFiltroRelatorio] = useState("geral");
+  const [dataInicioRelatorio, setDataInicioRelatorio] = useState("2027-01-02");
+  const [dataFimRelatorio, setDataFimRelatorio] = useState("2027-01-03");
   const [surpresasUsuarios, setSurpresasUsuarios] = useState(() => ({
     A: estadoSalvo?.surpresasUsuarios?.A || {},
     B: estadoSalvo?.surpresasUsuarios?.B || {},
@@ -2166,7 +2169,27 @@ export default function App() {
   };
 
   const rankingCalculado = useMemo(() => {
-    const listaJogos = Array.isArray(partidas?.[divisao]) ? partidas[divisao] : [];
+    const todosJogosDiv = Array.isArray(partidas?.[divisao]) ? partidas[divisao] : [];
+    const listaJogos = todosJogosDiv.filter((j) => {
+      if (modoFiltroRelatorio === "rodada") {
+        return Number(j.rodada) === Number(rodadaSelecionada);
+      }
+      if (modoFiltroRelatorio === "periodo") {
+        const rawData = String(j.data || j.dataHora || "").trim();
+        let iso = "";
+        if (/^\d{4}-\d{2}-\d{2}/.test(rawData)) {
+          iso = rawData.slice(0, 10);
+        } else if (/^\d{2}\/\d{2}\/\d{4}/.test(rawData)) {
+          const [d, m, a] = rawData.slice(0, 10).split("/");
+          iso = `${a}-${m}-${d}`;
+        }
+        if (!iso) return false;
+        if (dataInicioRelatorio && iso < dataInicioRelatorio) return false;
+        if (dataFimRelatorio && iso > dataFimRelatorio) return false;
+        return true;
+      }
+      return true;
+    });
     const reaisDiv = placaresReais?.[divisao] || {};
     const palpitesDiv = palpitesUsuarios?.[divisao] || {};
     const surpresasDiv = surpresasUsuarios?.[divisao] || {};
