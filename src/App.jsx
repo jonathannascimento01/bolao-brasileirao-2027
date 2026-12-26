@@ -1397,7 +1397,6 @@ export default function App() {
 
     const timer = setTimeout(() => {
       salvarEstadoSupabase({
-        usuarios: competidores,
         competidores,
         partidas,
         placaresReais,
