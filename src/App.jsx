@@ -2653,17 +2653,27 @@ export default function App() {
       { nome: "Manoel Felix", cor: "#2563eb" }
     ];
 
-    const yRodape = yGrafico + alturaGrafico + 48;
-    ctx.font = "bold 15px sans-serif";
-    const gapTag = 12;
-    const padX = 16;
-    const hTag = 34;
+    const yRodape = yGrafico + alturaGrafico + 32;
+    let fontSizeTag = 12;
+    let gapTag = 8;
+    let padX = 10;
+    const hTag = 28;
+    const maxLinhaW = 960;
 
-    const widths = rodapeCompetidores.map((item) => ctx.measureText(item.nome).width + padX * 2);
-    const totalW = widths.reduce((a, b) => a + b, 0) + gapTag * (rodapeCompetidores.length - 1);
+    ctx.font = `bold ${fontSizeTag}px sans-serif`;
+    let widths = rodapeCompetidores.map((item) => ctx.measureText(item.nome).width + padX * 2);
+    let totalW = widths.reduce((a, b) => a + b, 0) + gapTag * (rodapeCompetidores.length - 1);
 
-    // Se couber em 1 linha, centraliza tudo; senão quebra em 2 linhas centralizadas
-    const maxLinhaW = 980;
+    // Reduz levemente a fonte se passar da largura segura para nunca cortar na impressão
+    while (totalW > maxLinhaW && fontSizeTag > 9) {
+      fontSizeTag -= 0.5;
+      gapTag = Math.max(4, gapTag - 0.5);
+      padX = Math.max(6, padX - 0.5);
+      ctx.font = `bold ${fontSizeTag}px sans-serif`;
+      widths = rodapeCompetidores.map((item) => ctx.measureText(item.nome).width + padX * 2);
+      totalW = widths.reduce((a, b) => a + b, 0) + gapTag * (rodapeCompetidores.length - 1);
+    }
+
     const desenharLinhaTags = (itens, wItens, yTop) => {
       const linhaW = wItens.reduce((a, b) => a + b, 0) + gapTag * (itens.length - 1);
       let xCur = (canvas.width - linhaW) / 2;
@@ -2696,13 +2706,7 @@ export default function App() {
       });
     };
 
-    if (totalW <= maxLinhaW) {
-      desenharLinhaTags(rodapeCompetidores, widths, yRodape);
-    } else {
-      const meio = Math.ceil(rodapeCompetidores.length / 2);
-      desenharLinhaTags(rodapeCompetidores.slice(0, meio), widths.slice(0, meio), yRodape - 10);
-      desenharLinhaTags(rodapeCompetidores.slice(meio), widths.slice(meio), yRodape + 34);
-    }
+    desenharLinhaTags(rodapeCompetidores, widths, yRodape);
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
 
