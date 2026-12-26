@@ -2707,6 +2707,76 @@ export default function App() {
     };
 
     desenharLinhaTags(rodapeCompetidores, widths, yRodape);
+
+    // Mensagens de destaque: Líder (1º) e Bola Murcha (Último)
+    if (rankingCalculado.length >= 2) {
+      const lider = rankingCalculado[0];
+      const lanterna = rankingCalculado[rankingCalculado.length - 1];
+      const yCardMsg = yRodape + hTag + 20;
+      const wCardMsg = 468;
+      const hCardMsg = 78;
+      const gapCards = 24;
+      const xLider = (canvas.width - (wCardMsg * 2 + gapCards)) / 2;
+      const xLanterna = xLider + wCardMsg + gapCards;
+
+      const desenharCardMsg = (x, y, w, h, corBorda, titulo, texto1, texto2) => {
+        const r = 12;
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = corBorda;
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = corBorda;
+        ctx.font = "bold 14px sans-serif";
+        ctx.fillText(titulo, x + 16, y + 24);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 15px sans-serif";
+        ctx.fillText(texto1, x + 16, y + 47);
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "13px sans-serif";
+        ctx.fillText(texto2, x + 16, y + 66);
+      };
+
+      desenharCardMsg(
+        xLider,
+        yCardMsg,
+        wCardMsg,
+        hCardMsg,
+        "#fbbf24",
+        "PARABÉNS, LÍDER!",
+        `${lider.nome} (${lider.totalPontos} pts)`,
+        "Mandou bem demais! Segue firme na ponta da tabela."
+      );
+
+      desenharCardMsg(
+        xLanterna,
+        yCardMsg,
+        wCardMsg,
+        hCardMsg,
+        "#f43f5e",
+        "BOLA MURCHA DA RODADA",
+        `${lanterna.nome} (${lanterna.totalPontos} pts)`,
+        "Acorda pra vida! Hora de caprichar nos palpites."
+      );
+    }
+
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
 
