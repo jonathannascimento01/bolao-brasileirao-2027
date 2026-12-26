@@ -1199,7 +1199,8 @@ export default function App() {
   const [palpitesUsuarios, setPalpitesUsuarios] = useState(() => ({
     A: estadoSalvo?.palpitesUsuarios?.A || {},
     B: estadoSalvo?.palpitesUsuarios?.B || {},
-    PL: estadoSalvo?.palpitesUsuarios?.PL || {}
+    PL: estadoSalvo?.palpitesUsuarios?.PL || {},
+    PE: estadoSalvo?.palpitesUsuarios?.PE || {}
   }));
   const [surpresasUsuarios, setSurpresasUsuarios] = useState(() => ({
     A: estadoSalvo?.surpresasUsuarios?.A || {},
@@ -1377,9 +1378,11 @@ export default function App() {
           const palpitesRemotos = dadosRemotos.palpitesUsuarios || dadosRemotos.palpitesRodadas;
           if (palpitesRemotos) {
             setPalpitesUsuarios((prev) => ({
+              ...prev,
               A: palpitesRemotos.A || prev.A,
               B: palpitesRemotos.B || prev.B,
-              PL: palpitesRemotos.PL || prev.PL
+              PL: palpitesRemotos.PL || prev.PL,
+              PE: palpitesRemotos.PE || prev.PE || {}
             }));
           }
           const surpresasRemotas = dadosRemotos.surpresasUsuarios || dadosRemotos.apostasSurpresas;
