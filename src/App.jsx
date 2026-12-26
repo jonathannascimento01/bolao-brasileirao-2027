@@ -816,6 +816,26 @@ function EfeitoGolBolinha({ eventoGol }) {
     B: "Série B"
   };
 
+  const exportarBackupJson = () => {
+    try {
+      const payload = JSON.stringify(
+        { competidores, partidas, placaresReais, palpitesUsuarios, regras },
+        null,
+        2
+      );
+      const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "backup-bolao-2027-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      alert("Nao foi possivel exportar o backup: " + e.message);
+    }
+  };
   return (
     <div className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center">
       <div className="relative flex flex-col items-center animate-bounce">
@@ -5408,7 +5428,14 @@ export default function App() {
               >
                 Tutorial
               </a>
-              <button
+                            <button
+                type="button"
+                onClick={exportarBackupJson}
+                className="w-full mt-3 py-2.5 px-4 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/30 font-semibold text-sm transition"
+              >
+                Exportar Backup (JSON)
+              </button>
+<button
                 type="button"
                 onClick={() => setModalConfigAberto(false)}
                 className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black"
