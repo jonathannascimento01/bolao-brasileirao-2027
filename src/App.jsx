@@ -2568,30 +2568,127 @@ export default function App() {
     ctx.fillText(`EVOLUÇÃO ACUMULADA ATÉ A RODADA ${rodadaSelecionada}`, 90, yGrafico + 48);
 
     const maxPts = Math.max(10, ...rankingCalculado.map((c) => c.totalPontos));
-    listaGrafico.forEach((comp, idx) => {
-      const y = yGrafico + 100 + idx * 46;
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = "bold 20px sans-serif";
-      ctx.fillText(obterIniciais(comp.nome), 90, y);
+    const coresLinha = ["#fbbf24", "#10b981", "#38bdf8", "#a78bfa", "#f472b6", "#fb923c", "#94a3b8", "#34d399"];
+    const xInicio = 140;
+    const xFim = 920;
+    const yBase = yGrafico + alturaGrafico - 50;
+    const yTopo = yGrafico + 90;
+    const hArea = yBase - yTopo;
+    const nPontos = Math.max(1, listaGrafico.length);
 
-      const largura = Math.max(20, (comp.totalPontos / maxPts) * 650);
-      ctx.fillStyle = idx === 0 ? "#fbbf24" : "#10b981";
-      ctx.fillRect(170, y - 18, largura, 24);
+    // Grade horizontal suave e eixo Y
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
+    ctx.lineWidth = 1;
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "16px sans-serif";
+    for (let g = 0; g <= 4; g++) {
+      const yg = yBase - (g / 4) * hArea;
+      const val = Math.round((g / 4) * maxPts);
+      ctx.beginPath();
+      ctx.moveTo(xInicio, yg);
+      ctx.lineTo(xFim, yg);
+      ctx.stroke();
+      ctx.fillText(String(val), xInicio - 48, yg + 5);
+    }
+
+    // Linha principal conectando os competidores (evolução visual em linha)
+    ctx.beginPath();
+    ctx.strokeStyle = "#10b981";
+    ctx.lineWidth = 4;
+    listaGrafico.forEach((comp, idx) => {
+      const x = nPontos === 1 ? (xInicio + xFim) / 2 : xInicio + (idx / (nPontos - 1)) * (xFim - xInicio);
+      const y = yBase - (comp.totalPontos / maxPts) * hArea;
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Pontos e rótulos de cada competidor
+    listaGrafico.forEach((comp, idx) => {
+      const x = nPontos === 1 ? (xInicio + xFim) / 2 : xInicio + (idx / (nPontos - 1)) * (xFim - xInicio);
+      const y = yBase - (comp.totalPontos / maxPts) * hArea;
+      const cor = coresLinha[idx % coresLinha.length];
+
+      ctx.beginPath();
+      ctx.arc(x, y, 8, 0, Math.PI * 2);
+      ctx.fillStyle = cor;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#0f172a";
+      ctx.stroke();
 
       ctx.fillStyle = "#ffffff";
-      ctx.fillText(`${comp.totalPontos} pts`, 170 + largura + 16, y);
+      ctx.font = "bold 16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${comp.totalPontos} pts`, x, y - 16);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "bold 17px sans-serif";
+      ctx.fillText(obterIniciais(comp.nome), x, yBase + 28);
     });
+    ctx.textAlign = "left";
+
+    const dataUrlRelatorio = canvas.toDataURL("image/png");
+    window.__ultimoRelatorioPng = dataUrlRelatorio;
+
+    if (window.__modoExportarPdf) {
+      window.__modoExportarPdf = false;
+      const iframe = document.createElement("iframe");
+      iframe.style.position = "fixed";
+      iframe.style.right = "0";
+      iframe.style.bottom = "0";
+      iframe.style.width = "0";
+      iframe.style.height = "0";
+      iframe.style.border = "0";
+      document.body.appendChild(iframe);
+
+      const doc = iframe.contentWindow.document;
+      doc.open();
+      doc.write(
+        '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8" />' +
+        '<title>Relatório Oficial - Bolão 2027</title>' +
+        '<style>' +
+        '@page { size: A4 portrait; margin: 0; }' +
+        'html, body { margin: 0; padding: 0; width: 210mm; height: 297mm; background: #061412; display: flex; align-items: center; justify-content: center; overflow: hidden; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
+        'img { width: 100%; height: 100%; object-fit: contain; }' +
+        '</style></head><body>' +
+        '<img src="' + dataUrlRelatorio + '" />' +
+        '</body></html>'
+      );
+      doc.close();
+
+      const img = doc.querySelector("img");
+      const imprimir = () => {
+        try {
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+        } finally {
+          setTimeout(() => iframe.remove(), 1500);
+        }
+      };
+      if (img && img.complete) imprimir();
+      else if (img) img.onload = imprimir;
+      exibirToast("Abrindo PDF do relatório em 1 página A4 vertical!");
+      return;
+    }
 
     const link = document.createElement("a");
     link.download = `relatorio-bolao-${divisao}-rodada-${rodadaSelecionada}.png`;
-    link.href = canvas.toDataURL("image/png");
+    link.href = dataUrlRelatorio;
     link.click();
     exibirToast("Imagem PNG do relatório baixada com sucesso!");
   };
 
   const handleExportarRelatorioPDF = () => {
-    window.print();
-    exibirToast("Abrindo janela para salvar o relatório em PDF!");
+    window.__modoExportarPdf = true;
+    const botoes = Array.from(document.querySelectorAll("button"));
+    const btnImg = botoes.find((b) => b.textContent && b.textContent.includes("Enviar Imagem (PNG)"));
+    if (btnImg) {
+      btnImg.click();
+    } else {
+      window.__modoExportarPdf = false;
+      window.print();
+    }
   };
 
   if (mostrarAbertura) {
