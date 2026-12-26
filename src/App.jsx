@@ -2754,6 +2754,27 @@ export default function App() {
         ctx.fillText(texto2, x + 16, y + 66);
       };
 
+      const mensagensLider = [
+        "Mandou bem demais! Segue firme na ponta da tabela.",
+        "Tá voando baixo! O pessoal já tá mirando suas costas.",
+        "Aula de palpite! Líder isolado na moral.",
+        "Só tapa de qualidade! Segue o líder que é sucesso.",
+        "Quem tá na frente dita o ritmo. Parabéns, líder!",
+        "Tá com o pé quente! Difícil segurar essa fase."
+      ];
+
+      const mensagensLanterna = [
+        "Acorda pra vida! Hora de caprichar nos palpites.",
+        "Tá segurando a lanterna com força, hein? Vai clarear!",
+        "Abaixo de você só o subsolo. Reage na próxima rodada!",
+        "Errar é humano, mas insistir no erro é arte.",
+        "Bola murcha oficial! Nem o chute no escuro tá entrando.",
+        "Se o bolão fosse de ponta-cabeça, você já era campeão!"
+      ];
+
+      const msgLider = mensagensLider[Math.floor(Math.random() * mensagensLider.length)];
+      const msgLanterna = mensagensLanterna[Math.floor(Math.random() * mensagensLanterna.length)];
+
       desenharCardMsg(
         xLider,
         yCardMsg,
@@ -2762,7 +2783,7 @@ export default function App() {
         "#fbbf24",
         "PARABÉNS, LÍDER!",
         `${lider.nome} (${lider.totalPontos} pts)`,
-        "Mandou bem demais! Segue firme na ponta da tabela."
+        msgLider
       );
 
       desenharCardMsg(
@@ -2773,7 +2794,7 @@ export default function App() {
         "#f43f5e",
         "BOLA MURCHA DA RODADA",
         `${lanterna.nome} (${lanterna.totalPontos} pts)`,
-        "Acorda pra vida! Hora de caprichar nos palpites."
+        msgLanterna
       );
     }
 
