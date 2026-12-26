@@ -2628,6 +2628,71 @@ export default function App() {
     });
     ctx.textAlign = "left";
 
+    // Rodapé com as pílulas (tags) dos competidores mantendo nomes e cores originais
+    const rodapeCompetidores = [
+      { nome: "Jonathan Silva", cor: "#10b981" },
+      { nome: "JONAS TIMBA", cor: "#f59e0b" },
+      { nome: "Luciano macieira", cor: "#38bdf8" },
+      { nome: "Jardel", cor: "#f43f5e" },
+      { nome: "Antonio jose da silva", cor: "#a855f7" },
+      { nome: "eduardovitor87", cor: "#eab308" },
+      { nome: "Deco", cor: "#10b981" },
+      { nome: "Manoel Felix", cor: "#f59e0b" }
+    ];
+
+    const yRodape = yGrafico + alturaGrafico + 48;
+    ctx.font = "bold 15px sans-serif";
+    const gapTag = 12;
+    const padX = 16;
+    const hTag = 34;
+
+    const widths = rodapeCompetidores.map((item) => ctx.measureText(item.nome).width + padX * 2);
+    const totalW = widths.reduce((a, b) => a + b, 0) + gapTag * (rodapeCompetidores.length - 1);
+
+    // Se couber em 1 linha, centraliza tudo; senão quebra em 2 linhas centralizadas
+    const maxLinhaW = 980;
+    const desenharLinhaTags = (itens, wItens, yTop) => {
+      const linhaW = wItens.reduce((a, b) => a + b, 0) + gapTag * (itens.length - 1);
+      let xCur = (canvas.width - linhaW) / 2;
+      itens.forEach((item, i) => {
+        const w = wItens[i];
+        const r = hTag / 2;
+        ctx.beginPath();
+        ctx.moveTo(xCur + r, yTop);
+        ctx.lineTo(xCur + w - r, yTop);
+        ctx.quadraticCurveTo(xCur + w, yTop, xCur + w, yTop + r);
+        ctx.lineTo(xCur + w, yTop + hTag - r);
+        ctx.quadraticCurveTo(xCur + w, yTop + hTag, xCur + w - r, yTop + hTag);
+        ctx.lineTo(xCur + r, yTop + hTag);
+        ctx.quadraticCurveTo(xCur, yTop + hTag, xCur, yTop + hTag - r);
+        ctx.lineTo(xCur, yTop + r);
+        ctx.quadraticCurveTo(xCur, yTop, xCur + r, yTop);
+        ctx.closePath();
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = item.cor;
+        ctx.stroke();
+
+        ctx.fillStyle = item.cor;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(item.nome, xCur + w / 2, yTop + hTag / 2 + 1);
+        xCur += w + gapTag;
+      });
+    };
+
+    if (totalW <= maxLinhaW) {
+      desenharLinhaTags(rodapeCompetidores, widths, yRodape);
+    } else {
+      const meio = Math.ceil(rodapeCompetidores.length / 2);
+      desenharLinhaTags(rodapeCompetidores.slice(0, meio), widths.slice(0, meio), yRodape - 10);
+      desenharLinhaTags(rodapeCompetidores.slice(meio), widths.slice(meio), yRodape + 34);
+    }
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+
     const dataUrlRelatorio = canvas.toDataURL("image/png");
     window.__ultimoRelatorioPng = dataUrlRelatorio;
 
