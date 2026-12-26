@@ -2558,7 +2558,7 @@ export default function App() {
     });
 
     const yGrafico = 205 + alturaClassificacao + 35;
-    const listaGrafico = rankingCalculado.slice(0, 6);
+    const listaGrafico = rankingCalculado;
     const alturaGrafico = Math.max(160, 95 + listaGrafico.length * 48);
 
     ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
