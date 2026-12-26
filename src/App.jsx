@@ -231,7 +231,7 @@ const REGRAS_INICIAIS = {
   turnoEncerrado: false,
   regulamentoExtra: [
     "Enviar as apostas surpresas até o dia 26/01/2027 às 23:59 (com ajustes permitidos até este prazo).",
-    "Enviar as simulações dos jogos até cinco minutos antes de iniciar a primeira partida da rodada. Ex: Se a partida for começar às 16:30, as apostas precisam ser enviadas para o sistema via app, até às 16:25. Atenção, vamos seguir os horários oficiais definidos pela CBF / tabela oficial. Após o limite do horário, as apostas serão travadas, impedindo de qualquer pessoa manipular os placares, inclusive o ADM."
+    "Enviar as simulações de cada jogo até cinco minutos antes de iniciar aquela partida (trava individual por horário). Ex: Se a partida for começar às 16:30, as apostas precisam ser enviadas para o sistema via app, até às 16:25. Atenção, vamos seguir os horários oficiais definidos pela CBF / tabela oficial. Após o limite do horário, as apostas serão travadas, impedindo de qualquer pessoa manipular os placares, inclusive o ADM."
   ]
 };
 
@@ -543,6 +543,13 @@ function formatarCelular(valor) {
   return `(${nums.slice(0, 2)}) ${nums.slice(2, 7)}-${nums.slice(7)}`;
 }
 
+function jogoTravado(jogo, agoraTimestamp) {
+  if (!jogo || !jogo.data || !jogo.hora) return false;
+  const inicioMs = new Date(`${jogo.data}T${jogo.hora}:00-03:00`).getTime();
+  if (Number.isNaN(inicioMs)) return false;
+  const limiteMs = inicioMs - 5 * 60 * 1000;
+  return agoraTimestamp >= limiteMs;
+}
 function jogoPL16Travado(jogo, agoraTimestamp) {
   if (!jogo?.id) return false;
   if (["PL-r16-j1", "PL-r16-j2", "PL-r16-j3", "PL-r16-j4", "PL-r16-j5"].includes(jogo.id)) {
@@ -1731,7 +1738,7 @@ export default function App() {
 
   const atualizarPalpiteUsuario = (jogoId, lado, valor) => {
     if (!usuarioLogado) return;
-    if (divisao === "PL" && Number(rodadaSelecionada) === 16 ? jogoPL16Travado(partidas[divisao]?.find((j) => j.id === jogoId), agoraTimestamp) : statusPrazoRodadaAtual.travado) {
+    if (jogoTravado(partidas[divisao]?.find((j) => j.id === jogoId), agoraTimestamp)) {
       exibirToast(
         "Prazo encerrado! As apostas foram travadas 5 minutos antes da 1ª partida da rodada."
       );
@@ -2878,7 +2885,10 @@ export default function App() {
     const st = String(j.status || "").toUpperCase();
     const encerrado = Boolean(j.encerrado) || st === "ENCERRADO" || st === "FINISHED" || st === "FT";
     if (encerrado) return false;
-    return st === "IN_PLAY" || st === "PAUSED" || st === "LIVE" || st === "AO_VIVO" || st === "AO VIVO" || st === "EM ANDAMENTO";
+    const statusLive = st === "IN_PLAY" || st === "PAUSED" || st === "LIVE" || st === "AO_VIVO" || st === "AO VIVO" || st === "EM ANDAMENTO";
+    const tsIni = j?.data && j?.hora ? new Date(`${j.data}T${j.hora}:00-03:00`).getTime() : null;
+    const diffMin = tsIni && !Number.isNaN(tsIni) ? (agoraTimestamp - tsIni) / 60000 : -1;
+    return statusLive || (tsIni !== null && diffMin >= 0 && diffMin < 115);
   }).length;
   const temJogoAoVivo = qtdJogosAoVivo > 0;
   const competidoresFiltrados = Array.isArray(competidores) ? competidores.filter(ehCompetidorElegivel) : [];
@@ -3243,8 +3253,8 @@ export default function App() {
                           type="number"
                           min="0"
                           max="99"
-                          disabled={divisao === "PL" && Number(rodadaSelecionada) === 16 ? jogoPL16Travado(jogo, agoraTimestamp) : statusPrazoRodadaAtual.travado}
-                          value={(divisao === "PL" && Number(rodadaSelecionada) === 16 ? jogoPL16Travado(jogo, agoraTimestamp) : statusPrazoRodadaAtual.travado) && temPlacarRealPL ? placarExibicaoMandante : meuPalpite.mandante}
+                          disabled={jogoTravado(jogo, agoraTimestamp)}
+                          value={(jogoTravado(jogo, agoraTimestamp)) && temPlacarRealPL ? placarExibicaoMandante : meuPalpite.mandante}
                           onChange={(e) => atualizarPalpiteUsuario(jogo.id, "mandante", e.target.value)}
                           placeholder="-"
                           className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700 text-center text-base font-black text-white focus:border-emerald-400 focus:outline-none disabled:opacity-80"
@@ -3254,8 +3264,8 @@ export default function App() {
                           type="number"
                           min="0"
                           max="99"
-                          disabled={divisao === "PL" && Number(rodadaSelecionada) === 16 ? jogoPL16Travado(jogo, agoraTimestamp) : statusPrazoRodadaAtual.travado}
-                          value={(divisao === "PL" && Number(rodadaSelecionada) === 16 ? jogoPL16Travado(jogo, agoraTimestamp) : statusPrazoRodadaAtual.travado) && temPlacarRealPL ? placarExibicaoVisitante : meuPalpite.visitante}
+                          disabled={jogoTravado(jogo, agoraTimestamp)}
+                          value={(jogoTravado(jogo, agoraTimestamp)) && temPlacarRealPL ? placarExibicaoVisitante : meuPalpite.visitante}
                           onChange={(e) => atualizarPalpiteUsuario(jogo.id, "visitante", e.target.value)}
                           placeholder="-"
                           className="w-11 h-11 rounded-xl bg-slate-950 border border-slate-700 text-center text-base font-black text-white focus:border-emerald-400 focus:outline-none disabled:opacity-80"
@@ -3371,7 +3381,7 @@ export default function App() {
               })}
             </div>
 
-            {!statusPrazoRodadaAtual.travado && (
+            {(partidas?.[divisao] || []).filter((j) => Number(j.rodada) === Number(rodadaSelecionada)).some((j) => !jogoTravado(j, agoraTimestamp)) && (
               <div className="flex justify-end">
                 <button
                   onClick={() => exibirToast("Suas apostas desta rodada foram salvas com sucesso!")}
@@ -4660,14 +4670,10 @@ export default function App() {
               st === "FINISHED" ||
               st === "FT";
             if (encerrado) return false;
-            return (
-              st === "IN_PLAY" ||
-              st === "PAUSED" ||
-              st === "LIVE" ||
-              st === "AO_VIVO" ||
-              st === "AO VIVO" ||
-              st === "EM ANDAMENTO"
-            );
+            const statusLive = st === "IN_PLAY" || st === "PAUSED" || st === "LIVE" || st === "AO_VIVO" || st === "AO VIVO" || st === "EM ANDAMENTO";
+            const tsIni = j?.data && j?.hora ? new Date(`${j.data}T${j.hora}:00-03:00`).getTime() : null;
+            const diffMin = tsIni && !Number.isNaN(tsIni) ? (agoraTimestamp - tsIni) / 60000 : -1;
+            return statusLive || (tsIni !== null && diffMin >= 0 && diffMin < 115);
           });
 
           return (
