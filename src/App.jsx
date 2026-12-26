@@ -4712,8 +4712,9 @@ export default function App() {
                   const horaTexto = jogo.hora || jogo.horario || "";
                   const evLive = eventosAoVivoPL?.[jogo.id] || {};
                   const golsLive = Array.isArray(evLive?.gols) ? evLive.gols : [];
-                  const placarM = evLive.mandante ?? evLive.golsMandante ?? jogo.golsMandante ?? jogo.placarMandante ?? jogo.placarReal?.mandante ?? "-";
-                  const placarV = evLive.visitante ?? evLive.golsVisitante ?? jogo.golsVisitante ?? jogo.placarVisitante ?? jogo.placarReal?.visitante ?? "-";
+                  const placarRes = placaresReais?.[divisao]?.[jogo.id] || {};
+                  const placarM = ehPlacarPreenchido(placarRes.mandante) ? placarRes.mandante : (evLive.mandante ?? evLive.golsMandante ?? jogo.golsMandante ?? jogo.placarMandante ?? jogo.placarReal?.mandante ?? "-");
+                  const placarV = ehPlacarPreenchido(placarRes.visitante) ? placarRes.visitante : (evLive.visitante ?? evLive.golsVisitante ?? jogo.golsVisitante ?? jogo.placarVisitante ?? jogo.placarReal?.visitante ?? "-");
 
                   return (
                     <div
