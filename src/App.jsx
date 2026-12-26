@@ -495,31 +495,47 @@ async function buscarEstadoSupabase() {
   return rows[0]?.dados || null;
 }
 
+let _supabaseSaveEmAndamento = false;
+let _supabaseUltimoSaveTs = 0;
+
 async function salvarEstadoSupabase(payloadDados) {
   if (!SUPABASE_CONFIGURADO) return false;
-  const url = `${SUPABASE_URL}/rest/v1/bolao_estado_2027?on_conflict=id`;
-  const resp = await fetch(url, {
-    method: "POST",
-    headers: {
-      apikey: SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-      "Content-Type": "application/json",
-      Prefer: "resolution=merge-duplicates,return=minimal"
-    },
-    body: JSON.stringify([
-      {
-        id: SUPABASE_ROW_ID,
-        dados: payloadDados,
-        updated_at: new Date().toISOString()
-      }
-    ])
-  });
-  if (!resp.ok) {
-    const detalhe = await resp.text().catch(() => "");
-    console.error("Supabase POST falhou:", resp.status, detalhe);
+  const agoraSave = Date.now();
+  if (_supabaseSaveEmAndamento || (agoraSave - _supabaseUltimoSaveTs < 2000)) {
     return false;
   }
-  return true;
+  _supabaseSaveEmAndamento = true;
+  _supabaseUltimoSaveTs = agoraSave;
+  try {
+    const url = `${SUPABASE_URL}/rest/v1/bolao_estado_2027?on_conflict=id`;
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates,return=minimal"
+      },
+      body: JSON.stringify([
+        {
+          id: SUPABASE_ROW_ID,
+          dados: payloadDados,
+          updated_at: new Date().toISOString()
+        }
+      ])
+    });
+    if (!resp.ok) {
+      const detalhe = await resp.text().catch(() => "");
+      console.error("Supabase POST falhou:", resp.status, detalhe);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("Erro ao sincronizar Supabase:", err);
+    return false;
+  } finally {
+    _supabaseSaveEmAndamento = false;
+  }
 }
 
 // ============================================================================
