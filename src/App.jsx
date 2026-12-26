@@ -2568,7 +2568,20 @@ export default function App() {
     ctx.fillText(`EVOLUÇÃO ACUMULADA ATÉ A RODADA ${rodadaSelecionada}`, 90, yGrafico + 48);
 
     const maxPts = Math.max(10, ...rankingCalculado.map((c) => c.totalPontos));
-    const coresLinha = ["#fbbf24", "#10b981", "#38bdf8", "#a78bfa", "#f472b6", "#fb923c", "#94a3b8", "#34d399"];
+    const coresCompetidores = {
+      "jonathan silva": "#10b981",
+      "jonas timba": "#f59e0b",
+      "luciano macieira": "#38bdf8",
+      "jardel": "#f43f5e",
+      "antonio jose da silva": "#a855f7",
+      "eduardovitor87": "#84cc16",
+      "deco": "#ffffff",
+      "manoel felix": "#2563eb"
+    };
+    const obterCorCompetidor = (nome = "") => {
+      const chave = String(nome).trim().toLowerCase();
+      return coresCompetidores[chave] || "#10b981";
+    };
     const xInicio = 140;
     const xFim = 920;
     const yBase = yGrafico + alturaGrafico - 50;
@@ -2607,7 +2620,7 @@ export default function App() {
     listaGrafico.forEach((comp, idx) => {
       const x = nPontos === 1 ? (xInicio + xFim) / 2 : xInicio + (idx / (nPontos - 1)) * (xFim - xInicio);
       const y = yBase - (comp.totalPontos / maxPts) * hArea;
-      const cor = coresLinha[idx % coresLinha.length];
+      const cor = obterCorCompetidor(comp.nome);
 
       ctx.beginPath();
       ctx.arc(x, y, 8, 0, Math.PI * 2);
@@ -2635,9 +2648,9 @@ export default function App() {
       { nome: "Luciano macieira", cor: "#38bdf8" },
       { nome: "Jardel", cor: "#f43f5e" },
       { nome: "Antonio jose da silva", cor: "#a855f7" },
-      { nome: "eduardovitor87", cor: "#eab308" },
-      { nome: "Deco", cor: "#10b981" },
-      { nome: "Manoel Felix", cor: "#f59e0b" }
+      { nome: "eduardovitor87", cor: "#84cc16" },
+      { nome: "Deco", cor: "#ffffff" },
+      { nome: "Manoel Felix", cor: "#2563eb" }
     ];
 
     const yRodape = yGrafico + alturaGrafico + 48;
