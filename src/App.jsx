@@ -3975,10 +3975,10 @@ export default function App() {
                   </div>)}
                 </div>
 
-                <div className="h-64 w-full min-w-0 bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
+                <div className="h-64 w-full min-w-0 overflow-hidden bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
                   {dadosGraficoEvolucao.length > 0 ? (
                     <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={dadosGraficoEvolucao}>
+                      <AreaChart data={dadosGraficoEvolucao} margin={{ top: 10, right: 20, left: -10, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
                         <XAxis
   dataKey="rodada"
@@ -4145,9 +4145,9 @@ export default function App() {
                               stroke={cor}
                               fill={cor}
                               fillOpacity={0.15}
-                              strokeWidth={2.5}
-                              dot={{ r: 5, strokeWidth: 2, fill: cor }}
-                              activeDot={{ r: 7 }}
+                              strokeWidth={1.5}
+                              dot={{ r: 2.5, strokeWidth: 2, fill: cor }}
+                              activeDot={{ r: 4.5 }}
                               isAnimationActive={false}
                             />
                           );
