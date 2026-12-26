@@ -4774,6 +4774,11 @@ export default function App() {
                                 ? palpite.visitante
                                 : palpite?.fora;
                             const temPalpite = pm !== undefined && pm !== "" && pv !== undefined && pv !== "";
+                            const temPlacarLive = placarM !== "-" && placarV !== "-" && placarM !== "" && placarV !== "" && placarM !== undefined && placarV !== undefined;
+                            const ptsLiveObj = temPalpite && temPlacarLive
+                              ? calcularPontosPartida({ mandante: pm, visitante: pv }, { mandante: placarM, visitante: placarV }, jogo, regras)
+                              : null;
+                            const ptsLive = ptsLiveObj && typeof ptsLiveObj.pontos === "number" ? ptsLiveObj.pontos : null;
 
                             return (
                               <div
