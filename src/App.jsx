@@ -243,11 +243,26 @@ const REGRAS_INICIAIS = {
 };
 
 const PLACARES_INICIAIS_PL = {
-  "PL-r16-j1": { mandante: 1, visitante: 4 }, // Brentford 1 x 4 Newcastle (FT)
-  "PL-r16-j2": { mandante: 1, visitante: 1 }, // Bournemouth 1 x 1 Coventry City (FT)
-  "PL-r16-j3": { mandante: 3, visitante: 0 }, // Leeds United 3 x 0 Fulham (FT)
-  "PL-r16-j4": { mandante: 2, visitante: 1 }, // Manchester City 2 x 1 Hull City (FT)
-  "PL-r16-j5": { mandante: 2, visitante: 1 }  // Liverpool 1 x 0 Tottenham (Ao vivo - 52')
+  "PL-r16-j1": { mandante: 1, visitante: 4, encerrado: true },
+  "PL-r16-j3": { mandante: 3, visitante: 0, encerrado: true },
+  "PL-r16-j4": { mandante: 2, visitante: 1, encerrado: true },
+  "PL-r16-j2": { mandante: 1, visitante: 1, encerrado: true },
+  "PL-r16-j5": { mandante: 2, visitante: 1, encerrado: true },
+  "PL-r16-j6": { mandante: 4, visitante: 0, encerrado: true },
+  "PL-r16-j7": { mandante: 2, visitante: 1, encerrado: true },
+  "PL-r16-j8": { mandante: 2, visitante: 2, encerrado: true },
+  "PL-r16-j9": { mandante: 3, visitante: 2, encerrado: true },
+  "PL-r16-j10": { mandante: 0, visitante: 2, encerrado: true },
+  "PL-r17-j1": { mandante: 2, visitante: 0, encerrado: true },
+  "PL-r17-j2": { mandante: 0, visitante: 2, encerrado: true },
+  "PL-r17-j3": { mandante: 0, visitante: 4, encerrado: true },
+  "PL-r17-j5": { mandante: 1, visitante: 0, encerrado: true },
+  "PL-r17-j4": { mandante: 0, visitante: 0, encerrado: true },
+  "PL-r17-j6": { mandante: 1, visitante: 1, encerrado: true },
+  "PL-r17-j7": { mandante: 1, visitante: 2, encerrado: true },
+  "PL-r17-j8": { mandante: 1, visitante: 3, encerrado: true },
+  "PL-r17-j9": { mandante: 2, visitante: 0, encerrado: true },
+  "PL-r17-j10": { mandante: 0, visitante: 1, encerrado: false }
 };
 
 function gerarPartidasIniciais() {
@@ -476,7 +491,7 @@ const GABARITO_OFICIAL_INICIAL = {
   },
   PL: {
     g4: ["ars", "mci", "bha", "liv"],
-    z4: ["mun", "ful", "cry", "ips"],
+    z4: ["mun", "ful", "ips", "cry"],
     artilheiroClube: "mci",
     artilheiroNome: "Erling Haaland"
   }
@@ -1263,8 +1278,8 @@ export default function App() {
     B: estadoSalvo?.placaresReais?.B || {},
     PE: estadoSalvo?.placaresReais?.PE || {},
     PL: {
-      ...PLACARES_INICIAIS_PL,
-      ...(estadoSalvo?.placaresReais?.PL || {})
+      ...(estadoSalvo?.placaresReais?.PL || {}),
+      ...PLACARES_INICIAIS_PL
     }
   }));
   const [eventosAoVivoPL, setEventosAoVivoPL] = useState(() => estadoSalvo?.eventosAoVivoPL || {});
