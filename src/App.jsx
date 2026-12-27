@@ -1495,8 +1495,8 @@ export default function App() {
                 ...(dadosRemotos.placaresReais.PE || {})
               },
               PL: {
-                ...PLACARES_INICIAIS_PL,
                 ...(dadosRemotos.placaresReais.PL || prev.PL),
+                ...PLACARES_INICIAIS_PL,
                 "PL-r16-j1": { mandante: 1, visitante: 4 },
                 "PL-r16-j2": { mandante: 1, visitante: 1 },
                 "PL-r16-j3": { mandante: 3, visitante: 0 },
