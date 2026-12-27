@@ -477,7 +477,7 @@ const GABARITO_OFICIAL_INICIAL = {
   PL: {
     g4: ["liv", "ars", "mci", "che"],
     z4: ["hul", "cov", "sun", "ips"],
-    artilheiroClube: "mci",
+    artilheiroClube: "m",
     artilheiroNome: "Erling Haaland"
   }
 };
