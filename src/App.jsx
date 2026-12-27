@@ -1162,7 +1162,7 @@ export default function App() {
       if (salvo && typeof salvo === "object") {
         return {
           A: Array.isArray(salvo.A) && salvo.A.length > 0 ? salvo.A : padraoTop3,
-          PL: Array.isArray(salvo.PL) && salvo.PL.length > 0 ? salvo.PL : padraoTop3,
+          PL: Array.isArray(salvo.PL) && salvo.PL.length > 0 && salvo.PL[0]?.nome !== "A definir" ? salvo.PL : [{ nome: "Erling Haaland", clube: "Manchester City", gols: 16 }, { nome: "Dominic Calvert-Lewin", clube: "Leeds United", gols: 10 }, { nome: "Nicolas Jackson", clube: "Aston Villa", gols: 10 }],
           PE: Array.isArray(salvo.PE) && salvo.PE.length > 0 ? salvo.PE : padraoTop3
         };
       }
@@ -1174,9 +1174,9 @@ export default function App() {
         { nome: "A definir", clube: "-", gols: 0 }
       ],
       PL: [
-        { nome: "A definir", clube: "-", gols: 0 },
-        { nome: "A definir", clube: "-", gols: 0 },
-        { nome: "A definir", clube: "-", gols: 0 }
+        { nome: "Erling Haaland", clube: "Manchester City", gols: 16 },
+        { nome: "Dominic Calvert-Lewin", clube: "Leeds United", gols: 10 },
+        { nome: "Nicolas Jackson", clube: "Aston Villa", gols: 10 }
       ],
       PE: [
         { nome: "A definir", clube: "-", gols: 0 },
