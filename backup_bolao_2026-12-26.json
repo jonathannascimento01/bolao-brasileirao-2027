@@ -1,0 +1,1 @@
+Get-Clipboard | Set-Content -Path "backup_bolao_2026-12-26.json" -Encoding UTF8
