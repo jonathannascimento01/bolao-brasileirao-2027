@@ -1152,9 +1152,20 @@ export default function App() {
   const [abaAtiva, setAbaAtiva] = useState("partidas");
   const [divisao, setDivisao] = useState("A");
   const [artilheirosTop3, setArtilheirosTop3] = useState(() => {
+    const padraoTop3 = [
+      { nome: "A definir", clube: "-", gols: 0 },
+      { nome: "A definir", clube: "-", gols: 0 },
+      { nome: "A definir", clube: "-", gols: 0 }
+    ];
     try {
       const salvo = JSON.parse(localStorage.getItem("bolao2027_artilheiros_top3") || "null");
-      if (salvo && typeof salvo === "object") return salvo;
+      if (salvo && typeof salvo === "object") {
+        return {
+          A: Array.isArray(salvo.A) && salvo.A.length > 0 ? salvo.A : padraoTop3,
+          PL: Array.isArray(salvo.PL) && salvo.PL.length > 0 ? salvo.PL : padraoTop3,
+          PE: Array.isArray(salvo.PE) && salvo.PE.length > 0 ? salvo.PE : padraoTop3
+        };
+      }
     } catch {}
     return {
       A: [
@@ -5284,7 +5295,7 @@ export default function App() {
                 { key: "PL", titulo: "Premier League", cor: "border-purple-500/40" },
                 { key: "PE", titulo: "Campeonato Pernambucano", cor: "border-amber-500/40" }
               ].map((camp) => {
-                const top3 = Array.isArray(artilheirosTop3?.[camp.key]) ? artilheirosTop3[camp.key].slice(0, 3) : [];
+                const top3 = Array.isArray(artilheirosTop3?.[camp.key]) && artilheirosTop3[camp.key].length > 0 ? artilheirosTop3[camp.key].slice(0, 3) : [{ nome: "A definir", clube: "-", gols: 0 }, { nome: "A definir", clube: "-", gols: 0 }, { nome: "A definir", clube: "-", gols: 0 }];
                 return (
                   <div key={camp.key} className={`bg-slate-900 border ${camp.cor} rounded-2xl p-4 space-y-3`}>
                     <h3 className="text-sm font-black text-white uppercase tracking-wide">
