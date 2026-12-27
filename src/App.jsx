@@ -1162,12 +1162,12 @@ export default function App() {
         { nome: "A definir", clube: "-", gols: 0 },
         { nome: "A definir", clube: "-", gols: 0 }
       ],
-      B: [
+      PL: [
         { nome: "A definir", clube: "-", gols: 0 },
         { nome: "A definir", clube: "-", gols: 0 },
         { nome: "A definir", clube: "-", gols: 0 }
       ],
-      PL: [
+      PE: [
         { nome: "A definir", clube: "-", gols: 0 },
         { nome: "A definir", clube: "-", gols: 0 },
         { nome: "A definir", clube: "-", gols: 0 }
@@ -5273,7 +5273,7 @@ export default function App() {
                 Top 3 Artilheiros dos Campeonatos
               </h2>
               <p className="text-xs text-slate-400 mt-1">
-                Os três primeiros goleadores de cada campeonato (Série A, Série B e Premier League).
+                Os três primeiros goleadores de cada campeonato (Série A, Premier League e Pernambucano).
                 {isAdmin ? " Como ADM, você pode editar os nomes, clubes e gols diretamente abaixo." : ""}
               </p>
             </div>
@@ -5281,8 +5281,8 @@ export default function App() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {[
                 { key: "A", titulo: "Brasileirão Série A", cor: "border-emerald-500/40" },
-                { key: "B", titulo: "Brasileirão Série B", cor: "border-sky-500/40" },
-                { key: "PL", titulo: "Premier League", cor: "border-purple-500/40" }
+                { key: "PL", titulo: "Premier League", cor: "border-purple-500/40" },
+                { key: "PE", titulo: "Campeonato Pernambucano", cor: "border-amber-500/40" }
               ].map((camp) => {
                 const top3 = Array.isArray(artilheirosTop3?.[camp.key]) ? artilheirosTop3[camp.key].slice(0, 3) : [];
                 return (
