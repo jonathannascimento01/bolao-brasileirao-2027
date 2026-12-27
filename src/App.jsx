@@ -1656,7 +1656,7 @@ export default function App() {
       ? rodadasOrdenadas[0]
       : rodadasOrdenadas.find((r) => {
           if (novaDivisao === "PL" && Number(r) === 16) return false;
-          if (novaDivisao === "PL" && Number(r) === 17 && Date.now() >= new Date("2026-12-27T15:45:00-03:00").getTime()) return false;
+          if (novaDivisao === "PL" && Number(r) === 17 && Date.now() >= new Date("2026-12-27T18:15:00-03:00").getTime()) return false;
           const jogosR = (Array.isArray(partidas?.[novaDivisao]) ? partidas[novaDivisao] : []).filter(
             (p) => Number(p.rodada) === Number(r)
           );
@@ -3314,7 +3314,7 @@ export default function App() {
   const rodadasDisponiveisDivisao = [...new Set(jogosDaDivisao.map((p) => Number(p.rodada || 1)))].sort(
     (a, b) => a - b
   );
-  const fimRodada17PLMs = new Date("2026-12-27T15:45:00-03:00").getTime();
+  const fimRodada17PLMs = new Date("2026-12-27T18:15:00-03:00").getTime();
   const rodadasVisiveisUsuario = isAdmin
     ? rodadasDisponiveisDivisao
     : rodadasDisponiveisDivisao.filter((r) => {
