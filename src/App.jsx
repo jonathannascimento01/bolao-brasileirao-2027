@@ -5313,7 +5313,7 @@ export default function App() {
                                     if ([nPm, nPv, nRm, nRv].some((n) => Number.isNaN(n))) return null;
 
                                     let ptsParcial = 0;
-                                    if (typeof calcularPontuacao === "function") {
+                                    if (typeof ptsLive === "number") { ptsParcial = ptsLive; } else if (typeof calcularPontuacao === "function") {
                                       const res = calcularPontuacao(
                                         { mandante: nPm, visitante: nPv },
                                         { mandante: nRm, visitante: nRv },
