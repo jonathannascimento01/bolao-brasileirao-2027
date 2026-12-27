@@ -5192,8 +5192,44 @@ export default function App() {
                   const evLive = eventosAoVivoPL?.[jogo.id] || {};
                   const golsLive = Array.isArray(evLive?.gols) ? evLive.gols : [];
                   const placarRes = placaresReais?.[divisao]?.[jogo.id] || {};
-                  const placarM = ehPlacarPreenchido(placarRes.mandante) ? placarRes.mandante : (evLive.mandante ?? evLive.golsMandante ?? jogo.golsMandante ?? jogo.placarMandante ?? jogo.placarReal?.mandante ?? "-");
-                  const placarV = ehPlacarPreenchido(placarRes.visitante) ? placarRes.visitante : (evLive.visitante ?? evLive.golsVisitante ?? jogo.golsVisitante ?? jogo.placarVisitante ?? jogo.placarReal?.visitante ?? "-");
+                  const placarMApi =
+                    evLive.mandante ??
+                    evLive.golsMandante ??
+                    evLive.placarM ??
+                    evLive.home ??
+                    evLive.casa ??
+                    evLive.score?.home ??
+                    evLive.score?.fullTime?.home ??
+                    jogo.golsMandante ??
+                    jogo.placarMandante ??
+                    jogo.homeScore ??
+                    jogo.placar?.mandante ??
+                    jogo.placarReal?.mandante ??
+                    jogo.score?.fullTime?.home;
+                  const placarVApi =
+                    evLive.visitante ??
+                    evLive.golsVisitante ??
+                    evLive.placarV ??
+                    evLive.away ??
+                    evLive.fora ??
+                    evLive.score?.away ??
+                    evLive.score?.fullTime?.away ??
+                    jogo.golsVisitante ??
+                    jogo.placarVisitante ??
+                    jogo.awayScore ??
+                    jogo.placar?.visitante ??
+                    jogo.placarReal?.visitante ??
+                    jogo.score?.fullTime?.away;
+                  const placarM = ehPlacarPreenchido(placarRes.mandante)
+                    ? placarRes.mandante
+                    : ehPlacarPreenchido(placarMApi)
+                    ? placarMApi
+                    : 0;
+                  const placarV = ehPlacarPreenchido(placarRes.visitante)
+                    ? placarRes.visitante
+                    : ehPlacarPreenchido(placarVApi)
+                    ? placarVApi
+                    : 0;
 
                   return (
                     <div
