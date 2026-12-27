@@ -4709,13 +4709,18 @@ export default function App() {
                   { chave: "placarCerto", label: "Placar Certo (pts)" },
                   { chave: "golCerto", label: "Gol Certo (pt)" },
                   { chave: "placarErrado", label: "Placar Errado (pt)" },
-                  { chave: "bonusJogoDificil", label: "Pontuação Extra (pts)" }
+                  { chave: "bonusJogoDificil", label: "Pontuação Extra (pts)" },
+                  { chave: "artilheiro", label: "Artilheiro (pts)", padrao: 50 },
+                  { chave: "g4OrdemCorreta", label: "G4 - Ordem Correta (pts/time)", padrao: 10 },
+                  { chave: "g4Aleatorio", label: "G4 - Aleatório (pts/time)", padrao: 5 },
+                  { chave: "z4OrdemCorreta", label: "Z4 - Ordem Correta (pts/time)", padrao: 10 },
+                  { chave: "z4Aleatorio", label: "Z4 - Aleatório (pts/time)", padrao: 5 }
                 ].map((item) => (
                   <div key={item.chave} className="p-3 rounded-xl bg-slate-950 border border-slate-800">
                     <label className="block text-[11px] font-bold text-slate-400 mb-1">{item.label}</label>
                     <input
                       type="number"
-                      value={regras[item.chave]}
+                      value={regras[item.chave] ?? item.padrao ?? 0}
                       onChange={(e) =>
                         setRegras((prev) => ({ ...prev, [item.chave]: Number(e.target.value) }))
                       }
