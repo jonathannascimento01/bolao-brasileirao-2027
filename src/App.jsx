@@ -1411,13 +1411,42 @@ export default function App() {
         }
       } catch (e) {
         console.error("Falha ao buscar dados no Supabase:", e);
-      } finally { /* escrita liberada apenas quando dadosRemotos existir */ }
+      } finally {
+        if (ativo) sincronizouNuvemRef.current = true;
+      }
     }
     carregarNuvem();
     return () => {
       ativo = false;
     };
   }, []);
+
+  useEffect(() => {
+    try {
+      const estadoParaSalvar = {
+        competidores,
+        partidas,
+        placaresReais,
+        eventosAoVivoPL,
+        palpitesUsuarios,
+        surpresasUsuarios,
+        gabaritoOficial,
+        regras
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(estadoParaSalvar));
+    } catch (e) {
+      console.error("Erro ao salvar dados locais:", e);
+    }
+  }, [
+    competidores,
+    partidas,
+    placaresReais,
+    eventosAoVivoPL,
+    palpitesUsuarios,
+    surpresasUsuarios,
+    gabaritoOficial,
+    regras
+  ]);
 
   useEffect(() => {
     if (!SUPABASE_CONFIGURADO || !sincronizouNuvemRef.current || !Array.isArray(competidores) || competidores.length === 0) return;
