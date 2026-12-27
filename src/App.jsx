@@ -1286,7 +1286,7 @@ export default function App() {
   const [gabaritoOficial, setGabaritoOficial] = useState(() => ({
     A: estadoSalvo?.gabaritoOficial?.A || GABARITO_OFICIAL_INICIAL.A,
     B: estadoSalvo?.gabaritoOficial?.B || GABARITO_OFICIAL_INICIAL.B,
-    PL: estadoSalvo?.gabaritoOficial?.PL || GABARITO_OFICIAL_INICIAL.PL
+    PL: GABARITO_OFICIAL_INICIAL.PL
   }));
   const [regras, setRegras] = useState(estadoSalvo?.regras || REGRAS_INICIAIS);
 
