@@ -674,8 +674,15 @@ function calcularPontosPartida(palpite, real, jogo, regras) {
 function calcularPontosSurpresas(aposta, gabarito, regras) {
   if (!aposta || !gabarito) return { total: 0, alvos: 0, aleatorios: 0 };
 
+  let total = 0;
   let alvos = 0;
   let aleatorios = 0;
+
+  const ptsG4Exato = Number(regras?.g4OrdemCorreta ?? regras?.surpresaAlvo ?? 10);
+  const ptsG4Aleat = Number(regras?.g4Aleatorio ?? regras?.surpresaAleatorio ?? 5);
+  const ptsZ4Exato = Number(regras?.z4OrdemCorreta ?? regras?.surpresaAlvo ?? 10);
+  const ptsZ4Aleat = Number(regras?.z4Aleatorio ?? regras?.surpresaAleatorio ?? 5);
+  const ptsArtilheiro = Number(regras?.artilheiro ?? 50);
 
   const g4Palpite = aposta.g4 || [];
   const g4Real = gabarito.g4 || [];
@@ -683,8 +690,10 @@ function calcularPontosSurpresas(aposta, gabarito, regras) {
     if (!clubeId) return;
     if (g4Real[idx] === clubeId) {
       alvos += 1;
+      total += ptsG4Exato;
     } else if (g4Real.includes(clubeId)) {
       aleatorios += 1;
+      total += ptsG4Aleat;
     }
   });
 
@@ -694,8 +703,10 @@ function calcularPontosSurpresas(aposta, gabarito, regras) {
     if (!clubeId) return;
     if (z4Real[idx] === clubeId) {
       alvos += 1;
+      total += ptsZ4Exato;
     } else if (z4Real.includes(clubeId)) {
       aleatorios += 1;
+      total += ptsZ4Aleat;
     }
   });
 
@@ -705,13 +716,11 @@ function calcularPontosSurpresas(aposta, gabarito, regras) {
     aposta.artilheiroNome.trim().toLowerCase() === gabarito.artilheiroNome.trim().toLowerCase()
   ) {
     alvos += 1;
+    total += ptsArtilheiro;
   }
 
-  const total =
-    alvos * Number(regras.surpresaAlvo || 10) + aleatorios * Number(regras.surpresaAleatorio || 5);
   return { total, alvos, aleatorios };
 }
-
 const ehCompetidorElegivel = (u) => {
   if (!u) return false;
   if (u.isAdmin === true || u.naoCompetidor === true) return false;
