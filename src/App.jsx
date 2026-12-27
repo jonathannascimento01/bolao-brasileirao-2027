@@ -665,7 +665,7 @@ function calcularPontosPartida(palpite, real, jogo, regras) {
   }
 
   if (acertouUmGol) {
-    return { pontos: Number(regras.golCerto), tipo: "gol" };
+    return { pontos: 1, tipo: "gol" };
   }
 
   return { pontos: Number(regras.placarErrado || 0), tipo: "errado" };
