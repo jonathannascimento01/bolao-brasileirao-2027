@@ -1983,7 +1983,7 @@ export default function App() {
 
     const mensagemWhatsapp =
       `Informo que o participante *${usuarioLogado.nome}* acabou de enviar/atualizar suas apostas surpresas (${tituloCompeticaoAtual}). ` +
-      `Esta aposta poderá ser ajustada até o dia 26/01/2027 até às 23:59. Desejamos sorte pela participação!`;
+      `Esta aposta poderá ser ajustada até o dia ${divisao === "PE" ? "02/01/2027 até às 16:25" : "26/01/2027 até às 23:59"}. Desejamos sorte pela participação!`;
 
     navigator.clipboard?.writeText(mensagemWhatsapp).catch(() => {});
 
@@ -4071,7 +4071,7 @@ export default function App() {
                     className="px-5 py-3 rounded-2xl bg-gradient-to-r from-purple-500 to-amber-400 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-lg hover:brightness-110 transition flex items-center gap-2"
                   >
                     <Save className="w-4 h-4" />
-                    Salvar e Enviar Aviso (Editável até 26/01)
+                    Salvar e Enviar Aviso (Editável até {divisao === "PE" ? "02/01 às 16:25" : "26/01"})
                   </button>
                 </div>
               )}
