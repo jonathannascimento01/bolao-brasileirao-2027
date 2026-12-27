@@ -1635,7 +1635,19 @@ export default function App() {
     const rodadasOrdenadas = [...new Set(jogosNovaDiv.map((j) => Number(j.rodada || 1)))].sort(
       (a, b) => a - b
     );
-    const primeiraRodada = rodadasOrdenadas[0] || 1;
+    const primeiraRodadaAberta = isAdmin
+      ? rodadasOrdenadas[0]
+      : rodadasOrdenadas.find((r) => {
+          const jogosR = (Array.isArray(partidas?.[novaDivisao]) ? partidas[novaDivisao] : []).filter(
+            (p) => Number(p.rodada) === Number(r)
+          );
+          if (jogosR.length === 0) return true;
+          return !jogosR.every((p) => {
+            const st = String(p.status || "").toUpperCase();
+            return Boolean(p.encerrado) || st === "ENCERRADO" || st === "FINISHED" || st === "FT";
+          });
+        });
+    const primeiraRodada = primeiraRodadaAberta || rodadasOrdenadas[0] || 1;
     setRodadaSelecionada(primeiraRodada);
     setNovoJogoRodada(primeiraRodada);
     const clubesNovaDiv =
@@ -3283,9 +3295,23 @@ export default function App() {
   const rodadasDisponiveisDivisao = [...new Set(jogosDaDivisao.map((p) => Number(p.rodada || 1)))].sort(
     (a, b) => a - b
   );
-  const rodadaAtivaReal = rodadasDisponiveisDivisao.includes(rodadaSelecionada)
+  const rodadasVisiveisUsuario = isAdmin
+    ? rodadasDisponiveisDivisao
+    : rodadasDisponiveisDivisao.filter((r) => {
+        const jogosR = (Array.isArray(partidas?.[divisao]) ? partidas[divisao] : []).filter(
+          (p) => Number(p.rodada) === Number(r)
+        );
+        if (jogosR.length === 0) return true;
+        const todosEncerrados = jogosR.every((p) => {
+          const st = String(p.status || "").toUpperCase();
+          return Boolean(p.encerrado) || st === "ENCERRADO" || st === "FINISHED" || st === "FT";
+        });
+        return !todosEncerrados;
+      });
+  const listaRodadasExibicao = rodadasVisiveisUsuario.length > 0 ? rodadasVisiveisUsuario : rodadasDisponiveisDivisao;
+  const rodadaAtivaReal = listaRodadasExibicao.includes(rodadaSelecionada)
     ? rodadaSelecionada
-    : rodadasDisponiveisDivisao[0] || 1;
+    : listaRodadasExibicao[0] || 1;
 
   const jogosFiltradosRodada = jogosDaDivisao.filter((p) => {
     if (Number(p.rodada) !== Number(rodadaAtivaReal)) return false;
@@ -3596,10 +3622,10 @@ export default function App() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => {
-                    const idx = rodadasDisponiveisDivisao.indexOf(rodadaAtivaReal);
-                    if (idx > 0) setRodadaSelecionada(rodadasDisponiveisDivisao[idx - 1]);
+                    const idx = listaRodadasExibicao.indexOf(rodadaAtivaReal);
+                    if (idx > 0) setRodadaSelecionada(listaRodadasExibicao[idx - 1]);
                   }}
-                  disabled={rodadasDisponiveisDivisao.indexOf(rodadaAtivaReal) <= 0}
+                  disabled={listaRodadasExibicao.indexOf(rodadaAtivaReal) <= 0}
                   className="p-2 rounded-xl bg-slate-950 border border-slate-800 disabled:opacity-40"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -4768,7 +4794,7 @@ export default function App() {
                         const idx = rodadasDisponiveisDivisao.indexOf(rodadaAtivaReal);
                         if (idx > 0) setRodadaSelecionada(rodadasDisponiveisDivisao[idx - 1]);
                       }}
-                      disabled={rodadasDisponiveisDivisao.indexOf(rodadaAtivaReal) <= 0}
+                      disabled={listaRodadasExibicao.indexOf(rodadaAtivaReal) <= 0}
                       className="px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 disabled:opacity-40 text-white font-bold"
                     >
                       Anterior
