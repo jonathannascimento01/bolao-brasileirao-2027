@@ -1151,6 +1151,50 @@ export default function App() {
 
   const [abaAtiva, setAbaAtiva] = useState("partidas");
   const [divisao, setDivisao] = useState("A");
+  const [artilheirosTop3, setArtilheirosTop3] = useState(() => {
+    try {
+      const salvo = JSON.parse(localStorage.getItem("bolao2027_artilheiros_top3") || "null");
+      if (salvo && typeof salvo === "object") return salvo;
+    } catch {}
+    return {
+      A: [
+        { nome: "A definir", clube: "-", gols: 0 },
+        { nome: "A definir", clube: "-", gols: 0 },
+        { nome: "A definir", clube: "-", gols: 0 }
+      ],
+      B: [
+        { nome: "A definir", clube: "-", gols: 0 },
+        { nome: "A definir", clube: "-", gols: 0 },
+        { nome: "A definir", clube: "-", gols: 0 }
+      ],
+      PL: [
+        { nome: "A definir", clube: "-", gols: 0 },
+        { nome: "A definir", clube: "-", gols: 0 },
+        { nome: "A definir", clube: "-", gols: 0 }
+      ]
+    };
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("bolao2027_artilheiros_top3", JSON.stringify(artilheirosTop3));
+    } catch {}
+  }, [artilheirosTop3]);
+
+  const atualizarArtilheiro = (liga, idx, campo, valor) => {
+    setArtilheirosTop3((prev) => {
+      const lista = Array.isArray(prev?.[liga]) ? [...prev[liga]] : [
+        { nome: "A definir", clube: "-", gols: 0 },
+        { nome: "A definir", clube: "-", gols: 0 },
+        { nome: "A definir", clube: "-", gols: 0 }
+      ];
+      lista[idx] = {
+        ...lista[idx],
+        [campo]: campo === "gols" ? Math.max(0, Number(valor) || 0) : valor
+      };
+      return { ...prev, [liga]: lista };
+    });
+  };
 
   // Redireciona automaticamente caso algum dispositivo tenha Série B ("B") salva em cache
   useEffect(() => {
@@ -3241,6 +3285,7 @@ export default function App() {
     { id: "tabela", label: "Tabela", icon: Trophy },
     { id: "surpresas", label: "Surpresas", icon: Sparkles },
     { id: "ranking", label: "Ranking", icon: BarChart3 },
+    { id: "artilheiros", label: "Artilheiros", icon: Trophy },
     ...(isAdmin ? [{ id: "pontuacao", label: "Pontuação", icon: Hash }] : []),
     { id: "aovivo", label: "Ao Vivo", icon: Clock },
     { id: "historico", label: "Histórico", icon: Hash },
@@ -5219,6 +5264,92 @@ export default function App() {
             </div>
           );
         })()}
+
+        {abaAtiva === "artilheiros" && (
+          <div className="space-y-4">
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
+              <h2 className="text-lg sm:text-xl font-black text-white flex items-center gap-2">
+                <Trophy className="w-5 h-5 text-amber-400" />
+                Top 3 Artilheiros dos Campeonatos
+              </h2>
+              <p className="text-xs text-slate-400 mt-1">
+                Os três primeiros goleadores de cada campeonato (Série A, Série B e Premier League).
+                {isAdmin ? " Como ADM, você pode editar os nomes, clubes e gols diretamente abaixo." : ""}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[
+                { key: "A", titulo: "Brasileirão Série A", cor: "border-emerald-500/40" },
+                { key: "B", titulo: "Brasileirão Série B", cor: "border-sky-500/40" },
+                { key: "PL", titulo: "Premier League", cor: "border-purple-500/40" }
+              ].map((camp) => {
+                const top3 = Array.isArray(artilheirosTop3?.[camp.key]) ? artilheirosTop3[camp.key].slice(0, 3) : [];
+                return (
+                  <div key={camp.key} className={`bg-slate-900 border ${camp.cor} rounded-2xl p-4 space-y-3`}>
+                    <h3 className="text-sm font-black text-white uppercase tracking-wide">
+                      {camp.titulo}
+                    </h3>
+                    <div className="space-y-2.5">
+                      {top3.map((jog, idx) => {
+                        const selo =
+                          idx === 0
+                            ? "bg-amber-400/20 text-amber-300 border-amber-400/40"
+                            : idx === 1
+                            ? "bg-slate-300/20 text-slate-200 border-slate-300/40"
+                            : "bg-orange-500/20 text-orange-300 border-orange-400/40";
+                        return (
+                          <div key={idx} className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className={`text-[11px] font-black px-2 py-0.5 rounded-lg border ${selo}`}>
+                                {idx + 1}º
+                              </span>
+                              <span className="text-sm font-black text-emerald-400">
+                                {jog.gols} {Number(jog.gols) === 1 ? "gol" : "gols"}
+                              </span>
+                            </div>
+                            {isAdmin ? (
+                              <div className="space-y-1.5">
+                                <input
+                                  type="text"
+                                  value={jog.nome}
+                                  onChange={(e) => atualizarArtilheiro(camp.key, idx, "nome", e.target.value)}
+                                  placeholder="Nome do artilheiro"
+                                  className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white outline-none"
+                                />
+                                <div className="flex gap-1.5">
+                                  <input
+                                    type="text"
+                                    value={jog.clube}
+                                    onChange={(e) => atualizarArtilheiro(camp.key, idx, "clube", e.target.value)}
+                                    placeholder="Clube"
+                                    className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 outline-none"
+                                  />
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    value={jog.gols}
+                                    onChange={(e) => atualizarArtilheiro(camp.key, idx, "gols", e.target.value)}
+                                    className="w-16 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white text-center outline-none"
+                                  />
+                                </div>
+                              </div>
+                            ) : (
+                              <div>
+                                <div className="text-sm font-bold text-white">{jog.nome}</div>
+                                <div className="text-xs text-slate-400">{jog.clube}</div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {abaAtiva === "regras" && (
           <div className="space-y-4">
