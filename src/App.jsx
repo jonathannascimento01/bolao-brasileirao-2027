@@ -1301,6 +1301,41 @@ export default function App() {
   const [modalAjudaAberto, setModalAjudaAberto] = useState(false);
   const [tipoAjudaSelecionado, setTipoAjudaSelecionado] = useState("contestacao");
   const [mensagemAjuda, setMensagemAjuda] = useState("");
+  const [historicoAjuda, setHistoricoAjuda] = useState([]);
+
+  const chaveHistoricoAjuda = `bolao_historico_ajuda_${usuarioLogadoId || "anonimo"}`;
+
+  useEffect(() => {
+    try {
+      const salvo = localStorage.getItem(chaveHistoricoAjuda);
+      setHistoricoAjuda(salvo ? JSON.parse(salvo) : []);
+    } catch {
+      setHistoricoAjuda([]);
+    }
+  }, [chaveHistoricoAjuda, modalAjudaAberto]);
+
+  const registrarChamadoAjuda = (temaLabel, textoEnviado) => {
+    const agora = new Date();
+    const novoRegistro = {
+      id: Date.now(),
+      dataHora: agora.toLocaleString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      }),
+      tema: temaLabel,
+      liga: divisao === "PL" ? "Premier League" : divisao === "PE" ? "Pernambucano" : "Brasileirão Série A",
+      rodada: rodadaAtivaReal,
+      mensagem: textoEnviado
+    };
+    const atualizado = [novoRegistro, ...historicoAjuda].slice(0, 30);
+    setHistoricoAjuda(atualizado);
+    try {
+      localStorage.setItem(chaveHistoricoAjuda, JSON.stringify(atualizado));
+    } catch {}
+  };
   const [filtroDataPartidas] = useState("");
   const [agoraTimestamp, setAgoraTimestamp] = useState(Date.now());
   const [mensagemToast, setMensagemToast] = useState("");
@@ -6057,7 +6092,7 @@ export default function App() {
           </div>
         </div>
       )}
-      {/* Botão Flutuante de Ajuda & Suporte WhatsApp */}
+            {/* Botão Flutuante de Ajuda & Suporte WhatsApp */}
       <button
         type="button"
         onClick={() => {
@@ -6080,12 +6115,12 @@ export default function App() {
           onClick={() => setModalAjudaAberto(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-5 space-y-4 text-slate-100"
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-5 space-y-4 text-slate-100"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-base font-black text-white flex items-center gap-2">
+                <h3 className="text-base font-black text-white">
                   Central de Ajuda &amp; Suporte
                 </h3>
                 <p className="text-[11px] text-slate-400">
@@ -6190,12 +6225,60 @@ export default function App() {
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => setModalAjudaAberto(false)}
+                  onClick={() => {
+                    const mapaTemas = {
+                      contestacao: "Contestar pontuação",
+                      duvida: "Dúvida sobre regras",
+                      erro: "Erro no app",
+                      sugestao: "Sugestão",
+                      reclamacao: "Reclamação"
+                    };
+                    const temaAtual = mapaTemas[tipoAjudaSelecionado] || "Suporte";
+                    registrarChamadoAjuda(
+                      temaAtual,
+                      mensagemAjuda || "Olá, ADM! Preciso de ajuda no Bolão 2027."
+                    );
+                    setModalAjudaAberto(false);
+                  }}
                   className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition"
                 >
                   Enviar no WhatsApp
                 </a>
               </div>
+            </div>
+
+            {/* Histórico de Chamados do Usuário */}
+            <div className="pt-3 border-t border-slate-800 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold text-slate-300 uppercase tracking-wide">
+                  Meu histórico de chamados ({historicoAjuda.length})
+                </span>
+              </div>
+              {historicoAjuda.length === 0 ? (
+                <p className="text-[11px] text-slate-500">
+                  Você ainda não abriu nenhum chamado.
+                </p>
+              ) : (
+                <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                  {historicoAjuda.map((ch) => (
+                    <div
+                      key={ch.id}
+                      className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2 text-[10px]">
+                        <span className="font-bold text-emerald-400">{ch.tema}</span>
+                        <span className="text-slate-400">{ch.dataHora}</span>
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        {ch.liga} • Rodada {ch.rodada}
+                      </div>
+                      <p className="text-[11px] text-slate-300 line-clamp-2 whitespace-pre-line">
+                        {ch.mensagem}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
