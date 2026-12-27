@@ -1298,6 +1298,9 @@ export default function App() {
   const [somGolAtivo, setSomGolAtivo] = useState(true);
 
   const [rodadaSelecionada, setRodadaSelecionada] = useState(1);
+  const [modalAjudaAberto, setModalAjudaAberto] = useState(false);
+  const [tipoAjudaSelecionado, setTipoAjudaSelecionado] = useState("contestacao");
+  const [mensagemAjuda, setMensagemAjuda] = useState("");
   const [filtroDataPartidas] = useState("");
   const [agoraTimestamp, setAgoraTimestamp] = useState(Date.now());
   const [mensagemToast, setMensagemToast] = useState("");
@@ -6014,6 +6017,149 @@ export default function App() {
               >
                 Salvar e Fechar
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Botão Flutuante de Ajuda & Suporte WhatsApp */}
+      <button
+        type="button"
+        onClick={() => {
+          const nomeComp = usuarioLogado?.nome || "Participante";
+          const liga = divisao === "PL" ? "Premier League" : divisao === "PE" ? "Pernambucano" : "Brasileirão Série A";
+          const msgInicial = `Olá, ADM! Sou *${nomeComp}* (liga *${liga}*, rodada *${rodadaAtivaReal}*).\n\nGostaria de *contestar minha pontuação* na rodada atual. Pode verificar, por favor?`;
+          if (!mensagemAjuda) setMensagemAjuda(msgInicial);
+          setModalAjudaAberto(true);
+        }}
+        className="fixed bottom-4 right-4 z-50 flex items-center gap-2 px-4 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shadow-lg shadow-emerald-950/60 border border-emerald-300/60 transition-transform active:scale-95"
+        title="Ajuda, dúvidas ou contestação via WhatsApp"
+      >
+        <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-950 text-emerald-400 text-[11px] font-black">?</span>
+        Ajuda
+      </button>
+
+      {modalAjudaAberto && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+          onClick={() => setModalAjudaAberto(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-5 space-y-4 text-slate-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-base font-black text-white flex items-center gap-2">
+                  Central de Ajuda &amp; Suporte
+                </h3>
+                <p className="text-[11px] text-slate-400">
+                  Dúvidas, contestações de pontuação, reclamações ou sugestões direto no WhatsApp do ADM.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModalAjudaAberto(false)}
+                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wide">
+                Escolha o assunto (mensagem predefinida)
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  {
+                    id: "contestacao",
+                    label: "⚠️ Contestar pontuação",
+                    texto: (nome, liga, r) =>
+                      `Olá, ADM! Sou *${nome}* (liga *${liga}*, rodada *${r}*).\n\nGostaria de *contestar minha pontuação* na rodada atual. Pode verificar, por favor?`
+                  },
+                  {
+                    id: "duvida",
+                    label: "❓ Dúvida sobre regras",
+                    texto: (nome, liga, r) =>
+                      `Olá, ADM! Sou *${nome}* (liga *${liga}*, rodada *${r}*).\n\nTenho uma *dúvida* sobre as regras/prazos do Bolão:`
+                  },
+                  {
+                    id: "erro",
+                    label: "🐞 Erro no app",
+                    texto: (nome, liga, r) =>
+                      `Olá, ADM! Sou *${nome}* (liga *${liga}*, rodada *${r}*).\n\nEncontrei um *problema técnico* no app:`
+                  },
+                  {
+                    id: "sugestao",
+                    label: "💡 Sugestão",
+                    texto: (nome, liga, r) =>
+                      `Olá, ADM! Sou *${nome}* (liga *${liga}*).\n\nTenho uma *sugestão* para melhorar o Bolão 2027:`
+                  },
+                  {
+                    id: "reclamacao",
+                    label: "📣 Reclamação",
+                    texto: (nome, liga, r) =>
+                      `Olá, ADM! Sou *${nome}* (liga *${liga}*, rodada *${r}*).\n\nGostaria de registrar uma *reclamação*:`
+                  }
+                ].map((op) => (
+                  <button
+                    key={op.id}
+                    type="button"
+                    onClick={() => {
+                      const nomeComp = usuarioLogado?.nome || "Participante";
+                      const liga = divisao === "PL" ? "Premier League" : divisao === "PE" ? "Pernambucano" : "Brasileirão Série A";
+                      setTipoAjudaSelecionado(op.id);
+                      setMensagemAjuda(op.texto(nomeComp, liga, rodadaAtivaReal));
+                    }}
+                    className={`px-3 py-2 rounded-xl text-[11px] font-bold text-left border transition ${
+                      tipoAjudaSelecionado === op.id
+                        ? "bg-emerald-500/20 border-emerald-400 text-emerald-300"
+                        : "bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-600"
+                    }`}
+                  >
+                    {op.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wide">
+                Edite sua mensagem antes de enviar
+              </label>
+              <textarea
+                rows={4}
+                value={mensagemAjuda}
+                onChange={(e) => setMensagemAjuda(e.target.value)}
+                placeholder="Descreva sua dúvida, contestação, reclamação ou sugestão..."
+                className="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 outline-none p-3 text-xs text-slate-100 resize-none"
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <span className="text-[11px] text-slate-400">
+                WhatsApp: <strong className="text-slate-200">(81) 9 9742-2792</strong>
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setModalAjudaAberto(false)}
+                  className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold"
+                >
+                  Cancelar
+                </button>
+                <a
+                  href={`https://wa.me/5581997422792?text=${encodeURIComponent(
+                    mensagemAjuda || "Olá, ADM! Preciso de ajuda no Bolão 2027."
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setModalAjudaAberto(false)}
+                  className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition"
+                >
+                  Enviar no WhatsApp
+                </a>
+              </div>
             </div>
           </div>
         </div>
