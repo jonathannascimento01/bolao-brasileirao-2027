@@ -48,6 +48,8 @@ const STORAGE_KEY = "bolao_brasileirao_2027_oficial_v7_pl";
 const SUPABASE_ROW_ID = "oficial";
 const PRAZO_SURPRESAS_MS = new Date("2027-01-26T23:59:59").getTime();
 const PRAZO_SURPRESAS_TEXTO = "26/01/2027 às 23:59";
+const PRAZO_SURPRESAS_PE_MS = new Date("2027-01-02T16:25:00-03:00").getTime();
+const PRAZO_SURPRESAS_PE_TEXTO = "02/01/2027 às 16:25";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || "";
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || "";
@@ -1264,7 +1266,8 @@ export default function App() {
   const [surpresasUsuarios, setSurpresasUsuarios] = useState(() => ({
     A: estadoSalvo?.surpresasUsuarios?.A || {},
     B: estadoSalvo?.surpresasUsuarios?.B || {},
-    PL: estadoSalvo?.surpresasUsuarios?.PL || {}
+    PL: estadoSalvo?.surpresasUsuarios?.PL || {},
+    PE: estadoSalvo?.surpresasUsuarios?.PE || {}
   }));
   const [gabaritoOficial, setGabaritoOficial] = useState(() => ({
     A: estadoSalvo?.gabaritoOficial?.A || GABARITO_OFICIAL_INICIAL.A,
@@ -1451,9 +1454,11 @@ export default function App() {
           const surpresasRemotas = dadosRemotos.surpresasUsuarios || dadosRemotos.apostasSurpresas;
           if (surpresasRemotas) {
             setSurpresasUsuarios((prev) => ({
+              ...prev,
               A: surpresasRemotas.A || prev.A,
               B: surpresasRemotas.B || prev.B,
-              PL: surpresasRemotas.PL || prev.PL
+              PL: surpresasRemotas.PL || prev.PL,
+              PE: { ...(prev.PE || {}), ...(surpresasRemotas.PE || {}) }
             }));
           }
           const gabaritoRemoto = dadosRemotos.gabaritoOficial || dadosRemotos.resultadosOficiais;
@@ -1917,7 +1922,7 @@ export default function App() {
     );
   }, [surpresasUsuarios, divisao, usuarioLogado]);
 
-  const surpresaBloqueadaParaEdicao = agoraTimestamp > PRAZO_SURPRESAS_MS;
+  const prazoSurpresasAtualMs = divisao === "PE" ? PRAZO_SURPRESAS_PE_MS : PRAZO_SURPRESAS_MS; const prazoSurpresasAtualTexto = divisao === "PE" ? PRAZO_SURPRESAS_PE_TEXTO : PRAZO_SURPRESAS_TEXTO; const surpresaBloqueadaParaEdicao = agoraTimestamp > prazoSurpresasAtualMs;
 
   const atualizarMinhaSurpresa = (campo, valor, indice = null) => {
     if (!usuarioLogado || surpresaBloqueadaParaEdicao) return;
@@ -3919,12 +3924,12 @@ export default function App() {
                   {surpresaBloqueadaParaEdicao ? (
                     <>
                       <Lock className="w-3.5 h-3.5" />
-                      Encerrada em {PRAZO_SURPRESAS_TEXTO}
+                      Encerrada em {prazoSurpresasAtualTexto}
                     </>
                   ) : (
                     <>
                       <Unlock className="w-3.5 h-3.5" />
-                      Aberta para ajustes até {PRAZO_SURPRESAS_TEXTO}
+                      Aberta para ajustes até {prazoSurpresasAtualTexto}
                     </>
                   )}
                 </span>
