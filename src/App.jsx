@@ -1362,12 +1362,16 @@ export default function App() {
           }
           if (dadosRemotos.placaresReais) {
             setPlacaresReais((prev) => ({
+              ...prev,
               A: dadosRemotos.placaresReais.A || prev.A,
               B: dadosRemotos.placaresReais.B || prev.B,
+              PE: {
+                ...(prev.PE || {}),
+                ...(dadosRemotos.placaresReais.PE || {})
+              },
               PL: {
                 ...PLACARES_INICIAIS_PL,
-                ...(dadosRemotos.placaresReais.PL || prev.PL)
-              ,
+                ...(dadosRemotos.placaresReais.PL || prev.PL),
                 "PL-r16-j1": { mandante: 1, visitante: 4 },
                 "PL-r16-j2": { mandante: 1, visitante: 1 },
                 "PL-r16-j3": { mandante: 3, visitante: 0 },
@@ -1386,7 +1390,7 @@ export default function App() {
               A: palpitesRemotos.A || prev.A,
               B: palpitesRemotos.B || prev.B,
               PL: palpitesRemotos.PL || prev.PL,
-              PE: palpitesRemotos.PE || prev.PE || {}
+              PE: { ...(prev.PE || {}), ...(palpitesRemotos.PE || {}) }
             }));
           }
           const surpresasRemotas = dadosRemotos.surpresasUsuarios || dadosRemotos.apostasSurpresas;
