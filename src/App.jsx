@@ -475,9 +475,9 @@ const GABARITO_OFICIAL_INICIAL = {
     artilheiroNome: "Igor Jesus"
   },
   PL: {
-    g4: ["liv", "ars", "mci", "che"],
-    z4: ["hul", "cov", "sun", "ips"],
-    artilheiroClube: "m",
+    g4: ["ars", "mci", "bha", "liv"],
+    z4: ["mun", "ful", "cry", "ips"],
+    artilheiroClube: "mci",
     artilheiroNome: "Erling Haaland"
   }
 };
