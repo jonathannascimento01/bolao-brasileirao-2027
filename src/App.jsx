@@ -1245,7 +1245,9 @@ export default function App() {
   const [perfilAbertoId, setPerfilAbertoId] = useState(null);
   const [menuEditarRegrasAberto, setMenuEditarRegrasAberto] = useState(false);
   const [secaoRegraEdicao, setSecaoRegraEdicao] = useState("regras");
-  const [filtroHistCompetidor, setFiltroHistCompetidor] = useState("TODOS");
+  const [filtroHistCompetidores, setFiltroHistCompetidores] = useState([]);
+  const [matchcodeHistAberto, setMatchcodeHistAberto] = useState(false);
+  const [buscaMatchcodeHist, setBuscaMatchcodeHist] = useState("");
   const [filtroHistRodada, setFiltroHistRodada] = useState("ATUAL");
 
   useEffect(() => {
@@ -5056,9 +5058,9 @@ export default function App() {
             return Number(j.rodada) === Number(filtroHistRodada);
           });
           const compsAlvoHist = isAdmin
-            ? (filtroHistCompetidor === "TODOS"
+            ? (filtroHistCompetidores.length === 0
                 ? competidoresFiltrados
-                : competidoresFiltrados.filter((c) => c.id === filtroHistCompetidor))
+                : competidoresFiltrados.filter((c) => filtroHistCompetidores.includes(c.id)))
             : competidoresFiltrados.filter((c) => c.id === usuarioLogadoId);
 
           return (
@@ -5081,18 +5083,95 @@ export default function App() {
                   {isAdmin && (
                     <div>
                       <label className="block text-[11px] font-bold text-slate-400 mb-1 uppercase">Filtrar por competidor</label>
-                      <select
-                        value={filtroHistCompetidor}
-                        onChange={(e) => setFiltroHistCompetidor(e.target.value)}
-                        className="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-white focus:border-emerald-400 focus:outline-none"
-                      >
-                        <option value="TODOS">Todos os competidores</option>
-                        {competidoresFiltrados.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.nome} ({obterIniciais(c.nome)})
-                          </option>
-                        ))}
-                      </select>
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onClick={() => setMatchcodeHistAberto((v) => !v)}
+                          className="w-full flex items-center justify-between rounded-xl bg-slate-950 border border-slate-700 hover:border-emerald-400 px-3 py-2 text-xs sm:text-sm text-white focus:border-emerald-400 focus:outline-none transition"
+                        >
+                          <span className="truncate">
+                            {filtroHistCompetidores.length === 0
+                              ? "Todos os competidores"
+                              : filtroHistCompetidores.length === 1
+                              ? (() => {
+                                  const unico = competidoresFiltrados.find((c) => c.id === filtroHistCompetidores[0]);
+                                  return unico ? `${unico.nome}${unico.sigla ? ` (${unico.sigla})` : ""}` : "1 selecionado";
+                                })()
+                              : `${filtroHistCompetidores.length} competidores selecionados`}
+                          </span>
+                          <span className="ml-2 text-[10px] text-slate-400">{matchcodeHistAberto ? "▲" : "▼"}</span>
+                        </button>
+
+                        {matchcodeHistAberto && (
+                          <div className="absolute z-50 mt-1.5 w-full rounded-xl bg-slate-900 border border-slate-700 shadow-2xl p-2">
+                            <input
+                              type="text"
+                              value={buscaMatchcodeHist}
+                              onChange={(e) => setBuscaMatchcodeHist(e.target.value)}
+                              placeholder="Buscar competidor..."
+                              className="w-full px-2.5 py-1.5 mb-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                            />
+
+                            <div className="flex items-center justify-between px-1 pb-1.5 mb-1 border-b border-slate-800 text-[11px]">
+                              <button
+                                type="button"
+                                onClick={() => setFiltroHistCompetidores([])}
+                                className="text-emerald-400 hover:text-emerald-300 font-bold"
+                              >
+                                Todos (limpar)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setFiltroHistCompetidores(competidoresFiltrados.map((c) => c.id))}
+                                className="text-slate-300 hover:text-white"
+                              >
+                                Marcar todos
+                              </button>
+                            </div>
+
+                            <div className="max-h-52 overflow-y-auto space-y-0.5">
+                              {competidoresFiltrados
+                                .filter((c) =>
+                                  String(c.nome || "")
+                                    .toLowerCase()
+                                    .includes(buscaMatchcodeHist.trim().toLowerCase())
+                                )
+                                .map((c) => {
+                                  const marcado = filtroHistCompetidores.includes(c.id);
+                                  return (
+                                    <label
+                                      key={c.id}
+                                      className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-800 cursor-pointer text-xs text-slate-200"
+                                    >
+                                      <input
+                                        type="checkbox"
+                                        checked={marcado}
+                                        onChange={() =>
+                                          setFiltroHistCompetidores((prev) =>
+                                            prev.includes(c.id) ? prev.filter((id) => id !== c.id) : [...prev, c.id]
+                                          )
+                                        }
+                                        className="accent-emerald-500"
+                                      />
+                                      <span className="truncate">
+                                        {c.nome}
+                                        {c.sigla ? ` (${c.sigla})` : ""}
+                                      </span>
+                                    </label>
+                                  );
+                                })}
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => setMatchcodeHistAberto(false)}
+                              className="mt-2 w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white"
+                            >
+                              Aplicar
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   )}
 
