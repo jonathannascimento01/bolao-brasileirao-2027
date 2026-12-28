@@ -4373,6 +4373,19 @@ export default function App() {
                           >
                             {idx + 1}º
                           </div>
+                          <div className="w-9 h-9 rounded-full overflow-hidden shrink-0 border border-slate-700 bg-slate-800 flex items-center justify-center">
+                            {comp.foto ? (
+                              <img
+                                src={comp.foto}
+                                alt={comp.nome}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <span className="text-xs font-black text-slate-300">
+                                {obterIniciais(comp.nome)}
+                              </span>
+                            )}
+                          </div>
                           <div>
                             <div className="font-black text-sm text-white flex items-center gap-2 flex-wrap">
                               <span>{comp.nome}</span>
