@@ -6239,6 +6239,79 @@ export default function App() {
                   Deixe mais escuro para destacar os placares ou mais claro para realçar o fundo.
                 </p>
               </div>
+
+              <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-black uppercase tracking-wider text-emerald-300">
+                    Foto do Cadastro
+                  </span>
+                </div>
+                {(() => {
+                  const compAtual = competidores.find((c) => c.id === usuarioLogadoId);
+                  if (!compAtual) return null;
+                  return (
+                    <div className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
+                      <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border border-emerald-500/40 bg-slate-800 flex items-center justify-center">
+                        {compAtual.foto ? (
+                          <img src={compAtual.foto} alt={compAtual.nome} className="w-full h-full object-cover" />
+                        ) : (
+                          <span className="text-sm font-black text-slate-300">{obterIniciais(compAtual.nome)}</span>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-xs font-bold text-white truncate">{compAtual.nome}</div>
+                        <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                          <label className="cursor-pointer px-3 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/30 text-[11px] font-bold transition">
+                            Alterar foto
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                const reader = new FileReader();
+                                reader.onload = (ev) => {
+                                  const img = new Image();
+                                  img.onload = () => {
+                                    const canvas = document.createElement("canvas");
+                                    const max = 256;
+                                    const scale = Math.min(max / img.width, max / img.height, 1);
+                                    canvas.width = Math.round(img.width * scale);
+                                    canvas.height = Math.round(img.height * scale);
+                                    const ctx = canvas.getContext("2d");
+                                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                                    const base64 = canvas.toDataURL("image/jpeg", 0.8);
+                                    setCompetidores((prev) =>
+                                      prev.map((c) => (c.id === usuarioLogadoId ? { ...c, foto: base64 } : c))
+                                    );
+                                  };
+                                  img.src = ev.target.result;
+                                };
+                                reader.readAsDataURL(file);
+                                e.target.value = "";
+                              }}
+                            />
+                          </label>
+                          {compAtual.foto && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setCompetidores((prev) =>
+                                  prev.map((c) => (c.id === usuarioLogadoId ? { ...c, foto: "" } : c))
+                                )
+                              }
+                              className="px-2.5 py-1.5 rounded-lg bg-red-500/15 border border-red-500/30 text-red-300 hover:bg-red-500/25 text-[11px] font-bold transition"
+                            >
+                              Remover
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
             </div>
 
             <div className="px-5 py-3.5 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between gap-2">
