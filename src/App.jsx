@@ -2027,7 +2027,7 @@ export default function App() {
     if (!usuarioLogado) return;
     if (jogoTravado(partidas[divisao]?.find((j) => j.id === jogoId), agoraTimestamp)) {
       exibirToast(
-        "Prazo encerrado! As apostas foram travadas 5 minutos antes da 1ª partida da rodada."
+        "Prazo encerrado! As apostas deste jogo foram travadas 5 minutos antes do início."
       );
       return;
     }
