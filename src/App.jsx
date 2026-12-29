@@ -2848,7 +2848,8 @@ export default function App() {
       "antonio jose da silva": "#a855f7",
       "eduardovitor87": "#84cc16",
       "deco": "#ffffff",
-      "manoel felix": "#2563eb"
+      "manoel felix": "#2563eb",
+      "clerivan lucas": "#ef4444"
     };
     const obterCorCompetidor = (nome = "") => {
       const chave = String(nome).trim().toLowerCase();
@@ -4777,7 +4778,8 @@ export default function App() {
                       const ativo = competidoresSelecionadosGrafico.length === 0 || selecionado;
                       const coresBtn = ["#10b981", "#f59e0b", "#38bdf8", "#f43f5e", "#a855f7", "#84cc16", "#ffffff", "#2563eb"];
                       const idxBtn = competidoresFiltrados.findIndex((c) => c.id === comp.id);
-                      const corBtn = coresBtn[(idxBtn >= 0 ? idxBtn : 0) % coresBtn.length];
+                      const nomeLowerBtn = String(comp.nome || "").trim().toLowerCase();
+                      const corBtn = nomeLowerBtn === "clerivan lucas" ? "#ef4444" : coresBtn[(idxBtn >= 0 ? idxBtn : 0) % coresBtn.length];
                       return (
                         <button
                           key={comp.id}
