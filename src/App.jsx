@@ -3784,7 +3784,7 @@ export default function App() {
                     }
                   }}
                   disabled={
-                    rodadasDisponiveisDivisao.indexOf(rodadaAtivaReal) >=
+                    listaRodadasExibicao.indexOf(rodadaAtivaReal) >=
                     rodadasDisponiveisDivisao.length - 1
                   }
                   className="p-2 rounded-xl bg-slate-950 border border-slate-800 disabled:opacity-40"
@@ -4969,7 +4969,7 @@ export default function App() {
                         }
                       }}
                       disabled={
-                        rodadasDisponiveisDivisao.indexOf(rodadaAtivaReal) >=
+                        listaRodadasExibicao.indexOf(rodadaAtivaReal) >=
                         rodadasDisponiveisDivisao.length - 1
                       }
                       className="px-2 py-1 rounded-lg bg-slate-950 border border-slate-800 disabled:opacity-40 text-white font-bold"
