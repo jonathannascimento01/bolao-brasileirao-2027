@@ -6250,32 +6250,6 @@ export default function App() {
               >
                 Tutorial
               </a>
-                            <button
-                type="button"
-                onClick={() => {
-                  try {
-                    const payload = JSON.stringify(
-                      { competidores, partidas, placaresReais, palpitesUsuarios, regras },
-                      null,
-                      2
-                    );
-                    const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement("a");
-                    a.href = url;
-                    a.download = "backup-bolao-2027-" + new Date().toISOString().slice(0, 10) + ".json";
-                    document.body.appendChild(a);
-                    a.click();
-                    a.remove();
-                    URL.revokeObjectURL(url);
-                  } catch (e) {
-                    alert("Nao foi possivel exportar o backup: " + e.message);
-                  }
-                }}
-                className="w-full mt-3 py-2.5 px-4 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/30 font-semibold text-sm transition"
-              >
-                Exportar Backup (JSON)
-              </button>
 <button
                 type="button"
                 onClick={() => setModalConfigAberto(false)}
