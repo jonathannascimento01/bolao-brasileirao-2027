@@ -389,6 +389,90 @@ function gerarPartidasIniciais() {
     { id: "PL-r17-j9", rodada: 17, data: "2026-12-27", hora: "13:30", mandanteId: "mun", visitanteId: "nfo", jogoDificil: true, bonusExtra: 3, adiado: false },
     { id: "PL-r17-j10", rodada: 17, data: "2026-12-27", hora: "16:00", mandanteId: "cry", visitanteId: "ars", jogoDificil: true, bonusExtra: 3, adiado: false },
 
+    // Rodada 18 (Oficial - 29 e 30/12/2026 - Horário de Brasília)
+    { id: "PL-r18-j1", rodada: 18, data: "2026-12-29", hora: "16:30", mandanteId: "hul", visitanteId: "lee", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r18-j2", rodada: 18, data: "2026-12-29", hora: "16:30", mandanteId: "tot", visitanteId: "bha", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r18-j3", rodada: 18, data: "2026-12-29", hora: "17:15", mandanteId: "eve", visitanteId: "mci", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r18-j4", rodada: 18, data: "2026-12-30", hora: "16:30", mandanteId: "cry", visitanteId: "bou", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r18-j5", rodada: 18, data: "2026-12-30", hora: "16:30", mandanteId: "cov", visitanteId: "bre", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r18-j6", rodada: 18, data: "2026-12-30", hora: "16:30", mandanteId: "ful", visitanteId: "ars", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r18-j7", rodada: 18, data: "2026-12-30", hora: "16:30", mandanteId: "mun", visitanteId: "sun", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r18-j8", rodada: 18, data: "2026-12-30", hora: "16:30", mandanteId: "new", visitanteId: "nfo", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r18-j9", rodada: 18, data: "2026-12-30", hora: "17:15", mandanteId: "avl", visitanteId: "liv", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r18-j10", rodada: 18, data: "2026-12-30", hora: "17:15", mandanteId: "ips", visitanteId: "che", jogoDificil: true, bonusExtra: 3, adiado: false },
+
+    // Rodada 19 (Oficial - 01 a 03/01/2027 - Horário de Brasília)
+    { id: "PL-r19-j1", rodada: 19, data: "2027-01-01", hora: "17:00", mandanteId: "lee", visitanteId: "eve", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r19-j2", rodada: 19, data: "2027-01-02", hora: "09:30", mandanteId: "bha", visitanteId: "mun", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r19-j3", rodada: 19, data: "2027-01-02", hora: "12:00", mandanteId: "sun", visitanteId: "hul", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r19-j4", rodada: 19, data: "2027-01-02", hora: "12:00", mandanteId: "ars", visitanteId: "ips", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r19-j5", rodada: 19, data: "2027-01-02", hora: "12:00", mandanteId: "liv", visitanteId: "cov", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r19-j6", rodada: 19, data: "2027-01-02", hora: "12:00", mandanteId: "bre", visitanteId: "cry", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r19-j7", rodada: 19, data: "2027-01-02", hora: "12:00", mandanteId: "nfo", visitanteId: "ful", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r19-j8", rodada: 19, data: "2027-01-02", hora: "14:30", mandanteId: "bou", visitanteId: "avl", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r19-j9", rodada: 19, data: "2027-01-03", hora: "11:00", mandanteId: "che", visitanteId: "new", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r19-j10", rodada: 19, data: "2027-01-03", hora: "13:30", mandanteId: "mci", visitanteId: "tot", jogoDificil: true, bonusExtra: 3, adiado: false },
+
+    // Rodada 20 (Oficial - 05 a 07/01/2027 - Horário de Brasília)
+    { id: "PL-r20-j1", rodada: 20, data: "2027-01-05", hora: "16:30", mandanteId: "nfo", visitanteId: "hul", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r20-j2", rodada: 20, data: "2027-01-05", hora: "16:30", mandanteId: "ars", visitanteId: "bre", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r20-j3", rodada: 20, data: "2027-01-05", hora: "16:30", mandanteId: "bha", visitanteId: "bou", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r20-j4", rodada: 20, data: "2027-01-05", hora: "16:30", mandanteId: "eve", visitanteId: "avl", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r20-j5", rodada: 20, data: "2027-01-05", hora: "17:15", mandanteId: "sun", visitanteId: "liv", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r20-j6", rodada: 20, data: "2027-01-06", hora: "16:30", mandanteId: "ips", visitanteId: "cov", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r20-j7", rodada: 20, data: "2027-01-06", hora: "16:30", mandanteId: "ful", visitanteId: "tot", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r20-j8", rodada: 20, data: "2027-01-06", hora: "16:30", mandanteId: "cry", visitanteId: "che", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r20-j9", rodada: 20, data: "2027-01-06", hora: "17:15", mandanteId: "lee", visitanteId: "mci", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r20-j10", rodada: 20, data: "2027-01-07", hora: "17:00", mandanteId: "mun", visitanteId: "new", jogoDificil: true, bonusExtra: 3, adiado: false },
+
+    // Rodada 21 (Oficial - 16 a 18/01/2027 - Horário de Brasília)
+    { id: "PL-r21-j1", rodada: 21, data: "2027-01-16", hora: "09:30", mandanteId: "cov", visitanteId: "eve", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r21-j2", rodada: 21, data: "2027-01-16", hora: "12:00", mandanteId: "liv", visitanteId: "cry", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r21-j3", rodada: 21, data: "2027-01-16", hora: "12:00", mandanteId: "new", visitanteId: "ful", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r21-j4", rodada: 21, data: "2027-01-16", hora: "12:00", mandanteId: "hul", visitanteId: "ars", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r21-j5", rodada: 21, data: "2027-01-16", hora: "12:00", mandanteId: "mci", visitanteId: "nfo", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r21-j6", rodada: 21, data: "2027-01-16", hora: "12:00", mandanteId: "che", visitanteId: "sun", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r21-j7", rodada: 21, data: "2027-01-16", hora: "14:30", mandanteId: "avl", visitanteId: "mun", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r21-j8", rodada: 21, data: "2027-01-17", hora: "11:00", mandanteId: "bou", visitanteId: "ips", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r21-j9", rodada: 21, data: "2027-01-17", hora: "13:30", mandanteId: "tot", visitanteId: "lee", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r21-j10", rodada: 21, data: "2027-01-18", hora: "17:00", mandanteId: "bre", visitanteId: "bha", jogoDificil: true, bonusExtra: 3, adiado: false },
+
+    // Rodada 22 (Oficial - 23 a 25/01/2027 - Horário de Brasília)
+    { id: "PL-r22-j1", rodada: 22, data: "2027-01-23", hora: "12:00", mandanteId: "ips", visitanteId: "hul", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r22-j2", rodada: 22, data: "2027-01-23", hora: "12:00", mandanteId: "ful", visitanteId: "avl", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r22-j3", rodada: 22, data: "2027-01-23", hora: "14:30", mandanteId: "ars", visitanteId: "new", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r22-j4", rodada: 22, data: "2027-01-23", hora: "17:00", mandanteId: "bha", visitanteId: "mci", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r22-j5", rodada: 22, data: "2027-01-24", hora: "11:00", mandanteId: "cry", visitanteId: "tot", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r22-j6", rodada: 22, data: "2027-01-24", hora: "11:00", mandanteId: "sun", visitanteId: "cov", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r22-j7", rodada: 22, data: "2027-01-24", hora: "11:00", mandanteId: "eve", visitanteId: "bre", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r22-j8", rodada: 22, data: "2027-01-24", hora: "11:00", mandanteId: "nfo", visitanteId: "bou", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r22-j9", rodada: 22, data: "2027-01-24", hora: "13:30", mandanteId: "mun", visitanteId: "liv", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r22-j10", rodada: 22, data: "2027-01-25", hora: "17:00", mandanteId: "lee", visitanteId: "che", jogoDificil: false, bonusExtra: 0, adiado: false },
+
+    // Rodada 23 (Oficial - 30/01 a 01/02/2027 - Horário de Brasília)
+    { id: "PL-r23-j1", rodada: 23, data: "2027-01-30", hora: "09:30", mandanteId: "liv", visitanteId: "eve", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r23-j2", rodada: 23, data: "2027-01-30", hora: "12:00", mandanteId: "new", visitanteId: "bha", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r23-j3", rodada: 23, data: "2027-01-30", hora: "12:00", mandanteId: "avl", visitanteId: "ips", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r23-j4", rodada: 23, data: "2027-01-30", hora: "14:30", mandanteId: "che", visitanteId: "nfo", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r23-j5", rodada: 23, data: "2027-01-31", hora: "11:00", mandanteId: "tot", visitanteId: "sun", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r23-j6", rodada: 23, data: "2027-01-31", hora: "11:00", mandanteId: "hul", visitanteId: "cry", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r23-j7", rodada: 23, data: "2027-01-31", hora: "11:00", mandanteId: "cov", visitanteId: "lee", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r23-j8", rodada: 23, data: "2027-01-31", hora: "11:00", mandanteId: "bou", visitanteId: "ful", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r23-j9", rodada: 23, data: "2027-01-31", hora: "13:30", mandanteId: "mci", visitanteId: "ars", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r23-j10", rodada: 23, data: "2027-02-01", hora: "17:00", mandanteId: "bre", visitanteId: "mun", jogoDificil: true, bonusExtra: 3, adiado: false },
+
+    // Rodada 24 (Oficial - 05 a 07/02/2027 - Horário de Brasília; "A confirmar" = 12:00)
+    { id: "PL-r24-j1", rodada: 24, data: "2027-02-05", hora: "17:00", mandanteId: "lee", visitanteId: "bou", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r24-j2", rodada: 24, data: "2027-02-06", hora: "09:30", mandanteId: "ips", visitanteId: "tot", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r24-j3", rodada: 24, data: "2027-02-06", hora: "12:00", mandanteId: "cry", visitanteId: "cov", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r24-j4", rodada: 24, data: "2027-02-06", hora: "12:00", mandanteId: "nfo", visitanteId: "bre", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r24-j5", rodada: 24, data: "2027-02-06", hora: "12:00", mandanteId: "sun", visitanteId: "avl", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r24-j6", rodada: 24, data: "2027-02-06", hora: "12:00", mandanteId: "bha", visitanteId: "hul", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r24-j7", rodada: 24, data: "2027-02-06", hora: "14:30", mandanteId: "mun", visitanteId: "che", jogoDificil: true, bonusExtra: 3, adiado: false },
+    { id: "PL-r24-j8", rodada: 24, data: "2027-02-07", hora: "11:00", mandanteId: "eve", visitanteId: "new", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r24-j9", rodada: 24, data: "2027-02-07", hora: "11:00", mandanteId: "ful", visitanteId: "mci", jogoDificil: false, bonusExtra: 0, adiado: false },
+    { id: "PL-r24-j10", rodada: 24, data: "2027-02-07", hora: "13:30", mandanteId: "ars", visitanteId: "liv", jogoDificil: true, bonusExtra: 3, adiado: false },
+
     ...criarRodadasRestantesPL()
   ];
 
