@@ -1567,7 +1567,12 @@ export default function App() {
                   "PL-r16-j9": { id: "PL-r16-j9", rodada: 16, data: "2026-12-20", hora: "13:30", mandanteId: "ars", visitanteId: "mun", jogoDificil: true, bonusExtra: 3, adiado: false },
                   "PL-r16-j10": { id: "PL-r16-j10", rodada: 16, data: "2026-12-21", hora: "17:00", mandanteId: "che", visitanteId: "avl", jogoDificil: true, bonusExtra: 3, adiado: false }
                 };
-                return r16Oficial[j?.id] || j;
+                if (r16Oficial[j?.id]) return r16Oficial[j.id];
+                const oficialPL = (PARTIDAS_INICIAIS.PL || []).find((p) => p.id === j?.id);
+                if (oficialPL && Number(oficialPL.rodada) >= 18 && Number(oficialPL.rodada) <= 24) {
+                  return oficialPL;
+                }
+                return j;
               })
             }));
           }
