@@ -1106,26 +1106,26 @@ function EscudoComNome({ clube, invertido = false, compacto = false }) {
 // BASE OFICIAL DA TABELA PREMIER LEAGUE 2026-27
 // ============================================================================
 const TABELA_BASE_PREMIER_LEAGUE = {
-  ars: { pts: 38, pj: 17, vit: 11, emp: 5, der: 1, gp: 29, gc: 15, sg: 14 },
-  mci: { pts: 34, pj: 17, vit: 10, emp: 4, der: 3, gp: 34, gc: 22, sg: 12 },
-  bha: { pts: 33, pj: 17, vit: 10, emp: 3, der: 4, gp: 36, gc: 11, sg: 25 },
-  liv: { pts: 30, pj: 17, vit: 8,  emp: 6, der: 3, gp: 24, gc: 17, sg: 7  },
-  avl: { pts: 28, pj: 17, vit: 7,  emp: 7, der: 3, gp: 31, gc: 23, sg: 8  },
-  lee: { pts: 27, pj: 17, vit: 7,  emp: 6, der: 4, gp: 22, gc: 14, sg: 8  },
-  bre: { pts: 26, pj: 17, vit: 6,  emp: 8, der: 3, gp: 29, gc: 17, sg: 12 },
-  che: { pts: 26, pj: 17, vit: 8,  emp: 2, der: 7, gp: 33, gc: 30, sg: 3  },
-  hul: { pts: 25, pj: 17, vit: 6,  emp: 7, der: 4, gp: 23, gc: 17, sg: 6  },
-  new: { pts: 25, pj: 17, vit: 7,  emp: 4, der: 6, gp: 26, gc: 23, sg: 3  },
-  tot: { pts: 23, pj: 17, vit: 6,  emp: 5, der: 6, gp: 18, gc: 17, sg: 1  },
-  bou: { pts: 23, pj: 17, vit: 6,  emp: 5, der: 6, gp: 22, gc: 23, sg: -1 },
-  nfo: { pts: 18, pj: 17, vit: 4,  emp: 6, der: 7, gp: 17, gc: 23, sg: -6 },
-  eve: { pts: 18, pj: 17, vit: 4,  emp: 6, der: 7, gp: 18, gc: 25, sg: -7 },
-  sun: { pts: 17, pj: 17, vit: 4,  emp: 5, der: 8, gp: 16, gc: 25, sg: -9 },
-  cov: { pts: 16, pj: 17, vit: 5,  emp: 1, der: 11, gp: 18, gc: 37, sg: -19 },
-  mun: { pts: 14, pj: 17, vit: 3,  emp: 5, der: 9, gp: 23, gc: 35, sg: -12 },
-  ful: { pts: 13, pj: 17, vit: 2,  emp: 7, der: 8, gp: 15, gc: 27, sg: -12 },
-  cry: { pts: 13, pj: 17, vit: 3,  emp: 4, der: 10, gp: 23, gc: 39, sg: -16 },
-  ips: { pts: 13, pj: 17, vit: 3,  emp: 4, der: 10, gp: 18, gc: 35, sg: -17 }
+  ars: { pts: 41, pj: 18, vit: 12, emp: 5, der: 1,  gp: 31, gc: 16, sg: 15  },
+  mci: { pts: 35, pj: 18, vit: 10, emp: 5, der: 3,  gp: 34, gc: 22, sg: 12  },
+  bha: { pts: 34, pj: 18, vit: 10, emp: 4, der: 4,  gp: 37, gc: 12, sg: 25  },
+  liv: { pts: 33, pj: 18, vit: 9,  emp: 6, der: 3,  gp: 29, gc: 19, sg: 10  },
+  lee: { pts: 30, pj: 18, vit: 8,  emp: 6, der: 4,  gp: 27, gc: 14, sg: 13  },
+  bre: { pts: 29, pj: 18, vit: 7,  emp: 8, der: 3,  gp: 32, gc: 18, sg: 14  },
+  che: { pts: 29, pj: 18, vit: 9,  emp: 2, der: 7,  gp: 37, gc: 30, sg: 7   },
+  avl: { pts: 28, pj: 18, vit: 7,  emp: 7, der: 4,  gp: 33, gc: 28, sg: 5   },
+  new: { pts: 26, pj: 18, vit: 7,  emp: 5, der: 6,  gp: 28, gc: 25, sg: 3   },
+  bou: { pts: 26, pj: 18, vit: 7,  emp: 5, der: 6,  gp: 24, gc: 23, sg: 1   },
+  hul: { pts: 25, pj: 18, vit: 6,  emp: 7, der: 5,  gp: 23, gc: 22, sg: 1   },
+  tot: { pts: 24, pj: 18, vit: 6,  emp: 6, der: 6,  gp: 19, gc: 18, sg: 1   },
+  nfo: { pts: 19, pj: 18, vit: 4,  emp: 7, der: 7,  gp: 19, gc: 25, sg: -6  },
+  eve: { pts: 19, pj: 18, vit: 4,  emp: 7, der: 7,  gp: 18, gc: 25, sg: -7  },
+  mun: { pts: 17, pj: 18, vit: 4,  emp: 5, der: 9,  gp: 25, gc: 35, sg: -10 },
+  sun: { pts: 17, pj: 18, vit: 4,  emp: 5, der: 9,  gp: 16, gc: 27, sg: -11 },
+  cov: { pts: 16, pj: 18, vit: 5,  emp: 1, der: 12, gp: 19, gc: 40, sg: -21 },
+  ful: { pts: 13, pj: 18, vit: 2,  emp: 7, der: 9,  gp: 16, gc: 29, sg: -13 },
+  cry: { pts: 13, pj: 18, vit: 3,  emp: 4, der: 11, gp: 23, gc: 41, sg: -18 },
+  ips: { pts: 13, pj: 18, vit: 3,  emp: 4, der: 11, gp: 18, gc: 39, sg: -21 }
 };
 
 // ============================================================================
