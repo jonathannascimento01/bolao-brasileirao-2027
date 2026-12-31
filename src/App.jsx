@@ -4963,7 +4963,7 @@ export default function App() {
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
                   <span>
                     Jogos da <strong className="text-white">Rodada {rodadaAtivaReal}</strong> • Trava automática:{" "}
-                    <strong className="text-amber-300">{statusPrazoRodadaAtual.limiteTexto}</strong>
+                    <strong className="text-amber-300">{statusPrazoRodadaAtiva.limiteTexto}</strong>
                   </span>
                   <div className="flex items-center gap-1">
                     <button
