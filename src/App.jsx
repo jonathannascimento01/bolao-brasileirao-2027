@@ -3470,6 +3470,11 @@ export default function App() {
     ? rodadaSelecionada
     : listaRodadasExibicao[0] || 1;
 
+  const statusPrazoRodadaAtiva = useMemo(
+    () => verificarPrazoRodadaCBF(partidas[divisao], rodadaAtivaReal, agoraTimestamp),
+    [partidas, divisao, rodadaAtivaReal, agoraTimestamp]
+  );
+
   const jogosFiltradosRodada = jogosDaDivisao.filter((p) => {
     if (Number(p.rodada) !== Number(rodadaAtivaReal)) return false;
     if (filtroDataPartidas && p.data !== filtroDataPartidas) return false;
@@ -3740,7 +3745,7 @@ export default function App() {
           <div className="space-y-4">
             <div
               className={`p-4 rounded-2xl border flex flex-wrap items-center justify-between gap-3 ${
-                statusPrazoRodadaAtual.travado
+                statusPrazoRodadaAtiva.travado
                   ? "bg-slate-800/80 border-slate-700 text-slate-200"
                   : "bg-slate-900/90 border-emerald-500/30 text-slate-100"
               }`}
@@ -3748,12 +3753,12 @@ export default function App() {
               <div className="flex items-start gap-3">
                 <div
                   className={`p-2.5 rounded-xl ${
-                    statusPrazoRodadaAtual.travado
+                    statusPrazoRodadaAtiva.travado
                       ? "bg-slate-700/60 text-slate-300"
                       : "bg-emerald-500/20 text-emerald-400"
                   }`}
                 >
-                  {statusPrazoRodadaAtual.travado ? (
+                  {statusPrazoRodadaAtiva.travado ? (
                     <Lock className="w-5 h-5" />
                   ) : (
                     <Clock className="w-5 h-5" />
@@ -3762,16 +3767,16 @@ export default function App() {
                 <div className="space-y-0.5">
                   <div className="text-xs sm:text-sm font-black flex items-center gap-2 flex-wrap">
                     <span>
-                      {statusPrazoRodadaAtual.travado
+                      {statusPrazoRodadaAtiva.travado
                         ? (((Array.isArray(partidas) ? partidas : (partidas?.[divisao] || [])).filter((p) => Number(p.rodada) === Number(rodadaAtivaReal)).length > 0 && (Array.isArray(partidas) ? partidas : (partidas?.[divisao] || [])).filter((p) => Number(p.rodada) === Number(rodadaAtivaReal)).every((p) => p.status === "ENCERRADO" || p.encerrado)) ? `Rodada ${rodadaAtivaReal} Encerrada` : `Rodada ${rodadaAtivaReal} Encerrada`)
                         : `Simulações Abertas • Minhas Apostas (${usuarioLogado.nome})`}
                     </span>
                     <span className="text-[11px] font-bold text-amber-300">- {tituloCompeticaoAtual}</span>
                   </div>
                   <p className="text-[11px] text-slate-300">
-                    1º jogo da rodada: <strong>{statusPrazoRodadaAtual.primeiraPartidaTexto}</strong> • Limite para
+                    1º jogo da rodada: <strong>{statusPrazoRodadaAtiva.primeiraPartidaTexto}</strong> • Limite para
                     envio/alteração (5 min antes):{" "}
-                    <strong className="text-amber-300">{statusPrazoRodadaAtual.limiteTexto}</strong>.
+                    <strong className="text-amber-300">{statusPrazoRodadaAtiva.limiteTexto}</strong>.
                   </p>
                 </div>
               </div>
