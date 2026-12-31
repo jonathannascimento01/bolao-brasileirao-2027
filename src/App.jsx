@@ -3763,7 +3763,7 @@ export default function App() {
             e.stopPropagation();
             setPerfilAbertoId(null);
           }}
-          className="fixed inset-0 z-[9999] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[9999] bg-slate-950/60 backdrop-blur-sm overflow-y-auto flex items-start justify-center p-4 pt-20 sm:pt-24"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -4945,7 +4945,7 @@ export default function App() {
             e.stopPropagation();
             setPerfilAbertoId(null);
           }}
-          className="fixed inset-0 z-[9999] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[9999] bg-slate-950/60 backdrop-blur-sm overflow-y-auto flex items-start justify-center p-4 pt-20 sm:pt-24"
         >
           <div
             onClick={(e) => e.stopPropagation()}
