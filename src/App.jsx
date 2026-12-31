@@ -1370,13 +1370,13 @@ export default function App() {
   });
 
   useEffect(() => {
-    if (!usuarioLogado?.id) return;
-    const recebidas = (mensagensChat || []).filter((m) => m.paraId === usuarioLogado.id).length;
+    if (!usuarioLogadoId) return;
+    const recebidas = (mensagensChat || []).filter((m) => m.paraId === usuarioLogadoId).length;
     if (totalMsgsRecebidasRef.current !== null && recebidas > totalMsgsRecebidasRef.current) {
       tocarSomMensagem();
     }
     totalMsgsRecebidasRef.current = recebidas;
-  }, [mensagensChat, usuarioLogado?.id]);
+  }, [mensagensChat, usuarioLogadoId]);
   const [menuEditarRegrasAberto, setMenuEditarRegrasAberto] = useState(false);
   const [secaoRegraEdicao, setSecaoRegraEdicao] = useState("regras");
   const [filtroHistCompetidores, setFiltroHistCompetidores] = useState([]);
