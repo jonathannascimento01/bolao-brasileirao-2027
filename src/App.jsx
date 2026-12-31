@@ -2792,18 +2792,20 @@ export default function App() {
   }, [clubesAtuais, partidas, divisao, placaresReais]);
 
   const handleExportarRelatorioImagem = () => {
+    const alturaClassificacaoDyn = Math.max(180, 110 + rankingCalculado.length * 60);
+    const alturaTotalCanvas = Math.max(1680, 210 + alturaClassificacaoDyn + 36 + 340 + 36 + 210 + 70);
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
-    canvas.height = 1350;
+    canvas.height = alturaTotalCanvas;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+    const grad = ctx.createLinearGradient(0, 0, 1080, alturaTotalCanvas);
     grad.addColorStop(0, "#020617");
     grad.addColorStop(0.5, "#064e3b");
     grad.addColorStop(1, "#020617");
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 1080, 1350);
+    ctx.fillRect(0, 0, 1080, alturaTotalCanvas);
 
     ctx.fillStyle = "#fbbf24";
     ctx.font = "bold 26px sans-serif";
