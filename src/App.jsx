@@ -262,7 +262,17 @@ const PLACARES_INICIAIS_PL = {
   "PL-r17-j7": { mandante: 1, visitante: 2, encerrado: true },
   "PL-r17-j8": { mandante: 1, visitante: 3, encerrado: true },
   "PL-r17-j9": { mandante: 2, visitante: 0, encerrado: true },
-  "PL-r17-j10": { mandante: 0, visitante: 1, encerrado: false }
+  "PL-r17-j10": { mandante: 0, visitante: 1, encerrado: false },
+  "PL-r18-j1": { mandante: 0, visitante: 5, encerrado: true },
+  "PL-r18-j2": { mandante: 1, visitante: 1, encerrado: true },
+  "PL-r18-j3": { mandante: 0, visitante: 0, encerrado: true },
+  "PL-r18-j4": { mandante: 0, visitante: 2, encerrado: true },
+  "PL-r18-j5": { mandante: 1, visitante: 3, encerrado: true },
+  "PL-r18-j6": { mandante: 1, visitante: 2, encerrado: true },
+  "PL-r18-j7": { mandante: 2, visitante: 0, encerrado: true },
+  "PL-r18-j8": { mandante: 2, visitante: 2, encerrado: true },
+  "PL-r18-j9": { mandante: 2, visitante: 5, encerrado: true },
+  "PL-r18-j10": { mandante: 0, visitante: 4, encerrado: true }
 };
 
 function gerarPartidasIniciais() {
