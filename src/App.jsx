@@ -3462,7 +3462,10 @@ export default function App() {
         });
         return !todosEncerrados;
       });
-  const listaRodadasExibicao = rodadasVisiveisUsuario.length > 0 ? rodadasVisiveisUsuario : rodadasDisponiveisDivisao;
+  const rodadasSemR18PL = !isAdmin && divisao === "PL"
+    ? rodadasVisiveisUsuario.filter((r) => Number(r) !== 18)
+    : rodadasVisiveisUsuario;
+  const listaRodadasExibicao = rodadasSemR18PL.length > 0 ? rodadasSemR18PL : rodadasDisponiveisDivisao;
   const rodadaAtivaReal = listaRodadasExibicao.includes(rodadaSelecionada)
     ? rodadaSelecionada
     : listaRodadasExibicao[0] || 1;
