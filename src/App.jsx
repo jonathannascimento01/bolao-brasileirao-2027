@@ -1,4 +1,5 @@
 ﻿import React, { useState, useEffect, useMemo, useRef } from "react";
+import { createPortal } from "react-dom";
 import { formatTeamName } from "./teamNames";
 import { tocarEfeitoSonoro } from "./audioEffects";
 import {
@@ -3757,13 +3758,13 @@ export default function App() {
       </div>
 
       {/* Card flutuante ao passar o cursor do mouse */}
-      {perfilAbertoId === (comp.id || `${nomeExibicao}-${idx}`) && (
+      {perfilAbertoId === (comp.id || `${nomeExibicao}-${idx}`) && (createPortal(
         <div
           onClick={(e) => {
             e.stopPropagation();
             setPerfilAbertoId(null);
           }}
-          className="fixed inset-0 z-[9999] bg-slate-950/60 backdrop-blur-sm overflow-y-auto flex items-start justify-center p-4 pt-20 sm:pt-24"
+          className="fixed inset-0 z-[9999] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -3949,8 +3950,7 @@ export default function App() {
             </div>
           );
         })()}
-      </div>
-      </div>)}</div>
+      </div></div>, document.body))}</div>
   );
 })}
           </div>
@@ -4939,13 +4939,13 @@ export default function App() {
       </div>
 
       {/* Card flutuante ao passar o cursor do mouse */}
-      {perfilAbertoId === (comp.id || `${nomeExibicao}-${idx}`) && (
+      {perfilAbertoId === (comp.id || `${nomeExibicao}-${idx}`) && (createPortal(
         <div
           onClick={(e) => {
             e.stopPropagation();
             setPerfilAbertoId(null);
           }}
-          className="fixed inset-0 z-[9999] bg-slate-950/60 backdrop-blur-sm overflow-y-auto flex items-start justify-center p-4 pt-20 sm:pt-24"
+          className="fixed inset-0 z-[9999] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -5131,8 +5131,7 @@ export default function App() {
             </div>
           );
         })()}
-      </div>
-      </div>)}</div>
+      </div></div>, document.body))}</div>
   );
 })}
                                               {(competidoresSelecionadosGrafico.length > 0 ? competidoresFiltrados.filter((c) => competidoresSelecionadosGrafico.includes(c.id)) : competidoresFiltrados).map((comp, idx) => {
