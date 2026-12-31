@@ -1319,6 +1319,58 @@ export default function App() {
   const [perfilAbertoId, setPerfilAbertoId] = useState(null);
   const [notaStatusInput, setNotaStatusInput] = useState("");
   const [chatMsgInput, setChatMsgInput] = useState("");
+  const [msgsVistasPorComp, setMsgsVistasPorComp] = useState(() => {
+    try {
+      const salvo = localStorage.getItem("bolao_chat_vistas_2027");
+      return salvo ? JSON.parse(salvo) : {};
+    } catch {
+      return {};
+    }
+  });
+  const totalMsgsRecebidasRef = useRef(null);
+
+  const tocarSomMensagem = () => {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const agora = ctx.currentTime;
+
+      const osc1 = ctx.createOscillator();
+      const gain1 = ctx.createGain();
+      osc1.type = "sine";
+      osc1.frequency.setValueAtTime(660, agora);
+      osc1.frequency.exponentialRampToValueAtTime(880, agora + 0.08);
+      gain1.gain.setValueAtTime(0.001, agora);
+      gain1.gain.linearRampToValueAtTime(0.14, agora + 0.02);
+      gain1.gain.exponentialRampToValueAtTime(0.001, agora + 0.18);
+      osc1.connect(gain1);
+      gain1.connect(ctx.destination);
+      osc1.start(agora);
+      osc1.stop(agora + 0.19);
+
+      const osc2 = ctx.createOscillator();
+      const gain2 = ctx.createGain();
+      osc2.type = "sine";
+      osc2.frequency.setValueAtTime(990, agora + 0.09);
+      gain2.gain.setValueAtTime(0.001, agora + 0.09);
+      gain2.gain.linearRampToValueAtTime(0.12, agora + 0.11);
+      gain2.gain.exponentialRampToValueAtTime(0.001, agora + 0.32);
+      osc2.connect(gain2);
+      gain2.connect(ctx.destination);
+      osc2.start(agora + 0.09);
+      osc2.stop(agora + 0.33);
+    } catch {}
+  };
+  useEffect(() => {
+    if (!usuarioLogado?.id) return;
+    const recebidas = (mensagensChat || []).filter((m) => m.paraId === usuarioLogado.id).length;
+    if (totalMsgsRecebidasRef.current !== null && recebidas > totalMsgsRecebidasRef.current) {
+      tocarSomMensagem();
+    }
+    totalMsgsRecebidasRef.current = recebidas;
+  }, [mensagensChat, usuarioLogado?.id]);
+
   const [mensagensChat, setMensagensChat] = useState(() => {
     try {
       const salvo = localStorage.getItem("bolao_chat_2027");
@@ -3640,6 +3692,13 @@ export default function App() {
   const posicaoTexto = posIdx >= 0 ? `${posIdx + 1}º lugar` : "Sem posição";
   const pontosTexto = dadosRank ? `${dadosRank.totalPontos} pts` : "0 pts";
   const telefoneTexto = comp.whatsapp || comp.telefone || "Não informado";
+  const ultimoVistoComp = Number(msgsVistasPorComp?.[comp.id] || 0);
+  const qtdNaoLidas =
+    usuarioLogado?.id && comp.id && comp.id !== usuarioLogado.id
+      ? (mensagensChat || []).filter(
+          (m) => m.deId === comp.id && m.paraId === usuarioLogado.id && Number(m.em || 0) > ultimoVistoComp
+        ).length
+      : 0;
 
   return (
     <div
@@ -3651,6 +3710,15 @@ export default function App() {
           e.stopPropagation();
           const chaveComp = comp.id || `${nomeExibicao}-${idx}`;
           setPerfilAbertoId((atual) => (atual === chaveComp ? null : chaveComp));
+          if (comp.id && usuarioLogado?.id && comp.id !== usuarioLogado.id) {
+            setMsgsVistasPorComp((prev) => {
+              const atualizado = { ...prev, [comp.id]: Date.now() };
+              try {
+                localStorage.setItem("bolao_chat_vistas_2027", JSON.stringify(atualizado));
+              } catch {}
+              return atualizado;
+            });
+          }
         }}
         className={`flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full border text-[11px] font-black cursor-pointer transition ${
           comp.suspenso
@@ -3680,6 +3748,14 @@ export default function App() {
           )}
         </div>
         <span className="whitespace-nowrap">{iniciais}</span>
+        {qtdNaoLidas > 0 && (
+          <span
+            title={`${qtdNaoLidas} nova(s) mensagem(ns)`}
+            className="absolute -top-2 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center shadow-lg ring-2 ring-slate-950 animate-pulse"
+          >
+            {qtdNaoLidas > 9 ? "9+" : qtdNaoLidas}
+          </span>
+        )}
       </div>
 
       {/* Card flutuante ao passar o cursor do mouse */}
@@ -4798,6 +4874,13 @@ export default function App() {
   const posicaoTexto = posIdx >= 0 ? `${posIdx + 1}º lugar` : "Sem posição";
   const pontosTexto = dadosRank ? `${dadosRank.totalPontos} pts` : "0 pts";
   const telefoneTexto = comp.whatsapp || comp.telefone || "Não informado";
+  const ultimoVistoComp = Number(msgsVistasPorComp?.[comp.id] || 0);
+  const qtdNaoLidas =
+    usuarioLogado?.id && comp.id && comp.id !== usuarioLogado.id
+      ? (mensagensChat || []).filter(
+          (m) => m.deId === comp.id && m.paraId === usuarioLogado.id && Number(m.em || 0) > ultimoVistoComp
+        ).length
+      : 0;
 
   return (
     <div
@@ -4809,6 +4892,15 @@ export default function App() {
           e.stopPropagation();
           const chaveComp = comp.id || `${nomeExibicao}-${idx}`;
           setPerfilAbertoId((atual) => (atual === chaveComp ? null : chaveComp));
+          if (comp.id && usuarioLogado?.id && comp.id !== usuarioLogado.id) {
+            setMsgsVistasPorComp((prev) => {
+              const atualizado = { ...prev, [comp.id]: Date.now() };
+              try {
+                localStorage.setItem("bolao_chat_vistas_2027", JSON.stringify(atualizado));
+              } catch {}
+              return atualizado;
+            });
+          }
         }}
         className={`flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full border text-[11px] font-black cursor-pointer transition ${
           comp.suspenso
@@ -4838,6 +4930,14 @@ export default function App() {
           )}
         </div>
         <span className="whitespace-nowrap">{iniciais}</span>
+        {qtdNaoLidas > 0 && (
+          <span
+            title={`${qtdNaoLidas} nova(s) mensagem(ns)`}
+            className="absolute -top-2 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center shadow-lg ring-2 ring-slate-950 animate-pulse"
+          >
+            {qtdNaoLidas > 9 ? "9+" : qtdNaoLidas}
+          </span>
+        )}
       </div>
 
       {/* Card flutuante ao passar o cursor do mouse */}
