@@ -1362,6 +1362,13 @@ export default function App() {
       osc2.stop(agora + 0.33);
     } catch {}
   };
+  const [mensagensChat, setMensagensChat] = useState(() => {
+    try {
+      const salvo = localStorage.getItem("bolao_chat_2027");
+      return salvo ? JSON.parse(salvo) : [];
+    } catch { return []; }
+  });
+
   useEffect(() => {
     if (!usuarioLogado?.id) return;
     const recebidas = (mensagensChat || []).filter((m) => m.paraId === usuarioLogado.id).length;
@@ -1370,15 +1377,6 @@ export default function App() {
     }
     totalMsgsRecebidasRef.current = recebidas;
   }, [mensagensChat, usuarioLogado?.id]);
-
-  const [mensagensChat, setMensagensChat] = useState(() => {
-    try {
-      const salvo = localStorage.getItem("bolao_chat_2027");
-      return salvo ? JSON.parse(salvo) : [];
-    } catch {
-      return [];
-    }
-  });
   const [menuEditarRegrasAberto, setMenuEditarRegrasAberto] = useState(false);
   const [secaoRegraEdicao, setSecaoRegraEdicao] = useState("regras");
   const [filtroHistCompetidores, setFiltroHistCompetidores] = useState([]);
