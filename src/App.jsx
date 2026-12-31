@@ -3992,7 +3992,7 @@ export default function App() {
               })}
             </div>
 
-            {(partidas?.[divisao] || []).filter((j) => Number(j.rodada) === Number(rodadaSelecionada)).some((j) => !jogoTravado(j, agoraTimestamp)) && (
+            {(partidas?.[divisao] || []).filter((j) => Number(j.rodada) === Number(rodadaAtivaReal)).some((j) => !jogoTravado(j, agoraTimestamp)) && (
               <div className="flex justify-end">
                 <button
                   onClick={() => exibirToast("Suas apostas desta rodada foram salvas com sucesso!")}
