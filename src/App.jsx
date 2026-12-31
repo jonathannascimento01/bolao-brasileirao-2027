@@ -1317,6 +1317,16 @@ export default function App() {
     if (divisao === "B") setDivisao("A");
   }, [divisao]);
   const [perfilAbertoId, setPerfilAbertoId] = useState(null);
+  const [notaStatusInput, setNotaStatusInput] = useState("");
+  const [chatMsgInput, setChatMsgInput] = useState("");
+  const [mensagensChat, setMensagensChat] = useState(() => {
+    try {
+      const salvo = localStorage.getItem("bolao_chat_2027");
+      return salvo ? JSON.parse(salvo) : [];
+    } catch {
+      return [];
+    }
+  });
   const [menuEditarRegrasAberto, setMenuEditarRegrasAberto] = useState(false);
   const [secaoRegraEdicao, setSecaoRegraEdicao] = useState("regras");
   const [filtroHistCompetidores, setFiltroHistCompetidores] = useState([]);
@@ -3665,6 +3675,9 @@ export default function App() {
           {estaOnline && (
             <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-1 ring-slate-950" />
           )}
+          {!estaOnline && comp.notaStatus && (
+            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 ring-1 ring-slate-950" />
+          )}
         </div>
         <span className="whitespace-nowrap">{iniciais}</span>
       </div>
@@ -3730,6 +3743,138 @@ export default function App() {
             </div>
           )}
         </div>
+
+        {/* Nota / Status estilo Instagram */}
+        <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-black uppercase tracking-wider text-amber-300">
+              Nota / Status
+            </span>
+          </div>
+          {comp.notaStatus ? (
+            <div className="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-amber-400/30 text-[11px] text-slate-100 italic">
+              "{comp.notaStatus}"
+            </div>
+          ) : (
+            <div className="text-[10px] text-slate-500">Nenhuma nota publicada ainda.</div>
+          )}
+
+          {comp.id === usuarioLogado?.id && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const texto = notaStatusInput.trim().slice(0, 80);
+                setCompetidores((prev) =>
+                  prev.map((c) =>
+                    c.id === usuarioLogado.id
+                      ? { ...c, notaStatus: texto, notaStatusEm: Date.now() }
+                      : c
+                  )
+                );
+                setNotaStatusInput("");
+                if (typeof exibirToast === "function") {
+                  exibirToast(texto ? "Nota publicada!" : "Nota removida.");
+                }
+              }}
+              className="flex items-center gap-1.5 pt-1"
+            >
+              <input
+                type="text"
+                maxLength={80}
+                value={notaStatusInput}
+                onChange={(e) => setNotaStatusInput(e.target.value)}
+                placeholder="Escreva uma provocação..."
+                className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+              />
+              <button
+                type="submit"
+                className="px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px] uppercase hover:brightness-110 transition"
+              >
+                Salvar
+              </button>
+            </form>
+          )}
+        </div>
+
+        {/* Chat direto 1 a 1 */}
+        {usuarioLogado?.id && comp.id && comp.id !== usuarioLogado.id && (() => {
+          const conversa = (mensagensChat || []).filter(
+            (m) =>
+              (m.deId === usuarioLogado.id && m.paraId === comp.id) ||
+              (m.deId === comp.id && m.paraId === usuarioLogado.id)
+          ).slice(-12);
+
+          return (
+            <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
+              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-300">
+                Chat Direto
+              </span>
+              <div className="max-h-28 overflow-y-auto space-y-1 pr-1">
+                {conversa.length === 0 ? (
+                  <div className="text-[10px] text-slate-500">Nenhuma mensagem ainda. Mande a primeira!</div>
+                ) : (
+                  conversa.map((m) => {
+                    const souEu = m.deId === usuarioLogado.id;
+                    return (
+                      <div
+                        key={m.id}
+                        className={`flex ${souEu ? "justify-end" : "justify-start"}`}
+                      >
+                        <div
+                          className={`px-2 py-1 rounded-lg text-[10px] max-w-[85%] break-words ${
+                            souEu
+                              ? "bg-emerald-500/20 border border-emerald-500/40 text-emerald-100"
+                              : "bg-slate-800 border border-slate-700 text-slate-200"
+                          }`}
+                        >
+                          {m.texto}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const texto = chatMsgInput.trim().slice(0, 140);
+                  if (!texto) return;
+                  const novaMsg = {
+                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                    deId: usuarioLogado.id,
+                    paraId: comp.id,
+                    texto,
+                    em: Date.now()
+                  };
+                  setMensagensChat((prev) => {
+                    const atualizada = [...prev, novaMsg].slice(-200);
+                    try {
+                      localStorage.setItem("bolao_chat_2027", JSON.stringify(atualizada));
+                    } catch {}
+                    return atualizada;
+                  });
+                  setChatMsgInput("");
+                }}
+                className="flex items-center gap-1.5 pt-1"
+              >
+                <input
+                  type="text"
+                  maxLength={140}
+                  value={chatMsgInput}
+                  onChange={(e) => setChatMsgInput(e.target.value)}
+                  placeholder={`Msg para ${iniciais}...`}
+                  className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                />
+                <button
+                  type="submit"
+                  className="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-black text-[10px] uppercase hover:brightness-110 transition"
+                >
+                  Enviar
+                </button>
+              </form>
+            </div>
+          );
+        })()}
       </div>
       </div>)}</div>
   );
@@ -4688,6 +4833,9 @@ export default function App() {
           {estaOnline && (
             <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-1 ring-slate-950" />
           )}
+          {!estaOnline && comp.notaStatus && (
+            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-400 ring-1 ring-slate-950" />
+          )}
         </div>
         <span className="whitespace-nowrap">{iniciais}</span>
       </div>
@@ -4753,6 +4901,138 @@ export default function App() {
             </div>
           )}
         </div>
+
+        {/* Nota / Status estilo Instagram */}
+        <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-black uppercase tracking-wider text-amber-300">
+              Nota / Status
+            </span>
+          </div>
+          {comp.notaStatus ? (
+            <div className="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-amber-400/30 text-[11px] text-slate-100 italic">
+              "{comp.notaStatus}"
+            </div>
+          ) : (
+            <div className="text-[10px] text-slate-500">Nenhuma nota publicada ainda.</div>
+          )}
+
+          {comp.id === usuarioLogado?.id && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const texto = notaStatusInput.trim().slice(0, 80);
+                setCompetidores((prev) =>
+                  prev.map((c) =>
+                    c.id === usuarioLogado.id
+                      ? { ...c, notaStatus: texto, notaStatusEm: Date.now() }
+                      : c
+                  )
+                );
+                setNotaStatusInput("");
+                if (typeof exibirToast === "function") {
+                  exibirToast(texto ? "Nota publicada!" : "Nota removida.");
+                }
+              }}
+              className="flex items-center gap-1.5 pt-1"
+            >
+              <input
+                type="text"
+                maxLength={80}
+                value={notaStatusInput}
+                onChange={(e) => setNotaStatusInput(e.target.value)}
+                placeholder="Escreva uma provocação..."
+                className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+              />
+              <button
+                type="submit"
+                className="px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black text-[10px] uppercase hover:brightness-110 transition"
+              >
+                Salvar
+              </button>
+            </form>
+          )}
+        </div>
+
+        {/* Chat direto 1 a 1 */}
+        {usuarioLogado?.id && comp.id && comp.id !== usuarioLogado.id && (() => {
+          const conversa = (mensagensChat || []).filter(
+            (m) =>
+              (m.deId === usuarioLogado.id && m.paraId === comp.id) ||
+              (m.deId === comp.id && m.paraId === usuarioLogado.id)
+          ).slice(-12);
+
+          return (
+            <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
+              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-300">
+                Chat Direto
+              </span>
+              <div className="max-h-28 overflow-y-auto space-y-1 pr-1">
+                {conversa.length === 0 ? (
+                  <div className="text-[10px] text-slate-500">Nenhuma mensagem ainda. Mande a primeira!</div>
+                ) : (
+                  conversa.map((m) => {
+                    const souEu = m.deId === usuarioLogado.id;
+                    return (
+                      <div
+                        key={m.id}
+                        className={`flex ${souEu ? "justify-end" : "justify-start"}`}
+                      >
+                        <div
+                          className={`px-2 py-1 rounded-lg text-[10px] max-w-[85%] break-words ${
+                            souEu
+                              ? "bg-emerald-500/20 border border-emerald-500/40 text-emerald-100"
+                              : "bg-slate-800 border border-slate-700 text-slate-200"
+                          }`}
+                        >
+                          {m.texto}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const texto = chatMsgInput.trim().slice(0, 140);
+                  if (!texto) return;
+                  const novaMsg = {
+                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                    deId: usuarioLogado.id,
+                    paraId: comp.id,
+                    texto,
+                    em: Date.now()
+                  };
+                  setMensagensChat((prev) => {
+                    const atualizada = [...prev, novaMsg].slice(-200);
+                    try {
+                      localStorage.setItem("bolao_chat_2027", JSON.stringify(atualizada));
+                    } catch {}
+                    return atualizada;
+                  });
+                  setChatMsgInput("");
+                }}
+                className="flex items-center gap-1.5 pt-1"
+              >
+                <input
+                  type="text"
+                  maxLength={140}
+                  value={chatMsgInput}
+                  onChange={(e) => setChatMsgInput(e.target.value)}
+                  placeholder={`Msg para ${iniciais}...`}
+                  className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+                />
+                <button
+                  type="submit"
+                  className="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-black text-[10px] uppercase hover:brightness-110 transition"
+                >
+                  Enviar
+                </button>
+              </form>
+            </div>
+          );
+        })()}
       </div>
       </div>)}</div>
   );
