@@ -3470,10 +3470,7 @@ export default function App() {
     ? rodadaSelecionada
     : listaRodadasExibicao[0] || 1;
 
-  const statusPrazoRodadaAtiva = useMemo(
-    () => verificarPrazoRodadaCBF(partidas[divisao], rodadaAtivaReal, agoraTimestamp),
-    [partidas, divisao, rodadaAtivaReal, agoraTimestamp]
-  );
+  const statusPrazoRodadaAtiva = verificarPrazoRodadaCBF(partidas[divisao], rodadaAtivaReal, agoraTimestamp);
 
   const jogosFiltradosRodada = jogosDaDivisao.filter((p) => {
     if (Number(p.rodada) !== Number(rodadaAtivaReal)) return false;
