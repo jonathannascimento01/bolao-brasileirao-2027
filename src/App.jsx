@@ -1582,6 +1582,10 @@ export default function App() {
           setMensagensChat(dadosRemotos.mensagensChat.slice(-200));
           try { localStorage.setItem("bolao_chat_2027", JSON.stringify(dadosRemotos.mensagensChat.slice(-200))); } catch {}
         }
+        if (Array.isArray(dadosRemotos?.mensagensChat)) {
+          setMensagensChat(dadosRemotos.mensagensChat.slice(-200));
+          try { localStorage.setItem("bolao_chat_2027", JSON.stringify(dadosRemotos.mensagensChat.slice(-200))); } catch {}
+        }
 
         if (dadosRemotos && typeof dadosRemotos === "object" && Object.keys(dadosRemotos).length > 0) {
           const listaRemota =
@@ -1746,6 +1750,10 @@ export default function App() {
         .then((ok) => {
           if (ok) setNuvemAtiva(true);
         if (typeof dadosRemotos !== "undefined" && dadosRemotos) { sincronizouNuvemRef.current = true; }
+        if (Array.isArray(dadosRemotos?.mensagensChat)) {
+          setMensagensChat(dadosRemotos.mensagensChat.slice(-200));
+          try { localStorage.setItem("bolao_chat_2027", JSON.stringify(dadosRemotos.mensagensChat.slice(-200))); } catch {}
+        }
         if (Array.isArray(dadosRemotos?.mensagensChat)) {
           setMensagensChat(dadosRemotos.mensagensChat.slice(-200));
           try { localStorage.setItem("bolao_chat_2027", JSON.stringify(dadosRemotos.mensagensChat.slice(-200))); } catch {}
@@ -2028,6 +2036,10 @@ export default function App() {
       if (salvou) {
         setNuvemAtiva(true);
         if (typeof dadosRemotos !== "undefined" && dadosRemotos) { sincronizouNuvemRef.current = true; }
+        if (Array.isArray(dadosRemotos?.mensagensChat)) {
+          setMensagensChat(dadosRemotos.mensagensChat.slice(-200));
+          try { localStorage.setItem("bolao_chat_2027", JSON.stringify(dadosRemotos.mensagensChat.slice(-200))); } catch {}
+        }
         if (Array.isArray(dadosRemotos?.mensagensChat)) {
           setMensagensChat(dadosRemotos.mensagensChat.slice(-200));
           try { localStorage.setItem("bolao_chat_2027", JSON.stringify(dadosRemotos.mensagensChat.slice(-200))); } catch {}
