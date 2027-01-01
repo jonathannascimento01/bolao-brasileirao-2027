@@ -3896,6 +3896,46 @@ export default function App() {
           )}
         </div>
 
+        {/* Caixa de Entrada (apenas no proprio perfil) */}
+        {usuarioLogado?.id && comp.id === usuarioLogado.id && (() => {
+          const recebidas = (mensagensChat || [])
+            .filter((m) => m.paraId === usuarioLogado.id)
+            .slice(-15)
+            .reverse();
+          return (
+            <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-black uppercase tracking-wider text-amber-300">
+                  Caixa de Entrada ({recebidas.length})
+                </span>
+              </div>
+              <div className="max-h-36 overflow-y-auto space-y-1.5 pr-1">
+                {recebidas.length === 0 ? (
+                  <div className="text-[10px] text-slate-500">Nenhuma mensagem recebida ainda.</div>
+                ) : (
+                  recebidas.map((m) => {
+                    const remetente = (competidores || []).find((x) => x.id === m.deId);
+                    const nomeRem = remetente?.nome || remetente?.apelido || "ADM / Sistema";
+                    return (
+                      <div key={m.id} className="rounded-lg bg-slate-900/90 border border-slate-700/70 px-2.5 py-1.5 text-[11px]">
+                        <div className="flex items-center justify-between gap-2 mb-0.5">
+                          <span className="font-bold text-emerald-300 truncate">{nomeRem}</span>
+                          {m.em && (
+                            <span className="text-[9px] text-slate-400 shrink-0">
+                              {new Date(Number(m.em)).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-slate-200 break-words">{m.texto}</div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          );
+        })()}
+
         {/* Chat direto 1 a 1 */}
         {usuarioLogado?.id && comp.id && comp.id !== usuarioLogado.id && (() => {
           const conversa = (mensagensChat || []).filter(
@@ -5076,6 +5116,46 @@ export default function App() {
             </form>
           )}
         </div>
+
+        {/* Caixa de Entrada (apenas no proprio perfil) */}
+        {usuarioLogado?.id && comp.id === usuarioLogado.id && (() => {
+          const recebidas = (mensagensChat || [])
+            .filter((m) => m.paraId === usuarioLogado.id)
+            .slice(-15)
+            .reverse();
+          return (
+            <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-black uppercase tracking-wider text-amber-300">
+                  Caixa de Entrada ({recebidas.length})
+                </span>
+              </div>
+              <div className="max-h-36 overflow-y-auto space-y-1.5 pr-1">
+                {recebidas.length === 0 ? (
+                  <div className="text-[10px] text-slate-500">Nenhuma mensagem recebida ainda.</div>
+                ) : (
+                  recebidas.map((m) => {
+                    const remetente = (competidores || []).find((x) => x.id === m.deId);
+                    const nomeRem = remetente?.nome || remetente?.apelido || "ADM / Sistema";
+                    return (
+                      <div key={m.id} className="rounded-lg bg-slate-900/90 border border-slate-700/70 px-2.5 py-1.5 text-[11px]">
+                        <div className="flex items-center justify-between gap-2 mb-0.5">
+                          <span className="font-bold text-emerald-300 truncate">{nomeRem}</span>
+                          {m.em && (
+                            <span className="text-[9px] text-slate-400 shrink-0">
+                              {new Date(Number(m.em)).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-slate-200 break-words">{m.texto}</div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Chat direto 1 a 1 */}
         {usuarioLogado?.id && comp.id && comp.id !== usuarioLogado.id && (() => {
