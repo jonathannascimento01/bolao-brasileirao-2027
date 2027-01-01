@@ -3775,7 +3775,7 @@ export default function App() {
         {qtdNaoLidas > 0 && (
           <span
             title={`${qtdNaoLidas} nova(s) mensagem(ns)`}
-            className="absolute -top-2 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center shadow-lg ring-2 ring-slate-950 animate-pulse"
+            className="absolute -top-1 -right-1 z-20 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center shadow-lg ring-2 ring-slate-950 animate-pulse"
           >
             {qtdNaoLidas > 9 ? "9+" : qtdNaoLidas}
           </span>
@@ -4956,7 +4956,7 @@ export default function App() {
         {qtdNaoLidas > 0 && (
           <span
             title={`${qtdNaoLidas} nova(s) mensagem(ns)`}
-            className="absolute -top-2 -right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center shadow-lg ring-2 ring-slate-950 animate-pulse"
+            className="absolute -top-1 -right-1 z-20 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center shadow-lg ring-2 ring-slate-950 animate-pulse"
           >
             {qtdNaoLidas > 9 ? "9+" : qtdNaoLidas}
           </span>
