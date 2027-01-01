@@ -1378,6 +1378,7 @@ export default function App() {
     }
     totalMsgsRecebidasRef.current = recebidas;
   }, [mensagensChat, usuarioLogadoId]);
+  const [msgsSelecionadas, setMsgsSelecionadas] = useState([]);
   const [menuEditarRegrasAberto, setMenuEditarRegrasAberto] = useState(false);
   const [secaoRegraEdicao, setSecaoRegraEdicao] = useState("regras");
   const [filtroHistCompetidores, setFiltroHistCompetidores] = useState([]);
@@ -3902,12 +3903,62 @@ export default function App() {
             .filter((m) => m.paraId === usuarioLogado.id)
             .slice(-15)
             .reverse();
+          const idsRecebidas = recebidas.map((m) => m.id);
+          const selecionadasAqui = idsRecebidas.filter((id) => msgsSelecionadas.includes(id));
+          const todasMarcadas = idsRecebidas.length > 0 && selecionadasAqui.length === idsRecebidas.length;
+
+          const alternarMsg = (id) => {
+            setMsgsSelecionadas((prev) =>
+              prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+            );
+          };
+
+          const alternarTodas = () => {
+            if (todasMarcadas) {
+              setMsgsSelecionadas((prev) => prev.filter((id) => !idsRecebidas.includes(id)));
+            } else {
+              setMsgsSelecionadas((prev) => Array.from(new Set([...prev, ...idsRecebidas])));
+            }
+          };
+
+          const excluirMensagens = (idsParaRemover) => {
+            if (!idsParaRemover.length) return;
+            setMensagensChat((prev) => {
+              const atualizada = prev.filter((m) => !idsParaRemover.includes(m.id));
+              try {
+                localStorage.setItem("bolao_chat_2027", JSON.stringify(atualizada));
+              } catch {}
+              return atualizada;
+            });
+            setMsgsSelecionadas((prev) => prev.filter((id) => !idsParaRemover.includes(id)));
+          };
+
           return (
             <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-black uppercase tracking-wider text-amber-300">
                   Caixa de Entrada ({recebidas.length})
                 </span>
+                {recebidas.length > 0 && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={alternarTodas}
+                      className="text-[9px] font-bold uppercase tracking-wide text-slate-300 hover:text-amber-300 cursor-pointer"
+                    >
+                      {todasMarcadas ? "Desmarcar" : "Marcar todas"}
+                    </button>
+                    {selecionadasAqui.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => excluirMensagens(selecionadasAqui)}
+                        className="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/50 text-rose-300 hover:bg-rose-500 hover:text-white text-[9px] font-black uppercase tracking-wide cursor-pointer transition-colors"
+                      >
+                        Excluir ({selecionadasAqui.length})
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
               <div className="max-h-36 overflow-y-auto space-y-1.5 pr-1">
                 {recebidas.length === 0 ? (
@@ -3916,17 +3967,50 @@ export default function App() {
                   recebidas.map((m) => {
                     const remetente = (competidores || []).find((x) => x.id === m.deId);
                     const nomeRem = remetente?.nome || remetente?.apelido || "ADM / Sistema";
+                    const marcada = msgsSelecionadas.includes(m.id);
                     return (
-                      <div key={m.id} className="rounded-lg bg-slate-900/90 border border-slate-700/70 px-2.5 py-1.5 text-[11px]">
-                        <div className="flex items-center justify-between gap-2 mb-0.5">
-                          <span className="font-bold text-emerald-300 truncate">{nomeRem}</span>
-                          {m.em && (
-                            <span className="text-[9px] text-slate-400 shrink-0">
-                              {new Date(Number(m.em)).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
-                            </span>
-                          )}
+                      <div
+                        key={m.id}
+                        onClick={() => alternarMsg(m.id)}
+                        className={`rounded-lg border px-2.5 py-1.5 text-[11px] cursor-pointer transition-colors ${
+                          marcada
+                            ? "bg-rose-950/35 border-rose-500/60"
+                            : "bg-slate-900/90 border-slate-700/70 hover:border-slate-600"
+                        }`}
+                      >
+                        <div className="flex items-start gap-2">
+                          <input
+                            type="checkbox"
+                            checked={marcada}
+                            onChange={() => alternarMsg(m.id)}
+                            onClick={(e) => e.stopPropagation()}
+                            className="mt-0.5 accent-rose-500 cursor-pointer shrink-0"
+                          />
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2 mb-0.5">
+                              <span className="font-bold text-emerald-300 truncate">{nomeRem}</span>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                {m.em && (
+                                  <span className="text-[9px] text-slate-400">
+                                    {new Date(Number(m.em)).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                                  </span>
+                                )}
+                                <button
+                                  type="button"
+                                  title="Excluir mensagem"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    excluirMensagens([m.id]);
+                                  }}
+                                  className="text-[10px] text-slate-400 hover:text-rose-400 cursor-pointer"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+                            </div>
+                            <div className="text-slate-200 break-words">{m.texto}</div>
+                          </div>
                         </div>
-                        <div className="text-slate-200 break-words">{m.texto}</div>
                       </div>
                     );
                   })
@@ -5123,12 +5207,62 @@ export default function App() {
             .filter((m) => m.paraId === usuarioLogado.id)
             .slice(-15)
             .reverse();
+          const idsRecebidas = recebidas.map((m) => m.id);
+          const selecionadasAqui = idsRecebidas.filter((id) => msgsSelecionadas.includes(id));
+          const todasMarcadas = idsRecebidas.length > 0 && selecionadasAqui.length === idsRecebidas.length;
+
+          const alternarMsg = (id) => {
+            setMsgsSelecionadas((prev) =>
+              prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+            );
+          };
+
+          const alternarTodas = () => {
+            if (todasMarcadas) {
+              setMsgsSelecionadas((prev) => prev.filter((id) => !idsRecebidas.includes(id)));
+            } else {
+              setMsgsSelecionadas((prev) => Array.from(new Set([...prev, ...idsRecebidas])));
+            }
+          };
+
+          const excluirMensagens = (idsParaRemover) => {
+            if (!idsParaRemover.length) return;
+            setMensagensChat((prev) => {
+              const atualizada = prev.filter((m) => !idsParaRemover.includes(m.id));
+              try {
+                localStorage.setItem("bolao_chat_2027", JSON.stringify(atualizada));
+              } catch {}
+              return atualizada;
+            });
+            setMsgsSelecionadas((prev) => prev.filter((id) => !idsParaRemover.includes(id)));
+          };
+
           return (
             <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-black uppercase tracking-wider text-amber-300">
                   Caixa de Entrada ({recebidas.length})
                 </span>
+                {recebidas.length > 0 && (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={alternarTodas}
+                      className="text-[9px] font-bold uppercase tracking-wide text-slate-300 hover:text-amber-300 cursor-pointer"
+                    >
+                      {todasMarcadas ? "Desmarcar" : "Marcar todas"}
+                    </button>
+                    {selecionadasAqui.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => excluirMensagens(selecionadasAqui)}
+                        className="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/50 text-rose-300 hover:bg-rose-500 hover:text-white text-[9px] font-black uppercase tracking-wide cursor-pointer transition-colors"
+                      >
+                        Excluir ({selecionadasAqui.length})
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
               <div className="max-h-36 overflow-y-auto space-y-1.5 pr-1">
                 {recebidas.length === 0 ? (
@@ -5137,17 +5271,50 @@ export default function App() {
                   recebidas.map((m) => {
                     const remetente = (competidores || []).find((x) => x.id === m.deId);
                     const nomeRem = remetente?.nome || remetente?.apelido || "ADM / Sistema";
+                    const marcada = msgsSelecionadas.includes(m.id);
                     return (
-                      <div key={m.id} className="rounded-lg bg-slate-900/90 border border-slate-700/70 px-2.5 py-1.5 text-[11px]">
-                        <div className="flex items-center justify-between gap-2 mb-0.5">
-                          <span className="font-bold text-emerald-300 truncate">{nomeRem}</span>
-                          {m.em && (
-                            <span className="text-[9px] text-slate-400 shrink-0">
-                              {new Date(Number(m.em)).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
-                            </span>
-                          )}
+                      <div
+                        key={m.id}
+                        onClick={() => alternarMsg(m.id)}
+                        className={`rounded-lg border px-2.5 py-1.5 text-[11px] cursor-pointer transition-colors ${
+                          marcada
+                            ? "bg-rose-950/35 border-rose-500/60"
+                            : "bg-slate-900/90 border-slate-700/70 hover:border-slate-600"
+                        }`}
+                      >
+                        <div className="flex items-start gap-2">
+                          <input
+                            type="checkbox"
+                            checked={marcada}
+                            onChange={() => alternarMsg(m.id)}
+                            onClick={(e) => e.stopPropagation()}
+                            className="mt-0.5 accent-rose-500 cursor-pointer shrink-0"
+                          />
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2 mb-0.5">
+                              <span className="font-bold text-emerald-300 truncate">{nomeRem}</span>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                {m.em && (
+                                  <span className="text-[9px] text-slate-400">
+                                    {new Date(Number(m.em)).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                                  </span>
+                                )}
+                                <button
+                                  type="button"
+                                  title="Excluir mensagem"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    excluirMensagens([m.id]);
+                                  }}
+                                  className="text-[10px] text-slate-400 hover:text-rose-400 cursor-pointer"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+                            </div>
+                            <div className="text-slate-200 break-words">{m.texto}</div>
+                          </div>
                         </div>
-                        <div className="text-slate-200 break-words">{m.texto}</div>
                       </div>
                     );
                   })
