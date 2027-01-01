@@ -1578,6 +1578,10 @@ export default function App() {
         if (!ativo) return;
         setNuvemAtiva(true);
         if (typeof dadosRemotos !== "undefined" && dadosRemotos) { sincronizouNuvemRef.current = true; }
+        if (Array.isArray(dadosRemotos?.mensagensChat)) {
+          setMensagensChat(dadosRemotos.mensagensChat.slice(-200));
+          try { localStorage.setItem("bolao_chat_2027", JSON.stringify(dadosRemotos.mensagensChat.slice(-200))); } catch {}
+        }
 
         if (dadosRemotos && typeof dadosRemotos === "object" && Object.keys(dadosRemotos).length > 0) {
           const listaRemota =
@@ -1729,6 +1733,7 @@ export default function App() {
         competidores,
         partidas,
         placaresReais,
+        mensagensChat,
         eventosAoVivoPL,
         palpitesUsuarios,
         palpitesRodadas: palpitesUsuarios,
@@ -1741,6 +1746,10 @@ export default function App() {
         .then((ok) => {
           if (ok) setNuvemAtiva(true);
         if (typeof dadosRemotos !== "undefined" && dadosRemotos) { sincronizouNuvemRef.current = true; }
+        if (Array.isArray(dadosRemotos?.mensagensChat)) {
+          setMensagensChat(dadosRemotos.mensagensChat.slice(-200));
+          try { localStorage.setItem("bolao_chat_2027", JSON.stringify(dadosRemotos.mensagensChat.slice(-200))); } catch {}
+        }
         })
         .catch((err) => console.error("Erro ao sincronizar Supabase:", err));
     }, 800);
@@ -2004,6 +2013,7 @@ export default function App() {
         usuarios: listaAtualizada,
         competidores: listaAtualizada,
         partidas,
+        mensagensChat,
         placaresReais,
         eventosAoVivoPL,
         palpitesUsuarios,
@@ -2018,6 +2028,10 @@ export default function App() {
       if (salvou) {
         setNuvemAtiva(true);
         if (typeof dadosRemotos !== "undefined" && dadosRemotos) { sincronizouNuvemRef.current = true; }
+        if (Array.isArray(dadosRemotos?.mensagensChat)) {
+          setMensagensChat(dadosRemotos.mensagensChat.slice(-200));
+          try { localStorage.setItem("bolao_chat_2027", JSON.stringify(dadosRemotos.mensagensChat.slice(-200))); } catch {}
+        }
         sincronizouNuvemRef.current = true;
       }
     }
